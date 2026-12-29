@@ -154,6 +154,8 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     </Context.Provider>
   );
 }
-createRoot(document.getElementById("root")!).render(
+if (location.pathname.replace(/\/$/, "") === "/reviewer" && import.meta.env.VITE_ACCOUNT_ORIGIN) {
+  location.replace(new URL("/reviewer",import.meta.env.VITE_ACCOUNT_ORIGIN).href)
+} else createRoot(document.getElementById("root")!).render(
   location.pathname.replace(/\/$/, "") === "/reviewer" ? <Reviewer /> : <App />,
 );
