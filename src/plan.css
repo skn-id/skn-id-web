@@ -1,0 +1,214 @@
+.question h1 {
+  font-size: clamp(27px, 3.1vw, 38px);
+  text-wrap: pretty;
+}
+.choices.tones {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 12px;
+}
+.choices.tones .swatch {
+  grid-column: span 2;
+  min-height: 80px;
+  aspect-ratio: 4/5;
+  padding: 10px;
+  align-items: end;
+  border-radius: 12px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.swatch .mark {
+  display: none;
+}
+.swatch.chosen .mark {
+  display: grid;
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  color: white;
+  background: #161616;
+  border-color: white;
+}
+.swatch.chosen {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.choices .swatch:has(:focus-visible) {
+  outline: 3px double var(--ink);
+  outline-offset: 4px;
+}
+.tones .toneSkip {
+  grid-column: span 5;
+  margin-top: 8px;
+}
+.toneNumber {
+  font-size: 14px;
+  font-weight: 550;
+}
+.scale {
+  color: var(--sub);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 8px;
+}
+.extraField,
+.confirmAllergy {
+  display: block;
+  margin: 22px 0 0;
+}
+.confirmAllergy {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.confirmAllergy p {
+  margin: 4px 0;
+}
+.confirmAllergy label {
+  min-height: 44px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.confirmAllergy input {
+  flex: none;
+}
+.extraField textarea {
+  display: block;
+  margin-top: 10px;
+}
+.question .summary .answerLine {
+  font-size: 16px;
+  color: var(--ink);
+  margin: 3px 0;
+  white-space: pre-wrap;
+}
+.summary .reviewPhotos,
+.photoOptions,
+.photoEdit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.summary .reviewPhotos img,
+.photoEdit img {
+  width: 80px;
+  height: 92px;
+  object-fit: contain;
+  margin: 0;
+}
+.photoOptions label {
+  flex: 1;
+  min-width: 130px;
+  text-align: center;
+}
+.photoOptions .upload:has(:disabled) {
+  opacity: 0.5;
+}
+.photoEdit {
+  margin-top: 16px;
+}
+.photoEdit .upload {
+  min-height: 44px;
+  padding: 8px 16px;
+}
+.photoEdit .link {
+  margin-left: auto;
+}
+.plan {
+  border-top: var(--border);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.benefits {
+  font-size: 13px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.benefits span {
+  background: var(--card);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.planLine {
+  margin-block: 12px;
+}
+.warnings {
+  border-top: var(--border);
+  padding-top: 20px;
+  margin-top: 24px;
+}
+.warnings h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+.warnings ul,
+.detail ul {
+  padding-left: 20px;
+  margin: 0;
+  max-width: 78ch;
+}
+.warnings li {
+  padding-left: 4px;
+  margin-bottom: 8px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.warnings summary {
+  font-size: 14px;
+  padding: 12px 0;
+}
+.warnings details .link {
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.browse,
+.detail .source {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 14px;
+}
+.skinFacts {
+  margin-top: 24px;
+}
+.sheet .warnings {
+  margin-top: 18px;
+  font-size: 14px;
+}
+.sheet .warnings h3 {
+  font-size: 16px;
+}
+@media (min-width: 700px) {
+  .plan {
+    clear: both;
+  }
+}
+@media (max-width: 699px) {
+  .choices.tones {
+    gap: 8px;
+  }
+  .choices.tones .swatch {
+    padding: 7px;
+    min-height: 76px;
+  }
+  .choices.tones .toneSkip {
+    padding: 12px;
+    font-size: 14px;
+  }
+  .plan {
+    margin-top: 16px;
+    padding-top: 18px;
+  }
+}
+@media (max-width: 365px) {
+  .choices.tones .toneSkip {
+    padding: 8px;
+    font-size: 13px;
+    gap: 6px;
+  }
+}

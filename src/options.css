@@ -1,0 +1,306 @@
+.skinFacts {
+  clear: both;
+}
+.overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: 20px;
+}
+.approach {
+  max-width: 68ch;
+  margin: 10px 0;
+}
+.overviewColumn {
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: clamp(12px, 2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.overviewColumn h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+}
+.overviewColumn small {
+  margin-left: auto;
+  font: 500 13px var(--body);
+  color: var(--sub);
+}
+.overviewColumn ol {
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  margin: 12px 0 20px;
+  flex: 1;
+}
+.overviewColumn li {
+  counter-increment: step;
+}
+.overviewColumn summary {
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 16px 10px 25px;
+  line-height: 1.4;
+  font-weight: 550;
+}
+.overviewColumn summary::-webkit-details-marker {
+  display: none;
+}
+.overviewColumn summary:before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  color: var(--sub);
+  font-size: 12px;
+  top: 13px;
+}
+.overviewColumn summary:after {
+  content: "+";
+  position: absolute;
+  right: 0;
+  top: 8px;
+  font-size: 18px;
+  font-weight: 400;
+}
+.overviewColumn details[open] summary:after {
+  content: "−";
+}
+.overviewColumn summary span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sub);
+}
+.overviewColumn details p,
+.overviewColumn details .link {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.overviewColumn .outline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.overviewColumn .outline,
+.overviewColumn .primary {
+  min-height: 44px;
+  padding: 8px;
+  width: 100%;
+}
+.optionsGroup {
+  margin-top: 32px;
+}
+.optionsGroup > .row {
+  margin-bottom: 12px;
+}
+.optionsGroup h3 {
+  font-size: clamp(21px, 2vw, 26px);
+}
+.optionRail {
+  display: grid;
+  gap: clamp(14px, 2vw, 24px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+.optionCard {
+  min-width: 0;
+}
+.optionCard .pack {
+  position: relative;
+}
+.optionCard .pack a {
+  display: block;
+}
+.optionCard .choiceInfo {
+  flex: none;
+}
+.choiceInfo h4 {
+  font-family: var(--display);
+  letter-spacing: -0.035em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.18;
+  font-weight: 600;
+  margin: 0;
+}
+.choiceInfo p {
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+.choiceInfo .cost {
+  font-weight: 550;
+  margin-top: 8px;
+}
+.optionCard .decision {
+  margin: 5px 0 12px;
+}
+.optionCard .comparison {
+  margin-bottom: 12px;
+}
+.comparison p {
+  font-size: 14px;
+}
+.pickRow {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pickRow button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.pickRow .outline {
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.pickRow .outline[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--soft);
+}
+.ratingNotch {
+  display: none;
+}
+.product .photo {
+  position: relative;
+}
+.product .ratingNotch {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px 2px 3px;
+  border-top-right-radius: 14px;
+  font: 600 14px var(--body);
+  color: var(--ink);
+  background: var(--bg);
+}
+.ratingNotch:before,
+.ratingNotch:after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  box-shadow: -4px 4px 0 3px var(--bg);
+  border-bottom-left-radius: 12px;
+}
+.ratingNotch:before {
+  bottom: 100%;
+  left: 0;
+}
+.ratingNotch:after {
+  left: 100%;
+  bottom: 0;
+}
+.customerReviews .link {
+  margin-right: 16px;
+}
+.adjustments {
+  margin-top: 16px;
+}
+@media (max-width: 780px) {
+  .optionRail {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 3px;
+    gap: 14px;
+    padding: 3px 3px 8px;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+  .optionCard {
+    flex: 0 0 min(79%, 275px);
+    scroll-snap-align: start;
+  }
+  .overview {
+    gap: 10px;
+  }
+  .overviewColumn h3 {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .overviewColumn summary {
+    font-size: 14px;
+    padding: 9px 12px 9px 0;
+  }
+  .overviewColumn summary:before {
+    display: none;
+  }
+  .overviewColumn summary span {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .overviewColumn .primary,
+  .overviewColumn .outline {
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+}
+@media (max-width: 480px) {
+  .overviewColumn small {
+    display: none;
+  }
+  .overviewColumn h3 svg {
+    width: 16px;
+  }
+  .overviewColumn {
+    padding: 12px 10px;
+  }
+  .overviewColumn details p {
+    font-size: 13px;
+  }
+  .overviewColumn ol {
+    margin: 6px 0 14px;
+  }
+}
+@media (max-width: 360px) {
+  .pickRow .outline {
+    padding-inline: 8px;
+  }
+  .pickRow button {
+    font-size: 13px;
+  }
+  .overviewColumn summary {
+    font-size: 13px;
+  }
+}
+.quickMenu .sheet {
+  padding: 18px 22px calc(18px + env(safe-area-inset-bottom));
+}
+.quickMenu .sheet > .row:first-child {
+  margin-bottom: 2px;
+}
+.quickMenu .sheet p {
+  font-size: 14px;
+}
+.quickMenu button.stat {
+  width: 100%;
+  min-height: 52px;
+}
+.pickRow .hint {
+  font-size: 12px;
+}
+.grid .product .row small {
+  margin: 0;
+  font-size: 11px;
+}
+@media (min-width: 780px) {
+  dialog.quickMenu {
+    max-width: 320px;
+  }
+  .quickMenu::backdrop {
+    background: #0003;
+  }
+}

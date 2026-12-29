@@ -1,0 +1,199 @@
+main.workspace {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 4.5vw, 80px) 64px;
+  overflow-wrap: anywhere;
+}
+.deskBar {
+  min-height: 82px;
+  border-bottom: var(--border);
+  margin-bottom: 40px;
+}
+.deskBar .row {
+  gap: 20px;
+}
+.deskBar .row span + span {
+  color: var(--sub);
+  font-size: 15px;
+}
+.reviewLogin {
+  max-width: 440px;
+  margin: 10vh auto;
+}
+.reviewLogin img {
+  width: 92px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+.workspace h1 {
+  font-size: clamp(32px, 3vw, 44px);
+  margin-bottom: 16px;
+}
+.workspace h2 {
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+.workspace h3,
+.workspace p + h2,
+.workspace .caseFlags + h2 {
+  margin-top: 30px;
+}
+.workspace p {
+  margin: 10px 0 18px;
+  white-space: pre-wrap;
+}
+.workspace .primary,
+.workspace .outline {
+  width: fit-content;
+  min-height: 48px;
+  margin-top: 14px;
+}
+.inbox,
+.caseColumns {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 6%;
+}
+.deskTabs button {
+  width: 100%;
+  min-height: 48px;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--sub);
+}
+.deskTabs button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+}
+.caseRow {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  padding: 22px 0;
+  grid-template-columns: 1fr 1.25fr auto;
+  border-bottom: var(--border);
+  gap: 18px;
+}
+.caseRow:hover {
+  background: var(--card);
+}
+.caseRow small {
+  display: block;
+  color: var(--sub);
+  margin-top: 6px;
+  font-size: 14px;
+}
+.caseColumns {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  margin-top: 32px;
+  align-items: start;
+}
+.caseFlags,
+.decisionStep {
+  background: var(--card);
+  padding: 22px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
+.workspace dl > div {
+  border-bottom: var(--border);
+  padding: 14px 0;
+}
+.workspace dt,
+.reviewItem small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.workspace dd {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+.workspace fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.workspace label {
+  display: block;
+  font-weight: 550;
+  margin-top: 16px;
+}
+.decisionStep label:first-child {
+  margin-top: 0;
+}
+.workspace :is(select, textarea, input) {
+  display: block;
+  border: var(--border);
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--bg);
+  font: 400 15px/1.45 var(--body);
+  margin-top: 6px;
+  min-height: 46px;
+}
+.workspace :disabled {
+  opacity: 1;
+}
+.reviewItem,
+.casePhotos {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 18px 0;
+}
+.reviewItem p {
+  margin: 0 0 6px;
+}
+.reviewItem img {
+  width: 72px;
+  border-radius: 10px;
+}
+.casePhotos img {
+  width: 100%;
+  max-height: 170px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+@media (max-width: 800px) {
+  .inbox,
+  .caseColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .deskBar .row {
+    gap: 8px;
+  }
+  .deskBar .row span + span {
+    display: none;
+  }
+  .caseRow {
+    grid-template-columns: 1fr;
+  }
+  .caseRow span:last-child {
+    font-weight: 600;
+  }
+  .decisionStep {
+    padding: 16px;
+  }
+}
+.workspace .identity {
+  display: block;
+  color: var(--ink);
+  background: var(--card);
+  padding: 10px 6px;
+  margin: 8px 0 16px;
+  width: 100%;
+  max-width: 200px;
+  border: var(--border);
+  border-radius: 10px;
+  font: inherit;
+}
+.caseFile {
+  overflow-wrap: anywhere;
+}

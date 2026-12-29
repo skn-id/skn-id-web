@@ -1,0 +1,31 @@
+{
+  "name": "skn-id",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit",
+    "preview": "vite preview",
+    "api": "node server/start.mjs",
+    "test": "node --test tests/api.mjs && node tests/recommendations.mjs && node tests/matrix.mjs",
+    "test:browser": "node tests/options.cjs && node tests/connected.cjs && node tests/usability.cjs && node tests/onboarding.cjs && node tests/phase4.cjs && node tests/opinions.cjs && node tests/identity.cjs && node tests/market.cjs && node tests/calendar.cjs && node tests/links.cjs && node tests/surfaces.cjs && node tests/profile.cjs && node tests/refinements.cjs && node tests/india.cjs",
+    "test:a11y": "node tests/accessibility.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.2.0",
+    "@fontsource-variable/inter": "^5.2.0",
+    "lucide-react": "^0.562.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "axe-core": "4.10.3",
+    "playwright": "1.62.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}

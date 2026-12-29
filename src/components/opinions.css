@@ -1,0 +1,129 @@
+.opinions,
+.opDialog .sheet,
+.opDialog form,
+.opDiff,
+.opEntry {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.opinions {
+  gap: 4px;
+  margin: 5px 0;
+}
+.opinions small,
+.opDialog small {
+  display: block;
+  color: var(--sub);
+  font: 400 13px/1.5 var(--body);
+}
+.opinions a {
+  text-decoration: underline;
+}
+.offerLine,
+.opLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.offerLine .outline,
+.opinions .outline {
+  min-height: 42px;
+  font-size: 14px;
+  padding: 10px 16px;
+  width: auto;
+}
+.opDialog .sheet > .row:first-child {
+  margin: 0;
+}
+.opDialog h2 {
+  font-size: 22px;
+  margin: 0;
+  outline: none;
+}
+.opDialog h3 {
+  font-size: 17px;
+  margin: 4px 0 0;
+}
+.opDialog label,
+.opDialog summary {
+  font: 500 14px/1.5 var(--body);
+  display: block;
+}
+.opDialog summary {
+  display: list-item;
+  cursor: pointer;
+  padding: 11px 0;
+}
+.opDialog details {
+  border-bottom: var(--border);
+  margin: 0;
+  padding: 0;
+}
+.opDialog .sheet p {
+  font: 400 14px/1.55 var(--body);
+  margin: 0;
+  white-space: pre-wrap;
+}
+.opDialog .sheet details p {
+  margin: 6px 0 12px;
+}
+.opDialog textarea,
+.opDialog select {
+  display: block;
+  border: var(--border);
+  font: 400 16px/1.4 var(--body);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--bg);
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  margin: 6px 0 0;
+  resize: vertical;
+}
+.opDialog .opCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.opCheck input {
+  margin: 2px 0;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--ink);
+}
+.opQuote,
+.opDiff {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 14px;
+}
+.opDialog .opQuote p {
+  margin: 6px 0;
+}
+.opDialog .primary {
+  height: auto;
+  min-height: 48px;
+  padding: 12px;
+  white-space: normal;
+}
+.opDialog form > *,
+.opDialog .sheet > *,
+.reportReview .letter {
+  min-width: 0;
+}
+.opDialog .link {
+  justify-self: start;
+}
+@media (max-width: 780px) {
+  .reportReview .letter {
+    width: 100%;
+  }
+}
