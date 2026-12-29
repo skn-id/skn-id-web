@@ -11,11 +11,14 @@
     "api": "node server/start.mjs",
     "test": "node --test tests/api.mjs && node tests/recommendations.mjs && node tests/matrix.mjs",
     "test:browser": "node tests/options.cjs && node tests/connected.cjs && node tests/usability.cjs && node tests/onboarding.cjs && node tests/phase4.cjs && node tests/opinions.cjs && node tests/identity.cjs && node tests/market.cjs && node tests/calendar.cjs && node tests/links.cjs && node tests/surfaces.cjs && node tests/profile.cjs && node tests/refinements.cjs && node tests/india.cjs",
-    "test:a11y": "node tests/accessibility.cjs"
+    "test:a11y": "node tests/accessibility.cjs",
+    "identity:dev": "vite identity --host localhost --port 3000 --strictPort",
+    "identity:build": "vite build identity"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.0",
     "@fontsource-variable/inter": "^5.2.0",
+    "@supabase/supabase-js": "2.121.0",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

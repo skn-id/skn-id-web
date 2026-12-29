@@ -96,3 +96,8 @@ Thumbs.db
 **/.aws/
 **/.gnupg/
 **/.codex/
+!/supabase/migrations/*.sql
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
