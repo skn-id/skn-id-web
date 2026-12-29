@@ -28,7 +28,8 @@ const faq = [
 ];
 export function Landing() {
   const { user } = useSkin();
-  const start = user ? "#home" : "#create";
+  const account = import.meta.env.VITE_ACCOUNT_ORIGIN;
+  const start = user ? "#home" : account || "#create";
   return (
     <main className="publicPage">
       <div className="publicBar row">
@@ -50,7 +51,7 @@ export function Landing() {
         <div className="row">
           <Theme />
           {!user && (
-            <a href="#signin" className="link">
+            <a href={account || "#signin"} className="link">
               Sign in
             </a>
           )}
@@ -60,6 +61,7 @@ export function Landing() {
         </div>
       </div>
       <PreviewNotice />
+      {account && !user && <p style={{textAlign:"center",padding:"0 16px"}}>Sign in to manage your development profile. <a href="#create" style={{textDecoration:"underline"}}>Explore the separate fictional demo</a></p>}
       <section className="cover">
         <img
           src="/skin.webp"
