@@ -1,0 +1,56 @@
+import { offer } from "../../domain/opinions";
+
+// Only these paths can produce public documents, metadata or sitemap entries.
+export const pages = {
+  "/": {
+    label: "Home",
+    title: "SKN ID | Personalised skincare routines in India",
+    description:
+      "Explore how SKN ID builds a morning and evening routine around your preferences and budget in ₹. Product prices, reviews and payments are simulated.",
+  },
+  "/how-it-works/": {
+    label: "How it works",
+    title: "How to plan a skincare routine on a budget | SKN ID",
+    description:
+      "See how the SKN ID preview uses your answers, per-product budget and preferences to organise AM and PM steps and compare the same pack size in India.",
+  },
+  "/review-process/": {
+    label: "Review",
+    title: "Dermatologist reviews and second opinions | SKN ID preview",
+    description:
+      "Learn how a simulated SKN ID review works, what changes in the report and how to compare a second opinion. No medical advice or real payments.",
+  },
+  "/faq/": {
+    label: "FAQ",
+    title: "SKN ID FAQs | Photos, product prices and privacy",
+    description:
+      "Find out whether photos are optional, how sample prices in India are compared, what stays on the device and how simulated review fees work.",
+  },
+};
+export type PublicPath = keyof typeof pages;
+export const paths = Object.keys(pages) as PublicPath[];
+export const fee = "₹" + offer.priceINR.toLocaleString("en-IN");
+export const faq = [
+  [
+    "Is the dermatologist review free?",
+    "In the preview, your first review is free. Each additional opinion costs " +
+      fee +
+      " in simulated payments. Corrections and clarifications are free. No money is collected.",
+  ],
+  [
+    "Can I set a budget?",
+    "Yes. Choose a limit per product and adjust it in your report. You can also filter by preferences such as vegan or fragrance-free.",
+  ],
+  [
+    "Do I need a photo?",
+    "No. You can complete the questionnaire without photos. Use fictional answers and images only.",
+  ],
+  [
+    "Where do I buy the products?",
+    "Where to buy links to retailers serving India. Compare the same pack size in ₹, then check the current price and delivery to your PIN code on the retailer’s website.",
+  ],
+  [
+    "What happens to my information?",
+    "The app preview saves answers and routines on this device. Anyone using the same browser may see them. Questionnaire photo previews are temporary. Delete a fictional account from Profile.",
+  ],
+];

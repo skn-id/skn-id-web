@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:public": "tsc --noEmit && vite build --mode public",
     "check": "tsc --noEmit",
     "preview": "vite preview",
     "api": "node server/start.mjs",
     "test": "node --test tests/api.mjs && node tests/recommendations.mjs && node tests/matrix.mjs",
     "test:browser": "node tests/options.cjs && node tests/connected.cjs && node tests/usability.cjs && node tests/onboarding.cjs && node tests/phase4.cjs && node tests/opinions.cjs && node tests/identity.cjs && node tests/market.cjs && node tests/calendar.cjs && node tests/links.cjs && node tests/surfaces.cjs && node tests/profile.cjs && node tests/refinements.cjs && node tests/india.cjs && node tests/stability.cjs",
+    "test:discovery": "node tests/discovery.cjs",
     "test:a11y": "node tests/accessibility.cjs"
   },
   "dependencies": {

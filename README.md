@@ -6,6 +6,10 @@
 
 Start with the [technical handover](HANDOVER.md) and [local API guide](docs/API.md). Fictional data only. The browser demo and local API use separate stores.
 
+[Public pages and indexing safeguards](docs/BATCH-2.md)
+
+Use `npm run build` for the complete **local** demo. Use `npm run build:public` for the separate information-only output in `dist-public/`. Neither enables indexing. Leave `SKN_PUBLIC_ORIGIN` unset until an HTTPS origin is approved. Never publish the local demo or run a Vite server as a production service.
+
 ## Local setup
 
 Use Node 24.12+ in the Node 24 line and npm 11. Run from the directory containing `package-lock.json`. No environment file, credentials, global test packages or running API are required for the browser preview.
@@ -24,6 +28,7 @@ For browser checks, install Google Chrome and leave the built preview running. I
 
 ```sh
 npm run test:browser
+npm run test:discovery
 npm run test:a11y
 ```
 

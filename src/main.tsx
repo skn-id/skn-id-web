@@ -1,3 +1,5 @@
+import { enableTheme } from "./site/reader";
+import { pages } from "./site/pages";
 import { PreviewNotice } from "./config";
 import { Reviewer } from "./pages/Reviewer";
 import { createRoot } from "react-dom/client";
@@ -29,6 +31,7 @@ import { Panels } from "./components/Panels";
 import { Plan } from "./components/Plan";
 import { Detail } from "./components/Products";
 import { products } from "./data/mock";
+const publicTags = Array.from(document.head.querySelectorAll("[data-public]"));
 function App() {
   const session = useSession();
   return (
@@ -48,14 +51,19 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     if (!main) return;
     main.scrollTop = 0;
     window.scrollTo(0, 0);
-    const title = main.querySelector("h1");
-    // Personal names, questions and review details must not enter browser history.
-    document.title =
-      user && route !== "welcome"
+    // Never derive metadata from an account, question or medical record.
+    const publicHome = !!main.matches(".publicPage");
+    document.title = publicHome
+      ? pages["/"].title
+      : user
         ? "SKN ID"
-        : title?.textContent
-          ? title.textContent + " · SKN ID"
-          : "SKN ID";
+        : route === "create"
+          ? "Create an account · SKN ID"
+          : "Sign in · SKN ID";
+    for (const tag of publicTags) {
+      if (!publicHome) tag.remove();
+      else if (!tag.isConnected) document.head.append(tag);
+    }
     if (route !== "questions") {
       main.tabIndex = -1;
       main.focus({ preventScroll: true });
@@ -163,12 +171,20 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     </Context.Provider>
   );
 }
-createRoot(document.getElementById("root")!).render(
-  location.pathname.replace(/\/$/, "") === "/reviewer" ? (
-    <Recovery>
-      <Reviewer />
-    </Recovery>
-  ) : (
-    <App />
-  ),
-);
+// The full demonstration is local only. The public-only build omits this entry.
+const path = location.pathname.replace(/\/$/, "");
+if (
+  !["127.0.0.1", "localhost", "[::1]"].includes(location.hostname) ||
+  (path && path !== "/index.html" && path !== "/reviewer")
+) {
+  enableTheme();
+} else
+  createRoot(document.getElementById("root")!).render(
+    location.pathname.replace(/\/$/, "") === "/reviewer" ? (
+      <Recovery>
+        <Reviewer />
+      </Recovery>
+    ) : (
+      <App />
+    ),
+  );
