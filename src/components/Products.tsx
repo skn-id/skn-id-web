@@ -45,6 +45,8 @@ export function Photo({
       ) : (
         <img
           src={"/" + p.id + (p.id >= 8 ? ".jpg" : ".webp")}
+          loading={retryable ? "eager" : "lazy"}
+          decoding="async"
           alt={p.brand + " " + p.name}
           onLoad={() => ready(true)}
           onError={() => fail(true)}
@@ -58,6 +60,7 @@ export function Photo({
       {ratings[p.id] && (
         <span
           className="ratingNotch"
+          role="img"
           aria-label={ratings[p.id].average + " out of 5 on Nykaa"}
         >
           <Star size={13} fill="currentColor" />

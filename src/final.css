@@ -187,6 +187,13 @@
   gap: 3px;
   min-height: 54px;
 }
+.product .row.priceRow .quick {
+  align-self: end;
+  margin-bottom: 5px;
+}
+.product .row.priceRow small:empty {
+  display: none;
+}
 .product .row.priceRow strong {
   white-space: normal;
   overflow-wrap: anywhere;

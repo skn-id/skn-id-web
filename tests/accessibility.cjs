@@ -3,12 +3,13 @@ const { chromium } = require("playwright");
 (async () => {
   const b = await chromium.launch({ channel: "chrome" }),
     found = new Set();
-  async function check(width) {
+  async function check(width, theme) {
     const p = await b.newPage({ viewport: { width, height: 844 } });
-    p.setDefaultTimeout(3500);
+    p.setDefaultTimeout(8000);
+    await p.addInitScript((t) => localStorage.setItem("skn-theme", t), theme);
     await p.goto(previewOrigin);
     await p.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
-    if (width > 700) await p.locator(".publicBar .icon").click();
+
     async function scan(tag) {
       await p.waitForTimeout(230);
       const issues = await p.evaluate(async () =>
@@ -25,14 +26,24 @@ const { chromium } = require("playwright");
         ]),
       );
       for (const [id, nodes] of issues) {
-        let key = id + nodes[0][0] + width;
+        let key = id + nodes[0][0] + width + theme;
         if (!found.has(key)) {
           found.add(key);
-          console.log(width, tag, id, nodes.length, ...nodes[0]);
+          console.log(width, theme, tag, id, nodes.length, ...nodes[0]);
         }
       }
     }
     await scan("landing");
+    if (process.env.SKN_FULL_A11Y === "1") {
+      for (const route of ["how-it-works", "review-process", "faq"]) {
+        await p.goto(previewOrigin + "/" + route + "/");
+        await p.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+        if (route === "faq") await p.locator("summary").first().click();
+        await scan(route);
+      }
+      await p.goto(previewOrigin);
+      await p.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+    }
     await p.locator(".cover .primary").click();
     await scan("auth");
     await p.locator(".demo").click();
@@ -70,15 +81,21 @@ const { chromium } = require("playwright");
     await scan("question");
     await p.goto(previewOrigin + "/reviewer");
     await p.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
-    if (width < 700) await p.locator(".deskBar .icon").click();
+    await p.locator(".deskBar").waitFor();
     await scan("gate");
     await p.locator(".reviewLogin button").click();
     await p.getByRole("button", { name: "Explore example cases" }).click();
     await scan("queue");
     await p.locator(".caseRow").first().click();
     await scan("case");
+    await p.close();
+    console.log("Scanned", width, theme);
   }
-  await Promise.all([check(390), check(1440)]);
+  if (process.env.SKN_FULL_A11Y === "1") {
+    for (const width of [320, 375, 390, 768, 1024, 1440]) {
+      await Promise.all([check(width, "dark"), check(width, "light")]);
+    }
+  } else await Promise.all([check(390, "dark"), check(1440, "light")]);
   console.log("done", found.size);
   await b.close();
   if (found.size) process.exitCode = 1;

@@ -174,17 +174,23 @@ nav a:focus-visible {
   }
 }
 .greeting h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(26px, 7.25vw, 46px);
+}
+@media (max-width: 600px) {
+  :root {
+    --skin-photo: image-set(url(/skin-mobile.webp) 2x, url(/skin-medium.webp) 3x);
+  }
 }
 .hero,
 .skinSummary {
   background-image:
     linear-gradient(60deg, #000e 0%, #0009 42%, transparent 86%),
-    url(/skin.webp);
+    var(--skin-photo, url(/skin.webp));
   background-color: #161616;
 }
 .onboard .hero:empty {
-  background-image: url(/skin.webp);
+  background-image: var(--skin-photo, url(/skin.webp));
 }
 button:active:not(:disabled),
 a:active {
@@ -301,7 +307,7 @@ body:has(dialog[open]) .toast {
   white-space: nowrap;
 }
 .product .icon.outline {
-  width: auto;
+  width: 44px;
   border-radius: 8px;
 }
 .collection,

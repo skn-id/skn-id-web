@@ -1,13 +1,12 @@
 import { enableTheme } from "./site/reader";
 import { pages } from "./site/pages";
 import { PreviewNotice } from "./config";
-import { Reviewer } from "./pages/Reviewer";
 import { createRoot } from "react-dom/client";
 import { Bell } from "lucide-react";
 import { Navigation } from "./components/Navigation";
 import { Recovery } from "./components/Recovery";
 import { Feedback } from "./components/Feedback";
-import { useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import "./styles.css";
 import "./onboarding/flow.css";
 import { useSession } from "./onboarding/session";
@@ -31,6 +30,9 @@ import { Panels } from "./components/Panels";
 import { Plan } from "./components/Plan";
 import { Detail } from "./components/Products";
 import { products } from "./data/mock";
+const Reviewer = lazy(async () => ({
+  default: (await import("./pages/Reviewer")).Reviewer,
+}));
 const publicTags = Array.from(document.head.querySelectorAll("[data-public]"));
 function App() {
   const session = useSession();
@@ -181,8 +183,12 @@ if (
 } else
   createRoot(document.getElementById("root")!).render(
     location.pathname.replace(/\/$/, "") === "/reviewer" ? (
-      <Recovery>
-        <Reviewer />
+      <Recovery reloadOnRetry>
+        <Suspense
+          fallback={<main role="status">Opening reviewer workspace…</main>}
+        >
+          <Reviewer />
+        </Suspense>
       </Recovery>
     ) : (
       <App />

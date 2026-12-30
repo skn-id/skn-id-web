@@ -739,6 +739,7 @@ input:not([type="checkbox"]) {
     height: 8px;
   }
   .help {
+    min-height: 44px;
     margin-inline: 8px;
     align-items: center;
     gap: 10px;
@@ -861,13 +862,15 @@ input:not([type="checkbox"]) {
     background: white;
     color: black;
   }
+  .step a:hover p {
+    color: var(--ink);
+  }
   .product a:hover img {
     transform: scale(1.04);
   }
   .primary:hover,
   .hero:hover .primary,
   .link:hover,
-  .step a:hover,
   .help:hover {
     opacity: 0.76;
   }

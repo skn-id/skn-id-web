@@ -121,7 +121,10 @@ export default defineConfig(({ mode, command }) => {
             if (infoOnly)
               for (const file of [
                 "skin.webp",
-                "india-portraits.jpg",
+                "skin-mobile.webp",
+                "skin-medium.webp",
+                "portraits-mobile.webp",
+                "portraits.webp",
                 "0.webp",
                 "5.webp",
                 "2.webp",

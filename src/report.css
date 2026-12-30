@@ -781,3 +781,36 @@ button.primary.destructive {
 .sizePrice strong {
   font-size: clamp(20px, 3vw, 25px);
 }
+
+/* Keep the focused paging control mounted at the end of a stack. */
+.categoryName .icon[aria-disabled="true"]:not(:focus-visible) {
+  display: none;
+}
+.categoryName .icon[aria-disabled="true"] {
+  opacity: .65;
+}
+.optionsGroup > .row {
+  flex-wrap: wrap;
+}
+.optionRail .choiceInfo:focus-visible,
+.optionRail .quick:focus-visible {
+  outline-offset: 0;
+}
+.quickPrefs button:focus-visible {
+  outline-offset: -4px;
+}
+.quickPrefs button[aria-pressed="true"]:focus-visible {
+  outline-color: var(--bg);
+}
+.optionRail .pack a:focus-visible {
+  outline: none;
+  position: relative;
+}
+.optionRail .pack a:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  pointer-events: none;
+}

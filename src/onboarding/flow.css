@@ -95,6 +95,9 @@
   text-align: center;
 }
 .swap a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   color: var(--ink);
   font-weight: 550;
   text-decoration: underline;

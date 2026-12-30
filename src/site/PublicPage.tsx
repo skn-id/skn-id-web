@@ -184,6 +184,11 @@ export function PublicPage({
           <section className="cover">
             <img
               src="/skin.webp"
+              srcSet="/skin-mobile.webp 768w, /skin-medium.webp 1152w, /skin.webp 1536w"
+              sizes="(max-width: 840px) 93vw, 80vw"
+              fetchPriority="high"
+              width={1536}
+              height={1024}
               alt="A close-up of natural skin with a sweep of cream"
             />
             <div>
@@ -231,7 +236,11 @@ export function PublicPage({
           </section>
           <section id="review" className="publicSplit">
             <img
-              src="/india-portraits.jpg"
+              src="/portraits.webp"
+              srcSet="/portraits-mobile.webp 768w, /portraits.webp 1254w"
+              sizes="(max-width: 840px) 93vw, 44vw"
+              fetchPriority="low"
+              decoding="async"
               alt="Three South Asian adults of different ages in a black-and-white portrait"
               loading="lazy"
             />
@@ -265,9 +274,24 @@ export function PublicPage({
               </a>
             </div>
             <div className="shelf">
-              <img loading="lazy" src="/0.webp" alt="Gentle cleanser" />
-              <img loading="lazy" src="/5.webp" alt="Hydrating serum" />
-              <img loading="lazy" src="/2.webp" alt="Moisturiser" />
+              <img
+                fetchPriority="low"
+                loading="lazy"
+                src="/0.webp"
+                alt="Gentle cleanser"
+              />
+              <img
+                fetchPriority="low"
+                loading="lazy"
+                src="/5.webp"
+                alt="Hydrating serum"
+              />
+              <img
+                fetchPriority="low"
+                loading="lazy"
+                src="/2.webp"
+                alt="Moisturiser"
+              />
             </div>
           </section>
 

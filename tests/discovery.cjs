@@ -99,7 +99,7 @@ async function interactive(browser, base) {
   for (const path of paths) {
     await p.goto(base + path);
     await p.evaluate(() => document.fonts.ready);
-    for (const width of [320, 390, 430, 768, 1024, 1440]) {
+    for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
       await p.setViewportSize({ width, height: 860 });
       for (const mode of ["light", "dark"]) {
         await p.locator(".siteTheme").click();
@@ -137,7 +137,7 @@ async function interactive(browser, base) {
   assert.equal(await p.locator("[data-public]").count(), 0);
   await p.close();
   console.log(
-    "Six widths, both themes, images, private metadata removal and restoration passed",
+    "Seven widths, both themes, images, private metadata removal and restoration passed",
   );
 }
 

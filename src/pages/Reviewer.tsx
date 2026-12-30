@@ -42,6 +42,11 @@ export function Reviewer() {
     [dark, theme] = useState(document.documentElement.dataset.theme === "dark");
   const [loading, setLoading] = useState(false);
   const [queueError, setQueueError] = useState("");
+  useEffect(() => {
+    document
+      .querySelector<HTMLElement>(".workspace h1")
+      ?.focus({ preventScroll: true });
+  }, [access, file]);
   function reload() {
     try {
       refresh(cases());
@@ -87,7 +92,7 @@ export function Reviewer() {
         <div className="row">
           <button
             className="icon"
-            aria-label="Switch theme"
+            aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
             onClick={() => {
               document.documentElement.dataset.theme = dark ? "light" : "dark";
               theme(!dark);
@@ -114,7 +119,7 @@ export function Reviewer() {
       {!access ? (
         <section className="reviewLogin">
           <img src="/meera.webp" alt="Fictional reviewer" />
-          <h1>Reviewer access</h1>
+          <h1 tabIndex={-1}>Reviewer access</h1>
           <p>
             Explore fictional cases as a simulated dermatologist. No patients
             are contacted.
@@ -171,7 +176,9 @@ export function Reviewer() {
             ))}
           </div>
           <section>
-            <h1>{filter === 0 ? "Review requests" : filters[filter]}</h1>
+            <h1 tabIndex={-1}>
+              {filter === 0 ? "Review requests" : filters[filter]}
+            </h1>
             <p>
               {[clinicianInfo.location, ...clinicianInfo.languages].join(" · ")}
             </p>
@@ -341,7 +348,7 @@ function CaseEditor({
         <ArrowLeft size={18} />
         Review queue
       </button>
-      <h1>{file.user.name}</h1>
+      <h1 tabIndex={-1}>{file.user.name}</h1>
       <p>
         {!file.opinion && file.user.email + " · "}
         {r.status} · Fictional case ·{" "}
@@ -604,7 +611,7 @@ function Reply({
       <button className="link back" onClick={() => close()}>
         Review queue
       </button>
-      <h1>Free clarification</h1>
+      <h1 tabIndex={-1}>Free clarification</h1>
       <p>
         {file.opinion?.clinician} · {file.user.name}
       </p>

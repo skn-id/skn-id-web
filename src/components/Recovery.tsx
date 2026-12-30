@@ -5,6 +5,8 @@ import { PreviewNotice } from "../config";
 export class Recovery extends Component<{
   children: ReactNode;
   signOut?: () => void;
+  // React.lazy caches a failed module load until the document reloads.
+  reloadOnRetry?: boolean;
 }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -31,7 +33,10 @@ export class Recovery extends Component<{
           </p>
           <button
             className="primary"
-            onClick={() => this.setState({ failed: false })}
+            onClick={() => {
+              if (this.props.reloadOnRetry) location.reload();
+              else this.setState({ failed: false });
+            }}
           >
             Try again
           </button>
