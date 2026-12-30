@@ -37,7 +37,7 @@ export function WelcomeHeader() {
   );
 }
 export function Auth() {
-  const { route, enter } = useSkin();
+  const { route, enter, sessionEnded } = useSkin();
   const create = route !== "signin";
   const [error, setError] = useState("");
   return (
@@ -70,10 +70,12 @@ export function Auth() {
           }}
         >
           <h1>{create ? "Create your account" : "Welcome back"}</h1>
-          <p>
-            {create
-              ? "Start your free SKN ID with a few questions about your skin."
-              : "Use the email you signed up with on this device."}
+          <p role={sessionEnded && !create ? "status" : undefined}>
+            {sessionEnded && !create
+              ? "Your session ended. Sign in again to continue."
+              : create
+                ? "Start your free SKN ID with a few questions about your skin."
+                : "Use the email you signed up with on this device."}
           </p>
           {create && (
             <label>

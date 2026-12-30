@@ -40,6 +40,7 @@ export function Reviewer() {
     [file, open] = useState<CaseFile | null>(null);
   const [notice, setNotice] = useState(""),
     [dark, theme] = useState(document.documentElement.dataset.theme === "dark");
+  const [loading, setLoading] = useState(false);
   const [queueError, setQueueError] = useState("");
   function reload() {
     try {
@@ -50,6 +51,8 @@ export function Reviewer() {
       setQueueError(
         "We couldn’t open the queue. Check site permissions and try again.",
       );
+    } finally {
+      setLoading(false);
     }
   }
   useEffect(() => {
@@ -116,7 +119,13 @@ export function Reviewer() {
             Explore fictional cases as a simulated dermatologist. No patients
             are contacted.
           </p>
-          <button className="primary" onClick={() => grant(true)}>
+          <button
+            className="primary"
+            onClick={() => {
+              setLoading(true);
+              grant(true);
+            }}
+          >
             Open workspace
           </button>
         </section>
@@ -175,11 +184,14 @@ export function Reviewer() {
                 </button>
               </p>
             )}
-            {!queueError && visible.length === 0 && (
-              <p>
+            {loading && <p role="status">Loading review requests…</p>}
+            {!loading && !queueError && visible.length === 0 && (
+              <p role="status">
                 {filter === 0
                   ? "No review requests for this dermatologist."
-                  : "No cases here yet."}
+                  : filter === 1
+                    ? "No cases are waiting for a reply."
+                    : "Completed reviews will appear here."}
               </p>
             )}
             {visible.map((c) => (
@@ -289,7 +301,7 @@ function CaseEditor({
         "Include a personalised note and instructions for each approved product.",
       );
     try {
-      publish(
+      const notified = publish(
         file,
         decision(
           file,
@@ -300,9 +312,10 @@ function CaseEditor({
         ),
       );
       close(
-        info
-          ? "Information requested. The user has been notified."
-          : "Review submitted. The user has been notified.",
+        (info ? "Information requested. " : "Review submitted. ") +
+          (notified
+            ? "The user has been notified."
+            : "The update is saved, but the notification couldn’t be delivered."),
       );
     } catch (e) {
       warn(String(e));
@@ -622,8 +635,12 @@ function Reply({
         className="primary"
         onClick={() => {
           try {
-            publish(file, file.review, reply.trim());
-            close("Reply sent. The user has been notified.");
+            const notified = publish(file, file.review, reply.trim());
+            close(
+              notified
+                ? "Reply sent. The user has been notified."
+                : "Reply saved. The notification couldn’t be delivered.",
+            );
           } catch (e) {
             warn(String(e));
           }

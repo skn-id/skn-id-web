@@ -430,3 +430,45 @@
 .doctorDetail ~ .stat > span {
   text-align: left;
 }
+
+/* Keep a suspended consumer view hidden until its session is checked. */
+.sessionSuspended #root {
+  visibility: hidden;
+}
+.recoveryPage {
+  padding-top: var(--pad);
+}
+.recovery .primary {
+  width: 100%;
+  margin: 20px 0 6px;
+}
+.recovery {
+  max-width: 28rem;
+  margin: 12vh auto 0;
+}
+.recovery h1 {
+  font-size: 1.6rem;
+}
+.recovery .link,
+.photoError .link,
+.inboxRecovery .link {
+  min-height: 44px;
+  margin-inline: auto;
+}
+.inboxRecovery {
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+.inboxRecovery p {
+  margin: 0 0 8px;
+}
+.inboxRecovery .outline {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+}
+.photoError {
+  color: #343434;
+  text-align: center;
+}

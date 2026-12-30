@@ -3,6 +3,7 @@ import { Reviewer } from "./pages/Reviewer";
 import { createRoot } from "react-dom/client";
 import { Bell } from "lucide-react";
 import { Navigation } from "./components/Navigation";
+import { Recovery } from "./components/Recovery";
 import { Feedback } from "./components/Feedback";
 import { useLayoutEffect } from "react";
 import "./styles.css";
@@ -31,10 +32,12 @@ import { products } from "./data/mock";
 function App() {
   const session = useSession();
   return (
-    <Session
+    <Recovery
       key={session.user?.id || session.user?.email || "guest"}
-      session={session}
-    />
+      signOut={session.user ? session.signOut : undefined}
+    >
+      <Session session={session} />
+    </Recovery>
   );
 }
 function Session({ session }: { session: ReturnType<typeof useSession> }) {
@@ -46,9 +49,13 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     main.scrollTop = 0;
     window.scrollTo(0, 0);
     const title = main.querySelector("h1");
-    document.title = title?.textContent
-      ? title.textContent + " · SKN ID"
-      : "SKN ID";
+    // Personal names, questions and review details must not enter browser history.
+    document.title =
+      user && route !== "welcome"
+        ? "SKN ID"
+        : title?.textContent
+          ? title.textContent + " · SKN ID"
+          : "SKN ID";
     if (route !== "questions") {
       main.tabIndex = -1;
       main.focus({ preventScroll: true });
@@ -98,12 +105,14 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
               className="icon relative"
               aria-label="Notifications"
               aria-description={
-                alerts.filter((a) => !a.read).length + " unread"
+                app.inboxDamaged
+                  ? "Some notifications couldn’t be loaded"
+                  : alerts.filter((a) => !a.read).length + " unread"
               }
               onClick={() => show("notifications")}
             >
               <Bell />
-              {alerts.some((a) => !a.read) && <i />}
+              {(app.inboxDamaged || alerts.some((a) => !a.read)) && <i />}
             </button>
             <a href="#profile" className="avatar" aria-label="Profile">
               {user?.name
@@ -155,5 +164,11 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  location.pathname.replace(/\/$/, "") === "/reviewer" ? <Reviewer /> : <App />,
+  location.pathname.replace(/\/$/, "") === "/reviewer" ? (
+    <Recovery>
+      <Reviewer />
+    </Recovery>
+  ) : (
+    <App />
+  ),
 );

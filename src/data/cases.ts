@@ -10,6 +10,7 @@ import {
 } from "./reviews";
 import { saveThread, type Thread, type Opinion } from "./opinions";
 import { read } from "./storage";
+import { decodeInbox } from "./inbox";
 import { preferences } from "../onboarding/questions";
 import { timing } from "./plan";
 import { rankOptions } from "./engine";
@@ -258,16 +259,14 @@ export function publish(file: CaseFile, result: Review, reply?: string) {
   }
   const key = "skn-" + file.prefix;
   const old = localStorage.getItem(key + "alerts");
+  const inbox = decodeInbox(old);
   try {
-    localStorage.setItem(
-      key + "alerts",
-      JSON.stringify(
-        [alert, ...read<Notification[]>(file.prefix + "alerts", [])].slice(
-          0,
-          40,
-        ),
-      ),
-    );
+    if (!inbox.damaged) {
+      localStorage.setItem(
+        key + "alerts",
+        JSON.stringify([alert, ...inbox.alerts].slice(0, 40)),
+      );
+    }
     if (file.thread && file.opinion && file.key) {
       const next = structuredClone(file.thread),
         entry = next.opinions[file.opinion.number - 1];
@@ -280,10 +279,13 @@ export function publish(file: CaseFile, result: Review, reply?: string) {
       saveThread(file.key, file.thread, next);
     } else localStorage.setItem(key + "review", JSON.stringify(result));
   } catch {
-    if (old) localStorage.setItem(key + "alerts", old);
-    else localStorage.removeItem(key + "alerts");
+    if (!inbox.damaged) {
+      if (old !== null) localStorage.setItem(key + "alerts", old);
+      else localStorage.removeItem(key + "alerts");
+    }
     throw Error(
       "Could not save the review. Free up space and reopen the case.",
     );
   }
+  return !inbox.damaged;
 }

@@ -19,7 +19,7 @@ export function useStorageIssue() {
   );
 }
 export function raw(key: string) {
-  if (queued.has(key)) return queued.get(key);
+  if (queued.has(key)) return queued.get(key) ?? null;
   try {
     return localStorage.getItem(key);
   } catch {

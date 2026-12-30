@@ -26,10 +26,61 @@ const titles = {
   privacy: "Data and privacy",
   check: "How does your skin feel today?",
 };
+function InboxRecovery({ onRepair }: { onRepair: () => void }) {
+  const { repairInbox } = useSkin();
+  const [confirm, ask] = useState(false);
+  const [failed, fail] = useState(false);
+  return (
+    <div className="inboxRecovery">
+      <p role="status">
+        Some notifications couldn’t be loaded. Changes to your inbox are
+        temporary until you repair it.
+      </p>
+      {confirm ? (
+        <>
+          <p>
+            Remove unreadable notifications? We’ll keep the readable ones. Your
+            reports and routine won’t change.
+          </p>
+          <button
+            className="outline"
+            onClick={() => {
+              if (repairInbox()) onRepair();
+              else fail(true);
+            }}
+          >
+            Remove unreadable notifications
+          </button>
+          <button
+            className="link"
+            onClick={() => {
+              ask(false);
+              fail(false);
+            }}
+          >
+            Cancel
+          </button>
+          {failed && (
+            <p role="alert">
+              We couldn’t repair your inbox. Check available space and try
+              again.
+            </p>
+          )}
+        </>
+      ) : (
+        <button className="link" onClick={() => ask(true)}>
+          Repair notifications
+        </button>
+      )}
+    </div>
+  );
+}
 export function Panels() {
-  const { panel, show, steps, selected, alerts, setAlerts } = useSkin();
+  const { panel, show, steps, selected, alerts, setAlerts, inboxDamaged } =
+    useSkin();
   const [offline, disconnect] = useState(!navigator.onLine);
   const [copied, copy] = useState("");
+  const [repaired, setRepaired] = useState(false);
   useEffect(() => {
     function refresh() {
       disconnect(!navigator.onLine);
@@ -107,8 +158,21 @@ export function Panels() {
         {panel === "choose" && <Choose />}
         {panel === "check" && <Journal />}
         {(panel === "manual" || panel === "add") && <Assignment />}
-        {panel === "notifications" && !alerts.length && (
-          <p>No notifications yet.</p>
+        {panel === "notifications" && inboxDamaged && (
+          <InboxRecovery onRepair={() => setRepaired(true)} />
+        )}
+        {panel === "notifications" && repaired && !inboxDamaged && (
+          <p role="status">Inbox repaired.</p>
+        )}
+        {panel === "notifications" && !alerts.length && !inboxDamaged && (
+          <>
+            <p role="status">
+              You’re all caught up. New updates will appear here.
+            </p>
+            <button className="link" onClick={() => show("settings")}>
+              Notification settings
+            </button>
+          </>
         )}
         {panel === "notifications" && alerts.length > 0 && (
           <>

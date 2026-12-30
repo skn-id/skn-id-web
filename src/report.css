@@ -458,7 +458,8 @@ main:has(.purchaseBar, .metalID, .reviewDetail, .collection)
   ~ [role="status"]
   .toast {
   bottom: auto;
-  top: calc(8px + env(safe-area-inset-top));
+  /* Leave the notification and account controls operable. */
+  top: calc(80px + env(safe-area-inset-top));
 }
 .planAlerts {
   display: flex;

@@ -4,7 +4,8 @@ import { initial, preferences, migrate } from "./onboarding/questions";
 import type { useSession } from "./onboarding/session";
 import type { Questionnaire, Preferences } from "./data/models";
 import { original, keyOf, saveThread } from "./data/opinions";
-import { user as sample, products, defaults, notifications } from "./data/mock";
+import { useInbox } from "./data/inbox";
+import { user as sample, products, defaults } from "./data/mock";
 export const go = (route: string) => {
   location.hash = route;
 };
@@ -110,18 +111,17 @@ export function useApp(session: ReturnType<typeof useSession>) {
         if (next && next.caseVersion === draft.submitted) {
           setReview(next);
           flash({
-            text: next.request
-              ? "More information requested"
-              : "Your reviewed SKN ID is ready",
+            text:
+              next.status === "Reviewed"
+                ? "Your reviewed SKN ID is ready"
+                : next.status === "Information requested"
+                  ? "More information requested"
+                  : "Your review status has changed",
             label: "View report",
             action: () => go("skin"),
           });
         }
       }
-      if (event.key === "skn-" + prefix + "alerts")
-        setAlerts(read(prefix + "alerts", []));
-      if (event.key === "skn-session" && event.newValue !== user?.email)
-        clearPhotos();
     }
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
@@ -187,10 +187,8 @@ export function useApp(session: ReturnType<typeof useSession>) {
       });
     }
   }, [prefix, submittedDraft, review, prefs, user]);
-  const [alerts, setAlerts] = useStored(
-    prefix + "alerts",
-    demo ? notifications : ([] as typeof notifications),
-  );
+  const inbox = useInbox(prefix, demo);
+  const { setAlerts } = inbox;
   const [panel, show] = useState<Panel>("");
   const [selected, select] = useState(0);
   function assignments(id: number) {
@@ -398,8 +396,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
     save,
     prefs,
     setPrefs,
-    alerts,
-    setAlerts,
+    ...inbox,
     panel,
     show,
     selected,
