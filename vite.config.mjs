@@ -120,6 +120,12 @@ export default defineConfig(({ mode, command }) => {
               emit(file, contents);
             if (infoOnly)
               for (const file of [
+                "site.webmanifest",
+                "brand/favicon.svg",
+                "brand/icon-180.png",
+                "brand/icon-192.png",
+                "brand/icon-512.png",
+                "brand/social.png",
                 "skin.webp",
                 "skin-mobile.webp",
                 "skin-medium.webp",

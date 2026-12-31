@@ -115,8 +115,7 @@ h1,
 h2,
 h3,
 b,
-strong,
-.logo {
+strong {
   font-family: var(--display);
   margin: 0;
   font-weight: 600;
@@ -219,12 +218,16 @@ header {
 }
 .logo {
   font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 1;
+  flex: none;
 }
-.logo i {
-  margin-left: 3px;
+.wordmark {
+  display: block;
+  width: 3.05em;
+  aspect-ratio: 332 / 99;
+  background: url("./brand/white.svg") center / contain no-repeat;
+}
+:root[data-theme="light"] .wordmark {
+  background-image: url("./brand/ink.svg");
 }
 .tools {
   gap: 0;
@@ -743,10 +746,6 @@ input:not([type="checkbox"]) {
   }
   .logo {
     font-size: 32px;
-  }
-  .logo i {
-    width: 8px;
-    height: 8px;
   }
   .help {
     min-height: 44px;

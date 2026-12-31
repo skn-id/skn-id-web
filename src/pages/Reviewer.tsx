@@ -1,3 +1,4 @@
+import { Wordmark } from "../brand/Wordmark";
 import { demoProfile } from "../../domain/clinicians";
 import { Guidance } from "../components/Guidance";
 import { indiaDate } from "../../domain/india";
@@ -86,7 +87,7 @@ export function Reviewer() {
     <main className="workspace">
       <div className="deskBar row">
         <div className="row">
-          <span className="logo">SKN ID</span>
+          <span className="logo"><Wordmark /></span>
           <span>Reviewer workspace</span>
         </div>
         <div className="row">

@@ -1,3 +1,4 @@
+import { Wordmark } from "./brand/Wordmark";
 import { enableTheme } from "./site/reader";
 import { pages } from "./site/pages";
 import { PreviewNotice } from "./config";
@@ -116,7 +117,7 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     <Context.Provider value={app}>
       <aside>
         <a className="logo" href="#home">
-          SKN ID
+          <Wordmark />
         </a>
         <Navigation />
         <button className="help" onClick={() => show("help")}>
@@ -126,7 +127,7 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
       <main>
         <header>
           <a className="logo" href="#home">
-            SKN ID
+            <Wordmark />
           </a>
           <div className="tools">
             <Theme />

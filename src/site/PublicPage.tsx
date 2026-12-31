@@ -1,3 +1,4 @@
+import { Wordmark } from "../brand/Wordmark";
 import type { ReactNode } from "react";
 import { Moon, Sun } from "lucide-react";
 import { faq, fee, pages, paths, type PublicPath } from "./pages";
@@ -145,7 +146,7 @@ export function PublicPage({
     <main className="publicPage">
       <div className="publicBar row">
         <a href="/" className="logo" aria-label="SKN ID home">
-          SKN ID
+          <Wordmark />
         </a>
         <div
           role="navigation"
@@ -314,7 +315,7 @@ export function PublicPage({
         </div>
         <div className="row">
           <a href="/" className="logo">
-            SKN ID
+            <Wordmark />
           </a>
           <span>Fictional data only</span>
           <a href={start}>{action}</a>

@@ -44,7 +44,7 @@ export function sitePolicy(infoOnly: boolean, origin: string) {
 function Metadata({ path, origin }: { path: PublicPath; origin: string }) {
   const { title, description } = pages[path];
   const url = origin ? origin + path : undefined;
-  const image = origin ? origin + "/skin.webp" : undefined;
+  const image = origin ? origin + "/brand/social.png" : undefined;
   const schema = {
     "@context": "https://schema.org",
     "@type": path === "/" ? "WebSite" : "WebPage",
@@ -81,16 +81,19 @@ function Metadata({ path, origin }: { path: PublicPath; origin: string }) {
           <link data-public="" rel="canonical" href={url} />
           <meta data-public="" property="og:url" content={url} />
           <meta data-public="" property="og:image" content={image} />
+          <meta data-public="" property="og:image:type" content="image/png" />
+          <meta data-public="" property="og:image:width" content="1200" />
+          <meta data-public="" property="og:image:height" content="630" />
           <meta
             data-public=""
             property="og:image:alt"
-            content="A close-up of skin with a sweep of cream"
+            content="SKN ID logo"
           />
           <meta data-public="" name="twitter:image" content={image} />
           <meta
             data-public=""
             name="twitter:image:alt"
-            content="A close-up of skin with a sweep of cream"
+            content="SKN ID logo"
           />
         </>
       )}

@@ -1,3 +1,4 @@
+import { Wordmark } from "../brand/Wordmark";
 import { PreviewNotice } from "../config";
 import { useRef, useState } from "react";
 import { Sun, Moon } from "lucide-react";
@@ -18,7 +19,7 @@ export function Theme() {
   );
 }
 export function Brand() {
-  return <span className="logo">SKN ID</span>;
+  return <span className="logo"><Wordmark /></span>;
 }
 export function WelcomeHeader() {
   const { signOut, user } = useSkin();

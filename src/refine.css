@@ -15,10 +15,6 @@ strong {
   font-weight: 550;
   letter-spacing: -0.01em;
 }
-.logo {
-  letter-spacing: -0.045em;
-  font-weight: 720;
-}
 .greeting h1,
 .tracker h1 {
   margin: 0;

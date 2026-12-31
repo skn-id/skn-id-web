@@ -47,7 +47,13 @@ async function inspect(browser, base, domain) {
         await p.locator("link[rel=canonical]").getAttribute("href"),
         schema.url,
       );
-      assert.equal(await get("image"), domain + "/skin.webp");
+      assert.equal(await get("image"), domain + "/brand/social.png");
+      assert.equal(await get("image:width"), "1200");
+      assert.equal(await get("image:height"), "630");
+      assert.equal(
+        await p.locator('meta[name="twitter:image"]').getAttribute("content"),
+        await get("image"),
+      );
     } else {
       assert.equal(schema.url, undefined);
       assert.equal(
@@ -60,8 +66,21 @@ async function inspect(browser, base, domain) {
   assert.equal(descriptions.size, 4);
   await p.locator("summary").first().click();
   assert.match(await p.locator("details").first().innerText(), /₹\d+/);
-  await p.close();
   const request = (path) => fetch(base + path, { redirect: "manual" });
+  const link = (rel) => p.locator('link[rel="' + rel + '"]').getAttribute("href");
+  const manifest = await (await request(await link("manifest"))).json();
+  assert.deepEqual(manifest.icons.map((icon) => icon.sizes), ["192x192", "512x512"]);
+  for (const asset of [
+    await link("icon"),
+    await link("apple-touch-icon"),
+    ...manifest.icons.map((icon) => icon.src),
+    "/brand/social.png",
+  ]) {
+    const res = await request(asset);
+    assert.equal(res.status, 200, asset);
+    assert.match(res.headers.get("content-type"), /^image\//);
+  }
+  await p.close();
   for (const url of [
     "/profile/",
     "/questions/",
@@ -104,6 +123,22 @@ async function interactive(browser, base) {
       for (const mode of ["light", "dark"]) {
         await p.locator(".siteTheme").click();
         assert.equal(await p.locator("html").getAttribute("data-theme"), mode);
+        const marks = p.getByRole("img", { name: "SKN ID", exact: true });
+        assert.equal(await marks.count(), 2);
+        for (const mark of await marks.all()) {
+          const shape = await mark.evaluate(async (el) => {
+            const url = getComputedStyle(el).backgroundImage.slice(5, -2);
+            const svg = new DOMParser().parseFromString(
+              await (await fetch(url)).text(),
+              "image/svg+xml",
+            );
+            return [
+              svg.documentElement.getAttribute("viewBox"),
+              svg.querySelector("path")?.getAttribute("fill"),
+            ];
+          });
+          assert.deepEqual(shape, ["0 0 332 99", mode === "dark" ? "white" : "#171717"]);
+        }
         assert.ok(
           await p.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,
