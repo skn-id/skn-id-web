@@ -52,10 +52,13 @@ export function read<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
-export function useStored<T>(key: string, initial: T) {
-  const [value, set] = useState<T>(() => read(key, initial));
+// A null key is an unsigned session. Never read or persist account state for it.
+export function useStored<T>(key: string | null, initial: T) {
+  const [value, set] = useState<T>(() =>
+    key === null ? initial : read(key, initial),
+  );
   useEffect(() => {
-    write("skn-" + key, JSON.stringify(value));
+    if (key !== null) write("skn-" + key, JSON.stringify(value));
   }, [value, key]);
   return [value, set] as const;
 }

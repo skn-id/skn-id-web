@@ -1,5 +1,5 @@
 import { PreviewNotice } from "../config";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Sun, Moon } from "lucide-react";
 import { useSkin } from "../state";
 import { user as sample } from "../data/mock";
@@ -37,14 +37,25 @@ export function WelcomeHeader() {
   );
 }
 export function Auth() {
-  const { route, enter, sessionEnded } = useSkin();
+  const { route, enter, sessionEnded, draft, intent } = useSkin();
+  const temporary = draft.step !== "intro";
+  const report = intent === "report";
+  const busy = useRef(false);
   const create = route !== "signin";
   const [error, setError] = useState("");
+  const swap = (
+    <p className="swap">
+      {create ? "Already have an account?" : "New to SKN ID?"}{" "}
+      <a onClick={() => setError("")} href={create ? "#signin" : "#create"}>
+        {create ? "Sign in" : "Create account"}
+      </a>
+    </p>
+  );
   return (
     <main className="onboard">
       <WelcomeHeader />
       <PreviewNotice />
-      <div className="welcome">
+      <div className={temporary ? "welcome accountPrompt" : "welcome"}>
         <div className="hero">
           <h2>
             Skincare that
@@ -66,17 +77,51 @@ export function Auth() {
               return setError(
                 "Use a fictional address ending in @example.com.",
               );
-            setError(enter(email, name));
+            if (temporary && !data.has("associate"))
+              return setError("Please confirm before saving your answers.");
+            if (busy.current) return;
+            busy.current = true;
+            const message = enter(
+              email,
+              name,
+              temporary
+                ? {
+                    draft: { ...draft, consent: report },
+                    action: intent,
+                  }
+                : undefined,
+            );
+            if (message) busy.current = false;
+            setError(message);
           }}
         >
-          <h1>{create ? "Create your account" : "Welcome back"}</h1>
-          <p role={sessionEnded && !create ? "status" : undefined}>
-            {sessionEnded && !create
-              ? "Your session ended. Sign in again to continue."
+          <h1>
+            {temporary
+              ? report
+                ? "Your answers are ready"
+                : "Save your progress"
               : create
-                ? "Start your free SKN ID with a few questions about your skin."
-                : "Use the email you signed up with on this device."}
-          </p>
+                ? "Create your account"
+                : "Welcome back"}
+          </h1>
+          {temporary ? (
+            <>
+              <p>
+                {create ? "Create an account" : "Sign in"} to save your profile,
+                see personalised recommendations, get a free simulated
+                dermatologist review and track your routine.
+              </p>
+              {swap}
+            </>
+          ) : (
+            <p role={sessionEnded && !create ? "status" : undefined}>
+              {sessionEnded && !create
+                ? "Your session ended. Sign in again to continue."
+                : create
+                  ? "Start your free SKN ID with a few questions about your skin."
+                  : "Use the email you signed up with on this device."}
+            </p>
+          )}
           {create && (
             <label>
               First name
@@ -100,33 +145,44 @@ export function Auth() {
             />
           </label>
           <p className="hint">Use a fictional @example.com address.</p>
+          {temporary && (
+            <label className="consent">
+              <input name="associate" type="checkbox" required />
+              {report
+                ? "I agree to save these fictional answers to this account and use them for my report and simulated review."
+                : "I agree to save these fictional answers as a draft on this account."}
+            </label>
+          )}
           {error && <p role="alert">{error}</p>}
           <button className="primary">
             {create ? "Create account" : "Sign in"}
           </button>
-          <p className="swap">
-            {create ? "Already have an account?" : "New to SKN ID?"}{" "}
-            <a
-              onClick={() => setError("")}
-              href={create ? "#signin" : "#create"}
+          {!temporary && swap}
+          {temporary ? (
+            <>
+              <a className="link demo" href="#questions">
+                Back to questionnaire
+              </a>
+              <p className="hint">
+                Unsaved answers clear if you leave or refresh.
+              </p>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="link demo"
+              onClick={() => enter(sample.email)}
             >
-              {create ? "Sign in" : "Create account"}
-            </a>
-          </p>
-          <button
-            type="button"
-            className="link demo"
-            onClick={() => enter(sample.email)}
-          >
-            Explore a finished report
-          </button>
+              Explore a finished report
+            </button>
+          )}
         </form>
       </div>
     </main>
   );
 }
 export function Intro() {
-  const { start } = useSkin();
+  const { start, user, draft } = useSkin();
   return (
     <main className="onboard">
       <WelcomeHeader />
@@ -139,11 +195,17 @@ export function Intro() {
             Answer a few questions about your skin and receive personalised
             recommendations with a free dermatologist review.
           </p>
-          <p>Your progress saves automatically.</p>
+          <p>
+            {user
+              ? "Your progress saves automatically."
+              : "Start without an account. Sign in to save or see your report. Leaving, refreshing or 30 minutes of inactivity clears your unsaved answers."}
+          </p>
           <button className="primary" onClick={start}>
-            Start questionnaire
+            {draft.step === "intro"
+              ? "Start questionnaire"
+              : "Continue questionnaire"}
           </button>
-          <a className="link demo" href="#home">
+          <a className="link demo" href={user ? "#home" : "#welcome"}>
             Maybe later
           </a>
           <p className="hint disclosure">

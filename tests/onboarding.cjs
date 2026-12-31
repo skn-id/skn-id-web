@@ -45,7 +45,8 @@ const { chromium } = require("playwright"),
       assert.equal(await p.locator("nav").count(), 0);
     }
     await p.goto(previewOrigin);
-    await click(".cover .primary");
+    await click(".publicBar .link");
+    await click(".swap a");
     if (light) await click(".tools button");
     await p.fill("[name=name]", "Mira");
     await p.fill("[name=email]", "test@invalid.test");

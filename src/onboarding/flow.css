@@ -380,3 +380,31 @@ input[type="checkbox"] ~ .mark {
     height: 18px;
   }
 }
+
+.entry label.consent {
+  display: flex;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.unsignedNote {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--sub);
+  font-size: 13px;
+}
+.unsignedNote button {
+  color: var(--ink);
+}
+@media (max-width: 899px) {
+  .accountPrompt .hero {
+    display: none;
+  }
+  .accountPrompt .entry {
+    padding-top: 16px;
+  }
+}

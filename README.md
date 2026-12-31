@@ -38,9 +38,11 @@ Review the [repository and asset notes](docs/REPOSITORY.md) before sharing. Hist
 
 ## Preview walkthrough
 
-Open [the public page](http://127.0.0.1:4173/#welcome) and choose Get started. Create a fictional account with an @example.com email. Browser storage is shared by tabs on the same origin. Keep the consumer tab open for optional image previews.
+Open [the local landing page](http://127.0.0.1:4173/#welcome) and choose Get started. Complete the ten questions before creating an account. Temporary answers live only in this tab. Refreshing, leaving or 30 minutes of inactivity can clear them. Discard draft removes them immediately after confirmation.
 
-Open [the separate reviewer workspace](http://127.0.0.1:4173/reviewer) in another tab of the same browser profile. Select Open workspace. The reviewer entrance is separate from consumer navigation. The demonstration role is a UI gate only. It provides no actual authentication or access control. Direct visits to /reviewer require SPA fallback to index.html, supported by Vite.
+Save & Exit and Get my SKN ID open an account prompt. Use fictional details and an @example.com email. Confirm the purpose before continuing. An existing draft or submission triggers an explicit choice. See the [questionnaire-first integration guide](docs/QUESTIONNAIRE-FIRST.md) for limitations and handover tests.
+
+Open [the separate reviewer workspace](http://127.0.0.1:4173/reviewer) in another tab of the same browser profile. Select Open workspace. The reviewer entrance is separate from consumer navigation. The demonstration role is a UI gate only. It provides no actual authentication or access control. The local demo serves /reviewer separately. The public-only output excludes that route.
 
 - Open an existing submission or choose Explore example cases to add Isha and Dev. To inspect those user reports, sign in with isha.demo@example.com or dev.demo@example.com.
 - Check the questionnaire, flags, optional notes and active previews. Choose an alternative, change its schedule, add instructions or select Remove step. The preview reflects those edits. Submitting approves the selected set. An information request instead sends a question and waits for resubmission.
@@ -49,8 +51,8 @@ Open [the separate reviewer workspace](http://127.0.0.1:4173/reviewer) in anothe
 
 ## Consumer app
 
-- Choose Get started, then **Explore a finished report** to see the fictional report and 30 days of sample history. If signed in, use Profile → Sign out to return to account selection.
-- Alternatively create an @example.com account. Questionnaire answers save locally. Save & Exit returns to Home. Submitted questionnaires can be revisited through Profile → Questionnaire history.
+- Choose Sign in, then **Explore a finished report** to see the fictional report and 30 days of sample history. If signed in, use Profile → Sign out to return to account selection.
+- Alternatively create an @example.com account. Signed-in questionnaire answers save locally. Save & Exit returns to Home. Submitted questionnaires can be revisited through Profile → Questionnaire history.
 - Open SKN ID → View review → Preview review options to test review transitions. The app also simulates review in progress after an hour when opened or running. Requests for information pause this timer until resubmission. No clinician is contacted.
 - Change filters in SKN ID or Profile. The sheet previews matches. Done commits, Close cancels. Only original review items appear in the reviewed selection. Alternatives are marked separately. Filters use partial sample labels.
 - Add products from SKN ID or Routine. Use the arrows to reorder, the circle to mark completion and the three dots to change assignments or remove. The current plan carries forward with completion cleared. Use View all days to inspect past steps and check-ins. Personal notes can be edited separately for each date.

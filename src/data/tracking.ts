@@ -63,7 +63,7 @@ function seed(prefix: string, demo: boolean, dates: Date[]): Tracker {
   });
   return tracker;
 }
-export function useTracking(prefix: string, demo: boolean) {
+export function useTracking(prefix: string | null, demo: boolean) {
   const [now, time] = useState(() => new Date());
   useEffect(() => {
     let timer: number;
@@ -94,8 +94,13 @@ export function useTracking(prefix: string, demo: boolean) {
       ),
   );
 
-  const [first] = useState(() => seed(prefix, demo, dates));
-  const [tracker, store] = useStored(prefix + "tracker", first);
+  const [first] = useState(() =>
+    seed(prefix ?? "", demo, prefix === null ? [] : dates),
+  );
+  const [tracker, store] = useStored(
+    prefix === null ? null : prefix + "tracker",
+    first,
+  );
   const [selectedDate, chooseDate] = useState("");
   const date =
     selectedDate && selectedDate <= today

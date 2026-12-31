@@ -2,8 +2,9 @@ import { mobileIN } from "../../domain/india";
 import { raw, read, write, removeAccountData } from "../data/storage";
 import { useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import type { User } from "../data/models";
+import type { Questionnaire, User } from "../data/models";
 import { user as sample } from "../data/mock";
+export type Handoff = { draft: Questionnaire; action: "save" | "report" };
 const key = "skn-session";
 // A replaced tab must not inherit a different profile on reload.
 const lock = "skn-session-ended";
@@ -21,6 +22,8 @@ function account(email: string): User | null {
   );
 }
 export function useSession() {
+  // Only an explicit, consented authentication attempt can cross the account boundary.
+  const [handoff, setHandoff] = useState<Handoff | null>(null);
   const [sessionEnded, setEnded] = useState(locked);
   const [user, setUser] = useState(() =>
     sessionEnded ? null : account(raw(key) || ""),
@@ -39,6 +42,7 @@ export function useSession() {
       }
       location.replace("#signin");
       flushSync(() => {
+        setHandoff(null);
         setEnded(true);
         setUser(null);
       });
@@ -101,7 +105,7 @@ export function useSession() {
     write("skn-account-" + found.email, JSON.stringify(found));
     setUser(found);
   }
-  function enter(email: string, name?: string) {
+  function enter(email: string, name?: string, transfer?: Handoff) {
     let found = account(email);
     if (name) {
       if (found) return "This account already exists. Sign in to continue.";
@@ -109,7 +113,8 @@ export function useSession() {
     }
     if (!found)
       return "We couldn’t find that account on this device. Create one to get started.";
-    location.hash = name ? "intro" : "home";
+    setHandoff(transfer ?? null);
+    location.hash = transfer ? "home" : name ? "intro" : "home";
     login(found);
     return "";
   }
@@ -141,6 +146,7 @@ export function useSession() {
     return "";
   }
   function signOut() {
+    setHandoff(null);
     write(key, null);
     location.hash = "signin";
     setUser(null);
@@ -159,5 +165,14 @@ export function useSession() {
     write("skn-account-" + user.email, null);
     signOut();
   }
-  return { user, enter, edit, signOut, remove, sessionEnded };
+  return {
+    user,
+    enter,
+    edit,
+    signOut,
+    remove,
+    sessionEnded,
+    handoff,
+    finishHandoff: () => setHandoff(null),
+  };
 }

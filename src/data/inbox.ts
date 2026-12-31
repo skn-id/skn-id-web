@@ -32,13 +32,16 @@ export function decodeInbox(source: string | null, demo = false) {
   return { source, alerts: [] as Notification[], damaged: true };
 }
 
-export function useInbox(prefix: string, demo: boolean) {
-  const key = "skn-" + prefix + "alerts";
-  const [inbox, setInbox] = useState(() => decodeInbox(raw(key), demo));
+export function useInbox(prefix: string | null, demo: boolean) {
+  const key = prefix === null ? null : "skn-" + prefix + "alerts";
+  const [inbox, setInbox] = useState(() =>
+    decodeInbox(key === null ? null : raw(key), demo),
+  );
   useEffect(() => {
-    function sync(event: StorageEvent) {
+    if (key === null) return;
+    const sync = (event: StorageEvent) => {
       if (event.key === key) setInbox(decodeInbox(raw(key)));
-    }
+    };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, [key]);
@@ -51,7 +54,7 @@ export function useInbox(prefix: string, demo: boolean) {
   }
 
   useEffect(() => {
-    if (inbox.damaged) return;
+    if (key === null || inbox.damaged) return;
     const next = JSON.stringify(inbox.alerts);
     if (next === inbox.source) return;
     const latest = raw(key);
@@ -64,6 +67,7 @@ export function useInbox(prefix: string, demo: boolean) {
   }, [key, inbox]);
 
   function repairInbox() {
+    if (key === null) return false;
     const latest = raw(key);
     if (latest !== inbox.source) {
       setInbox(decodeInbox(latest));

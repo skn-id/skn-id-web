@@ -159,7 +159,7 @@ async function interactive(browser, base) {
   await build(config);
   assert.doesNotMatch(
     readFileSync(join(outDir, "index.html"), "utf8"),
-    /signin|#create|#profile/,
+    /signin|#create|#profile|#intro|#questions/,
   );
   const server = await preview({
     ...config,

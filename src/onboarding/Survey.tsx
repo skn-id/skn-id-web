@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { useSkin, go } from "../state";
 import { Brand, Theme } from "./Auth";
-import { core, questions, lines, valid, progress } from "./questions";
+import { core, questions, lines, valid, progress, initial } from "./questions";
 import type { Questionnaire } from "../data/models";
 import { Fields, PhotoInput } from "./Fields";
 
+const unsignedQuestions = questions.filter((q) => q.id !== "photo");
 export function Questions() {
   const {
+    user,
+    requestAccount,
     draft,
     update,
     submit,
@@ -23,7 +26,7 @@ export function Questions() {
   const [error, warn] = useState("");
   const exit = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const list = questions;
+  const list = user ? questions : unsignedQuestions;
   const index = list.findIndex((q) => q.id === draft.step);
   const q = list[index],
     value = draft.answers[q.id] || "",
@@ -57,6 +60,7 @@ export function Questions() {
     if (review) {
       const missing = core.find((item) => !valid(draft, item));
       if (missing) return move(missing.id, true);
+      if (!user) return requestAccount("report");
       if (!draft.consent)
         return invalid("Please confirm before submitting your answers.");
       if (issue)
@@ -103,7 +107,12 @@ export function Questions() {
         <Brand />
         <div className="tools">
           <Theme />
-          <button className="link" onClick={() => exit.current?.showModal()}>
+          <button
+            className="link"
+            onClick={() =>
+              user ? exit.current?.showModal() : requestAccount("save")
+            }
+          >
             Save &amp; Exit
           </button>
         </div>
@@ -111,6 +120,7 @@ export function Questions() {
       <PreviewNotice />
       <form
         className="question"
+        autoComplete="off"
         onSubmit={(e) => {
           e.preventDefault();
           advance();
@@ -123,7 +133,9 @@ export function Questions() {
           </button>
           <span aria-live="polite">
             {!issue && lastSaved > 0 && "Saved · "}
-            {index < 10 ? "Question " + (index + 1) + " of 10" : q.label}
+            {index < core.length
+              ? "Question " + (index + 1) + " of " + core.length
+              : q.label}
           </span>
         </div>
         <progress
@@ -188,18 +200,25 @@ export function Questions() {
                 );
               })}
             </div>
-            <label className="consent">
-              <input
-                type="checkbox"
-                checked={draft.consent}
-                onChange={(e) => {
-                  warn("");
-                  update({ ...draft, consent: e.target.checked });
-                }}
-              />
-              I confirm these are fictional answers and agree to use them for a
-              simulated review on this device.
-            </label>
+            {user ? (
+              <label className="consent">
+                <input
+                  type="checkbox"
+                  checked={draft.consent}
+                  onChange={(e) => {
+                    warn("");
+                    update({ ...draft, consent: e.target.checked });
+                  }}
+                />
+                I confirm these are fictional answers and agree to use them for
+                a simulated review on this device.
+              </label>
+            ) : (
+              <p className="hint">
+                Sign in to see your report. You can add optional photos later
+                with your permission.
+              </p>
+            )}
           </>
         ) : q.options ? (
           <Fields key={q.id} q={q} change={answer} />
@@ -223,7 +242,7 @@ export function Questions() {
         {["health", "allergies", "sensitive", "notes"].includes(q.id) && (
           <p className="hint">Simulated review · Use fictional details only.</p>
         )}
-        {review && history.length > 0 && (
+        {user && review && history.length > 0 && (
           <button
             type="button"
             className="link"
@@ -261,34 +280,76 @@ export function Questions() {
                 : "Continue"}
           </button>
         </div>
+        {!user && (
+          <div className="unsignedNote">
+            <span>Unsaved · Leaving or refreshing may clear your answers.</span>
+            <button
+              type="button"
+              className="link"
+              onClick={() => exit.current?.showModal()}
+            >
+              Discard draft
+            </button>
+          </div>
+        )}
       </form>
       <dialog ref={exit} aria-labelledby="exitTitle">
         <div className="sheet">
-          <h2 id="exitTitle">Save your place?</h2>
-          <p>
-            {issue
-              ? "We couldn’t save your latest answers. Free up storage and retry before leaving."
-              : "Continue from Home on this device. Photo previews clear when you reload."}
-          </p>
-          <div className="actions">
-            <button className="outline" onClick={() => exit.current?.close()}>
-              Keep going
-            </button>
-            <button
-              className="primary"
-              onClick={() => {
-                if (issue) {
-                  retry();
-                  return;
-                }
-                exit.current?.close();
-                flash({ success: true, text: "Questionnaire saved" });
-                go("home");
-              }}
-            >
-              {issue ? "Retry" : "Save & Exit"}
-            </button>
-          </div>
+          {!user ? (
+            <>
+              <h2 id="exitTitle">Discard your answers?</h2>
+              <p>This will clear the unsaved questionnaire from this tab.</p>
+              <div className="actions">
+                <button
+                  className="outline"
+                  onClick={() => exit.current?.close()}
+                >
+                  Keep going
+                </button>
+                <button
+                  className="danger"
+                  onClick={() => {
+                    exit.current?.close();
+                    update(initial);
+                    go("welcome");
+                  }}
+                >
+                  Discard answers
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 id="exitTitle">Save your place?</h2>
+              <p>
+                {issue
+                  ? "We couldn’t save your latest answers. Free up storage and retry before leaving."
+                  : "Continue from Home on this device. Photo previews clear when you reload."}
+              </p>
+              <div className="actions">
+                <button
+                  className="outline"
+                  onClick={() => exit.current?.close()}
+                >
+                  Keep going
+                </button>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    if (issue) {
+                      retry();
+                      return;
+                    }
+                    exit.current?.close();
+                    flash({ success: true, text: "Questionnaire saved" });
+                    go("home");
+                  }}
+                >
+                  {issue ? "Retry" : "Save & Exit"}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </dialog>
     </main>

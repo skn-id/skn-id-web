@@ -122,7 +122,7 @@ export function PublicPage({
     ? path === "/"
       ? "/how-it-works/"
       : "/"
-    : (path === "/" ? "" : "/") + (signedIn ? "#home" : "#create");
+    : (path === "/" ? "" : "/") + (signedIn ? "#home" : "#intro");
   const action = infoOnly
     ? path === "/"
       ? "How it works"

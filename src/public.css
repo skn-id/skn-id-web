@@ -80,12 +80,6 @@ main.publicPage {
   min-height: 52px;
   font-size: 16px;
 }
-.cover small {
-  display: block;
-  color: #ccc;
-  margin-top: 14px;
-  font-size: 13px;
-}
 .publicBlock {
   margin: var(--space) 4%;
 }
@@ -241,10 +235,6 @@ main.publicPage {
     font-size: 16px;
     max-width: 37ch;
     margin: 16px 0 22px;
-  }
-  .cover small {
-    margin-top: 10px;
-    font-size: 12px;
   }
   .cover .primary {
     min-height: 48px;

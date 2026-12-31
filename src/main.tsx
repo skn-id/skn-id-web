@@ -11,6 +11,8 @@ import "./styles.css";
 import "./onboarding/flow.css";
 import { useSession } from "./onboarding/session";
 import { Auth, Intro, Theme } from "./onboarding/Auth";
+import { HandoffScreen, useTemporaryDraft } from "./onboarding/Temporary";
+import { initial } from "./onboarding/questions";
 import { Questions } from "./onboarding/Survey";
 import { DraftHome, Completion } from "./onboarding/Status";
 import { Context, useApp } from "./state";
@@ -48,6 +50,18 @@ function App() {
 function Session({ session }: { session: ReturnType<typeof useSession> }) {
   const app = useApp(session),
     { route, user, unfinished, draft, show, alerts, panel } = app;
+  useTemporaryDraft(
+    (!user && draft.step !== "intro") || !!session.handoff,
+    (expired) => {
+      if (user) session.finishHandoff();
+      else app.update(initial);
+      if (!expired) return;
+      location.replace(user ? "#home" : "#intro");
+      app.flash({
+        text: "Unsaved answers cleared after 30 minutes of inactivity.",
+      });
+    },
+  );
   useLayoutEffect(() => {
     const main = document.querySelector("main");
     if (!main) return;
@@ -59,9 +73,11 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
       ? pages["/"].title
       : user
         ? "SKN ID"
-        : route === "create"
-          ? "Create an account · SKN ID"
-          : "Sign in · SKN ID";
+        : ["intro", "questions"].includes(route)
+          ? "Skin questionnaire · SKN ID"
+          : route === "create"
+            ? "Create an account · SKN ID"
+            : "Sign in · SKN ID";
     for (const tag of publicTags) {
       if (!publicHome) tag.remove();
       else if (!tag.isConnected) document.head.append(tag);
@@ -73,9 +89,12 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
   }, [route, user?.id]);
   const product = products[Number(route.split("/")[1])];
   const onboarding =
-    route === "welcome" || (!user && !["create", "signin"].includes(route)) ? (
+    user && session.handoff ? (
+      <HandoffScreen transfer={session.handoff} />
+    ) : route === "welcome" ||
+      (!user && !["intro", "questions", "create", "signin"].includes(route)) ? (
       <Landing />
-    ) : !user ? (
+    ) : !user && (route === "signin" || route === "create") ? (
       <Auth />
     ) : unfinished && route === "intro" ? (
       <Intro />

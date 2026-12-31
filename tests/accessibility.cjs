@@ -45,6 +45,16 @@ const { chromium } = require("playwright");
       await p.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
     }
     await p.locator(".cover .primary").click();
+    await scan("guest-intro");
+    await p.getByRole("button", { name: "Start questionnaire" }).click();
+    await scan("guest-question");
+    await p.getByRole("button", { name: "Save & Exit" }).click();
+    await scan("guest-account");
+    await p.getByRole("link", { name: "Back to questionnaire" }).click();
+    await p.getByRole("button", { name: "Discard draft" }).click();
+    await scan("discard");
+    await p.getByRole("button", { name: "Discard answers" }).click();
+    await p.locator(".publicBar .link").click();
     await scan("auth");
     await p.locator(".demo").click();
     for (const r of [

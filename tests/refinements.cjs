@@ -123,7 +123,8 @@ const { chromium } = require("playwright"),
           "₹" + offer.priceINR,
         ),
       );
-      await p.locator(".cover .primary").click();
+      await p.locator(".publicBar .link").click();
+      await p.locator(".swap a").click();
       await p.fill("[name=name]", "Alexandria Longfamilyname");
       const address = "a".repeat(52) + "@example.com";
       await p.fill("[name=email]", address);

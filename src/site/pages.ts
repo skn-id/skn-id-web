@@ -51,6 +51,6 @@ export const faq = [
   ],
   [
     "What happens to my information?",
-    "The app preview saves answers and routines on this device. Anyone using the same browser may see them. Questionnaire photo previews are temporary. Delete a fictional account from Profile.",
+    "Unsigned answers stay in this tab. Leaving, refreshing or 30 minutes of inactivity can clear them. Signed-in preview data stays on this device and may be visible to others using the same browser. Delete your fictional account from Profile.",
   ],
 ];

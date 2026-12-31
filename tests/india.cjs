@@ -87,7 +87,7 @@ const { chromium } = require("playwright"),
       assert(
         await p.locator("#review img").evaluate((e) => e.naturalWidth > 0),
       );
-      await p.locator(".cover .primary").click();
+      await p.locator(".publicBar .link").click();
       await p.locator(".demo").click();
       assert.match(
         await p.locator(".greeting").innerText(),
