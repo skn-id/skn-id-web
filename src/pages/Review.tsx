@@ -1,4 +1,5 @@
 import { offer } from "../../domain/opinions";
+import { personalIdTitle } from "../brand/personal";
 import { Opinions } from "../components/Opinions";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
@@ -124,7 +125,6 @@ export function Skin() {
     prefs,
     prefix,
   } = useSkin();
-  const firstName = user?.name.trim().split(/\s+/)[0];
   const thread = useThread(keyOf(prefix, draft.submitted!));
   const last = thread?.opinions[thread.opinions.length - 1];
   const profile = profileOf(draft);
@@ -154,7 +154,7 @@ export function Skin() {
       <section className="metalID">
         <Etching />
         <div className="idIntro">
-          <h1>{firstName ? firstName + "’s SKN ID" : "Your SKN ID"}</h1>
+          <h1>{personalIdTitle(user?.name)}</h1>
           <p>{summary}.</p>
         </div>
         <div className={"idBase" + (pending ? " awaiting" : "")}>
@@ -175,7 +175,7 @@ export function Skin() {
                   <strong>Your dermatologist review is on its way.</strong>
                   <p>
                     A dermatologist will review your skin profile and
-                    recommendations. We’ll let you know when your updated skn id
+                    recommendations. We’ll let you know when your updated SKN ID
                     is ready.
                   </p>
                   <small>

@@ -7,7 +7,7 @@ import { useSkin, go } from "../state";
 import { Photo } from "./Products";
 import { products } from "../data/mock";
 import { Filters, Assignment, Choose, Journal, Settings } from "./Actions";
-const brandLabel = (text: string) => text.replace(/\b(?:Skin|SKN) ID\b/gi, "skn id");
+const personalIdCopy = (text: string) => text.replace(/\b(?:Skin|SKN) ID\b/gi, "SKN ID");
 const titles = {
   plan: "Add routine",
   personal: "Edit personal details",
@@ -191,9 +191,9 @@ export function Panels() {
                 className="notice"
                 aria-label={
                   (a.read ? "Read, " : "Unread, ") +
-                  brandLabel(a.title) +
+                  personalIdCopy(a.title) +
                   ". " +
-                  brandLabel(a.body)
+                  personalIdCopy(a.body)
                 }
                 key={i}
                 onClick={() => {
@@ -214,8 +214,8 @@ export function Panels() {
                     <span className="srOnly">Unread: </span>
                   </>
                 )}
-                {brandLabel(a.title)}
-                <p>{brandLabel(a.body)}</p>
+                {personalIdCopy(a.title)}
+                <p>{personalIdCopy(a.body)}</p>
               </button>
             ))}
           </>

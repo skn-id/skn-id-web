@@ -63,6 +63,7 @@ const { chromium } = require("playwright"),
         assert.equal(activeBrand.height, activeBrand.neighbourHeight);
         await p.locator('nav a[href="#home"]').click();
         await p.locator('nav a[href="#home"][aria-current="page"]').waitFor();
+        assert.equal(await p.locator(".hero h2").textContent(), "Ananya’s SKN ID");
         assert.equal(await skinLink.getAttribute("aria-current"), null);
         const inactiveBrand = await brand.evaluate((el) => ({
           colour: getComputedStyle(el).backgroundColor,

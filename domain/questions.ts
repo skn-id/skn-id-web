@@ -176,7 +176,7 @@ export const questions: Question[] = [
   {
     id: "review",
     label: "Review",
-    title: "Ready to meet your skn id?",
+    title: "Ready to meet your SKN ID?",
     hint: "Get your personalised skincare recommendations now, followed by a free dermatologist review.",
   },
 ];

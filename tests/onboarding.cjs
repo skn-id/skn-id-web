@@ -136,7 +136,8 @@ const { chromium } = require("playwright"),
       "60",
     );
     await click('nav a[href="#skin"]');
-    await wait("text=My skn id");
+    await wait("text=My SKN ID");
+    assert.equal(await item(".hero h2").textContent(), "Mira’s SKN ID");
     assert.equal(
       await item(".completion progress").getAttribute("value"),
       "60",
@@ -200,14 +201,14 @@ const { chromium } = require("playwright"),
     assert.equal(await p.locator(".summary button").count(), 12);
     assert.match(await item(".summary").innerText(), /Dullness/);
     assert.match(await item(".summary").innerText(), /Example context/);
-    await btn("Get my skn id");
+    await btn("Get my SKN ID");
     await wait("[role=alert]");
     await btn("Edit Sun exposure");
     await pick("Moderate");
     await btn("Save changes");
     await wait(".summary");
     await click(".consent input");
-    await btn("Get my skn id");
+    await btn("Get my SKN ID");
     await wait(".pending");
     await snap("pending");
     await btn("Preferences");

@@ -70,7 +70,7 @@ const { chromium } = require("playwright"),
       .setInputFiles("public/skin.webp");
     await btn("Continue");
     await p.click(".consent input");
-    await btn("Get my skn id");
+    await btn("Get my SKN ID");
     await p.waitForSelector(".pending");
     await p.click(".idAction");
     await btn("Add AM routine");
@@ -103,7 +103,7 @@ const { chromium } = require("playwright"),
       await p.fill("textarea", "Example cleanser every morning");
       await btn("Save changes");
       await p.click(".consent input");
-      await btn("Get my skn id");
+      await btn("Get my SKN ID");
       await p.waitForSelector(".pending");
       await p.click(".idAction");
       await r.locator(".caseRow").filter({ hasText: "Nia" }).click();
@@ -141,7 +141,7 @@ const { chromium } = require("playwright"),
     await p.reload();
     await p.waitForSelector(".reviewMessage .identityPerson");
     await p.click("header button[aria-label=Notifications]");
-    await p.waitForSelector("text=Your reviewed skn id is ready");
+    await p.waitForSelector("text=Your reviewed SKN ID is ready");
     await btn("Close");
     await p.click('nav a[href="#routine"]');
     await p.waitForSelector(".routineItem");
@@ -173,7 +173,7 @@ const { chromium } = require("playwright"),
       await p.getByLabel("Under 18", { exact: true }).check();
       await btn("Save changes");
       await p.click(".consent input");
-      await btn("Get my skn id");
+      await btn("Get my SKN ID");
       await p.waitForSelector(".pending");
       assert.match(await p.locator(".plan").innerText(), /Guardian consent/);
       assert.equal(await p.locator(".optionCard").count(), 0);

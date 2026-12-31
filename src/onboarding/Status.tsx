@@ -1,4 +1,5 @@
 import { useSkin } from "../state";
+import { personalIdTitle } from "../brand/personal";
 import { dateLabel } from "../data/mock";
 import { progress } from "./questions";
 
@@ -31,14 +32,14 @@ export function DraftHome() {
           {route === "routine"
             ? "My routine"
             : route === "skin"
-              ? "My skn id"
+              ? "My SKN ID"
               : "Welcome, " + user?.name.split(" ")[0]}
         </h1>
         <p>{dateLabel(now)}</p>
       </div>
       <div className="feature draft">
         <div className="hero">
-          <h2>Your skn id</h2>
+          <h2>{personalIdTitle(user?.name)}</h2>
         </div>
         <Completion />
       </div>

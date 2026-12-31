@@ -205,8 +205,8 @@ export function PublicPage({
                 {infoOnly
                   ? "How it works"
                   : signedIn
-                    ? "Open my skn id"
-                    : "Get your free skn id"}
+                    ? "Open my SKN ID"
+                    : "Get your free SKN ID"}
               </a>
             </div>
           </section>

@@ -232,7 +232,7 @@ export function publish(file: CaseFile, result: Review, reply?: string) {
   const alert: Notification = {
     title: result.request
       ? "More information requested"
-      : "Your reviewed skn id is ready",
+      : "Your reviewed SKN ID is ready",
     body:
       result.request ||
       "Read the simulated review and see your updated routine.",
