@@ -15,6 +15,8 @@ const { chromium } = require("playwright"),
       await p.goto(previewOrigin + "/#create");
       await p.locator(".demo").click();
       const skinLink = p.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "skn id", exact: true });
+      await skinLink.waitFor();
+      assert.deepEqual(await p.getByRole("navigation", { name: "Main" }).getByRole("link").allTextContents(), ["home", "skn id", "routine"]);
       const brand = skinLink.locator(".navBrand");
       assert.equal(await skinLink.getAttribute("href"), "#skin");
       assert.equal(await brand.getAttribute("aria-hidden"), "true");

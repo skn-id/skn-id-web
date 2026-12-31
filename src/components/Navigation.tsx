@@ -2,13 +2,13 @@ import { useSkin } from "../state";
 const links = [
   [
     "home",
-    "Home",
+    "home",
     "M3 10.5 10.5 4a2.3 2.3 0 0 1 3 0l7.5 6.5V18a3 3 0 0 1-3 3h-3v-6a3 3 0 0 0-6 0v6H6a3 3 0 0 1-3-3Z",
   ],
   ["skin", "skn id", ""],
   [
     "routine",
-    "Routine",
+    "routine",
     "M5 5h14a2 2 0 0 1 2 2v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a2 2 0 0 1 2-2Z M8 2.75v4.5 M16 2.75v4.5 M8 14l2.7 2.7L16 11.4",
   ],
 ];
