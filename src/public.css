@@ -304,3 +304,36 @@ main.publicPage {
   .publicPage footer {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;padding-block:32px 20px}
   .publicPage footer .footerNav[aria-label="Legal"] {grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 20px}
 }
+/* Keep inline emphasis at the surrounding text size, not the global 17px label size. */
+.publicPage :is(p,li,dd,summary) :is(strong,b) {font-family:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit}
+@media(max-width:680px) {
+  .publicPage footer .footerNav a {min-height:44px;padding:6px 0}
+}
+/* A genuinely spacious mobile process list, including long translated titles. */
+@media(max-width:680px){
+  .publicPage .process {padding:clamp(25px,6vw,34px);gap:22px}
+  .publicPage .process h2 {max-width:none;font-size:clamp(32px,8vw,42px);line-height:1.08}
+  .publicPage .process li,.publicPage .process li+li {padding:23px 0 25px}
+  .publicPage .process li::before,.publicPage .process li+li::before {position:static;display:block;font-size:14px;line-height:1.3;margin-bottom:9px}
+  .publicPage .process li h3 {font-size:22px;line-height:1.13}
+  .publicPage .process p {font-size:15px;line-height:1.6;max-width:none;margin-top:9px}
+  .publicPage .process li:last-child {padding-bottom:0}
+}
+/* The steps are a quieter grey insert in the light theme. The closing
+   black call-to-action remains its own contrasting surface. */
+[data-theme="light"] .publicPage .process.contrastBlock {
+  --bg:#f1f1f0;--ink:#171717;--sub:#555;--line:#d5d5d3;--card:#fff
+}
+@media(max-width:680px){
+  .publicPage .process {padding:clamp(24px,6vw,34px);gap:20px}
+  .publicPage .process li,.publicPage .process li+li {
+    display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;row-gap:8px;
+    padding:20px 0 23px;align-items:start
+  }
+  .publicPage .process li::before,.publicPage .process li+li::before {
+    grid-column:1;grid-row:1;font-size:16px;font-weight:550;line-height:1.25;margin:2px 0 0
+  }
+  .publicPage .process li h3{grid-column:2;grid-row:1;font-size:clamp(19px,5vw,23px);line-height:1.15}
+  .publicPage .process li p{grid-column:1/-1;margin-top:0;max-width:none;font-size:15px;line-height:1.55}
+  .publicPage .process li:last-child {padding-bottom:0}
+}

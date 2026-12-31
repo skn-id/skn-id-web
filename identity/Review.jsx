@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react'
+import React,{useEffect,useState,useRef} from 'react'
 import {core,lines} from '../domain/questions.ts'
 
 const status={unrequested:'No review requested',pending:'Awaiting assignment',assigned:'Ready for review',waiting:'Waiting for answers',completed:'Review completed',withdrawn:'Request withdrawn'}
@@ -11,6 +11,7 @@ async function rpc(db,op,args={}){
 function useReview(db,sid){
  const [data,set]=useState(null),[busy,working]=useState(false),[failed,fail]=useState(false)
  const [tick,refresh]=useState(0)
+ const lock=useRef(false)
  useEffect(()=>{
    let active=true,seq=0
    async function load(){
@@ -26,24 +27,26 @@ function useReview(db,sid){
    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',load)}
  },[db,sid,tick])
  async function send(op,args={}){
-   working(true)
+   if(lock.current||busy||!data)return false
+   lock.current=true;working(true)
    try{
      await rpc(db,op,{...(sid?{sid,rev:data.revision}:{}),...args})
-     set(null);refresh(x=>x+1)
-   }catch{set(null);fail(true)}
-   finally{working(false)}
+     set(null);fail(false);refresh(x=>x+1);return true
+   }catch{set(null);fail(true);return false}
+   finally{lock.current=false;working(false)}
  }
- const controls=<>{failed&&<p role="alert">Case unavailable or changed. Refresh before trying again.</p>}
- <button className="sub" disabled={busy} onClick={()=>refresh(x=>x+1)}>Refresh</button></>
+ const controls=<div className="reviewControls">{!data&&!failed&&<p role="status">Loading review information…</p>}{failed&&<p role="alert">Case unavailable or changed. Refresh before trying again.</p>}
+ <button className="sub" disabled={busy} onClick={()=>{fail(false);refresh(x=>x+1)}}>Refresh</button></div>
  return {data,busy,send,controls}
 }
 
-export function Staff({db}){
+export function Staff({db,onRole}){
  const [selected,open]=useState(null)
  const [filter,choose]=useState('all')
  const {data,busy,send,controls}=useReview(db)
+ const filtered=data?.cases?.filter(c=>filter==='all'||c.state===filter)??[]
+ useEffect(()=>{if(data?.role)onRole?.(data.role)},[data?.role])
  return <div className="surveyBox">
- <p>Review cases</p>
  {controls}
  {data?.role==='none'&&<p>Staff access is required. Sign-in alone does not grant access to cases.</p>}
  {data?.cases&&<>
@@ -52,45 +55,60 @@ export function Staff({db}){
  <option value="all">All recent cases</option>
  {['pending','assigned','waiting','completed'].map(k=><option key={k} value={k}>{status[k]}</option>)}
  </select></label>
- {!data.cases.length&&<p>No cases available.</p>}
- {data.cases.filter(c=>filter==='all'||c.state===filter).map(c=><section key={c.id} className="previewStep">
+ {!filtered.length&&<p role="status">{data.cases.length?'No cases match this filter.':'No cases available.'}</p>}
+ {data.role==='admin'&&!data.roster?.length&&<p role="status">No reviewers are available for assignment.</p>}
+ {filtered.map(c=><section key={c.id} className="previewStep">
  <b>{status[c.state]}</b>
  <p>Case {c.id.slice(0,8)} · {new Date(c.changed_at).toLocaleString('en-IN')}</p>
- {data.role==='admin'?<form key={c.revision} onSubmit={e=>{
+ {data.role==='admin'?['pending','assigned','waiting'].includes(c.state)&&!!data.roster?.length&&<form key={c.revision} onSubmit={e=>{
    e.preventDefault()
    send('assign',{sid:c.id,rev:c.revision,target_id:new FormData(e.target).get('target')})
  }}>
- <label>Reviewer<select name="target" required defaultValue={c.reviewer||''} disabled={busy||c.state==='completed'}>
+ <label>Reviewer<select name="target" required defaultValue={c.reviewer||''} disabled={busy}>
  <option value="">Select reviewer</option>
  {data.roster.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
  </select></label>
- {c.state!=='completed'&&<button disabled={busy}>{c.reviewer?'Reassign':'Assign'}</button>}
+ <button disabled={busy}>{c.reviewer?'Reassign':'Assign'}</button>
  </form>:selected===c.id?<><button className="sub" onClick={()=>open(null)}>Close case</button><Review db={db} id={c.id} staff/></>:<button onClick={()=>open(c.id)}>Open case</button>}
  </section>)}
  </>}
  </div>
 }
 
-export function Review({db,id,staff=false,report}){
+export function Review({db,id,staff=false,report,onStatus}){
  const {data,busy,send,controls}=useReview(db,id)
+ const [note,write]=useState(''),[removed,remove]=useState([]),[editedRevision,setRevision]=useState(null)
+ const stale=!!data&&editedRevision!==null&&editedRevision!==data.revision&&!!(note.trim()||removed.length)
+ useEffect(()=>{if(data?.state)onStatus?.(data.state)},[data?.state])
+ useEffect(()=>{
+   if(!note.trim()&&!removed.length)return
+   const block=e=>{e.preventDefault();e.returnValue=true}
+   window.addEventListener('beforeunload',block)
+   return ()=>window.removeEventListener('beforeunload',block)
+ },[note,removed])
+ async function submit(op,args){
+   if(stale)return
+   if(await send(op,args)){write('');remove([]);setRevision(null)}
+ }
  return <section className="reviewPanel"><h3>Dermatologist review</h3>
  {controls}
- {data&&<Case key={data.revision||0} {...{data,busy,send,staff,report}}/>}
+ {stale&&<div role="alert"><p>Case details changed while you were editing. Review the latest information before submitting.</p><button className="sub" type="button" onClick={()=>setRevision(data.revision)}>Use latest case details</button></div>}
+ {data&&<Case key={data.revision||0} data={data} busy={busy} send={submit} staff={staff} report={report} note={note} write={v=>{write(v);if(!stale)setRevision(data.revision)}} removed={removed} remove={v=>{remove(v);if(!stale)setRevision(data.revision)}} stale={stale}/>}
  </section>
 }
-function Case({data,busy,send,staff,report}){
- const [note,write]=useState(''),[removed,remove]=useState([])
+function Case({data,busy,send,staff,report,note,write,removed,remove,stale}){
  const [agree,consent]=useState(false)
  const {state,events=[],details}=data
  const r=details?.report||report
  const approved=events.find(e=>e.action==='approve')
  const selected=approved?.removed||removed
- if(staff&&!details)return <p>Case unavailable.</p>
+ if(staff&&(!details||!r))return <p role="alert">Case details are unavailable.</p>
  const items=r?[...new Map([...r.AM,...r.PM].map(x=>[String(x.id),x])).values()]:[]
  const canDecide=staff&&state==='assigned'
  const canReply=!staff&&state==='waiting'
- return <fieldset disabled={busy}>
- <b>{status[state]}</b>
+ return <fieldset disabled={busy} className={staff?'clinicalCase':'patientCase'}>
+ <b className="caseStatus">{status[state]}</b>
+ <div className="caseContext">
  {!staff&&state==='unrequested'&&<>
  <label><input type="checkbox" checked={agree} onChange={e=>consent(e.target.checked)}/> I agree to share my questionnaire, report and follow-up messages with the assigned reviewer.</label>
  <button disabled={!agree} onClick={()=>send('request')}>Request review</button></>}
@@ -99,20 +117,22 @@ function Case({data,busy,send,staff,report}){
  <p>{details.answers.notes}</p><p>{r.summary}</p>
  {[...r.holds,...r.flags,...r.precautions].map((t,i)=><p key={i}>{t}</p>)}</details>}
  {events.map((e,i)=><div key={i} className="answer"><small>{actions[e.action]} · {new Date(e.at).toLocaleString('en-IN')}</small>{e.note&&<p>{e.note}</p>}</div>)}
+ </div><div className="caseAction">
  {(staff||approved)&&r&&<>
  <h3>{approved?'Reviewed routine':'Proposed routine'}</h3>
  {['AM','PM'].map(period=><div key={period}><b>{period}</b>
- {r[period].filter(p=>!selected.includes(String(p.id))).map(p=><p key={p.id}>{p.brand} {p.name} · {p.how}</p>)}</div>)}
+ {r[period].filter(p=>!selected.includes(String(p.id))).map(p=><p key={p.id}>{[p.brand,p.name].filter(Boolean).join(' ')}{p.how?' · '+p.how:''}</p>)}
+ {!r[period].some(p=>!selected.includes(String(p.id)))&&<p>No steps scheduled.</p>}</div>)}
  {approved&&items.filter(p=>selected.includes(String(p.id))).map(p=><p key={p.id}>Removed · {p.name}</p>)}
  </>}
  {canDecide&&!r.holds.length&&items.map(p=><label key={p.id}><input type="checkbox" checked={removed.includes(String(p.id))} onChange={e=>remove(e.target.checked?[...removed,String(p.id)]:removed.filter(x=>x!==String(p.id)))}/> Remove {p.name} from both routines</label>)}
  {(canDecide||canReply)&&<>
  <label>{canReply?'Your response':'Question or decision note'}<textarea maxLength={2000} value={note} onChange={e=>write(e.target.value)}/></label>
- {canReply?<button disabled={!note.trim()} onClick={()=>send('reply',{msg:note})}>Send response</button>:<>
- <button disabled={!note.trim()} onClick={()=>send('question',{msg:note})}>Request more information</button>
+ {canReply?<button disabled={stale||!note.trim()} onClick={()=>send('reply',{msg:note})}>Send response</button>:<>
+ <button className="sub" disabled={stale||!note.trim()} onClick={()=>send('question',{msg:note})}>Request more information</button>
  {r.holds.length?<p>Approval blocked by a review hold. A new corrected submission is required.</p>:
- <button disabled={!note.trim()||removed.length===items.length} onClick={()=>send('approve',{msg:note,omit:removed})}>Approve routine</button>}</>}
+ <button disabled={stale||!note.trim()||removed.length===items.length} onClick={()=>send('approve',{msg:note,omit:removed})}>Approve routine</button>}</>}
  </>}
  {!staff&&['pending','assigned','waiting'].includes(state)&&<button className="sub" onClick={()=>{if(window.confirm('End this request and revoke reviewer access? You cannot reopen it.'))send('withdraw')}}>Withdraw review request</button>}
- </fieldset>
+ </div></fieldset>
 }

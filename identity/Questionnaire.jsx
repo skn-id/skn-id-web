@@ -12,7 +12,7 @@ const fields='id,revision,answers,step,confirmed,submitted,saved_at,submitted_at
 const stamp=s=>new Date(s).toLocaleString('en-IN')
 export function mountSurvey(db,owner,options={}){
  const root=createRoot(document.getElementById(options.authenticate?'guest':'survey'))
- root.render(<React.Suspense fallback={<p role="status">Loading…</p>}>{location.pathname==='/tracker'?<Tracker db={db} owner={owner}/>:location.pathname==='/reviewer'?<Staff db={db}/>:<Survey db={db} owner={owner} {...options}/>}</React.Suspense>)
+ root.render(<React.Suspense fallback={<p role="status">Loading…</p>}>{location.pathname==='/tracker'?<Tracker db={db} owner={owner}/>:location.pathname==='/reviewer'?<Staff db={db} onRole={options.onRole}/>:<Survey db={db} owner={owner} {...options}/>}</React.Suspense>)
  return ()=>root.unmount()
 }
 const emptyDraft=()=>({step:0,answers:{},confirmed:[]})
@@ -133,7 +133,7 @@ function Survey({db,owner,authenticate,discard,incoming,first}){
  <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I’m 18 or older and agree to save my answers to the signed-in account{transfer.submit?' and submit them for my report':''}.</label>
  <button disabled={!consent} onClick={attach}>{draftRow?'Replace saved draft and ':''}{transfer.submit?'Submit questionnaire':'Save and exit'}</button>
  <button className="sub" onClick={()=>{if(confirm('Discard only the new answers from this tab?')){setTransfer(null);reset()}}}>Discard incoming answers</button>
- </div>:readOnly?<><button className="sub" onClick={reset}>Back to history</button><Report key={readOnly.id} db={db} id={readOnly.id}/><h3>Submitted answers</h3>{summary(readOnly)}</>:!draft?<div>
+ </div>:readOnly?<><button className="sub" onClick={reset}>Back to history</button><Report key={readOnly.id} db={db} id={readOnly.id}/><details className="submittedAnswers"><summary>Submitted answers</summary>{summary(readOnly)}</details></>:!draft?<div>
  {draftRow?<><p>Draft saved {stamp(draftRow.saved_at)}</p><button onClick={()=>{setDraft(draftRow);focus()}}>Resume questionnaire</button>
  <button className="sub" onClick={()=>{if(window.confirm('Discard this unfinished draft?'))request(async()=>{
  const r=await fromDb().delete().eq('id',draftRow.id).eq('revision',draftRow.revision).select('id').single()

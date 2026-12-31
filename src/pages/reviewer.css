@@ -138,7 +138,8 @@ main.workspace {
   min-height: 46px;
 }
 .workspace :disabled {
-  opacity: 1;
+  opacity: .55;
+  cursor: not-allowed;
 }
 .reviewItem,
 .casePhotos {

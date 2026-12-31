@@ -97,7 +97,7 @@ export function Tracker({db,owner}){
  }
  if(!t)return <div role="status">{message||'Loading tracker…'}{failed&&<button onClick={()=>sync()}>Retry</button>}</div>
  const today=t.day===t.today
- const date=t.days.find(d=>d.date===t.day)
+ const date=t.days.find(d=>d.date===t.day)??{due:0,completed:0,journal:false}
  const percent=date.due?Math.round(date.completed*100/date.due):0
  const rest=s=>s.anchor&&(Date.parse(t.day)-Date.parse(s.anchor))%172800000!==0
  const bookmarks=products.filter(p=>t.saved.includes(p.id))
@@ -107,7 +107,7 @@ export function Tracker({db,owner}){
     <button type="button" className="sub" aria-label={(saved?'Unsave ':'Save ')+p.name} onClick={()=>sync(saved?'unsave':'save',{id:p.id})}>{saved?'Unsave':'Save'}</button></div>
  }
  return <section className="surveyBox tracker">
- <h2>Daily tracker</h2><p>India time</p>
+ <p className="trackerTimezone">India time</p>
  <ReminderButton owner={owner} t={t} failed={failed} rest={rest}/>
  <p role="status">{message}</p>
  {failed&&<button onClick={()=>navigate(t.day)}>Reload saved version</button>}
@@ -127,8 +127,9 @@ export function Tracker({db,owner}){
  <p>Completed / due · A dot marks a check-in.</p>
  {!today&&<button className="sub" onClick={()=>navigate(null)}>Today</button>}
  <h3>{format(t.day,{weekday:'long',day:'numeric',month:'short'})}</h3>
- {date.due?<><b>{date.completed} of {date.due} steps · {percent}%</b><progress value={percent} max="100"/></>:<p>{t.steps.length?'Rest day':'No plan for this date. Open a submitted report and choose Use in daily tracker.'}</p>}
+ {date.due?<><b>{date.completed} of {date.due} steps · {percent}%</b><progress value={percent} max="100" aria-label="Daily routine completion"/></>:<p>{t.steps.length?'Rest day':'No plan for this date. Open a submitted report and choose Use in daily tracker.'}</p>}
  {['AM','PM'].map(period=><div key={period}><h3>{period==='AM'?'Morning':'Evening'}</h3>
+ {!t.steps.some(s=>s.period===period)&&<p className="emptyPeriod">No {period==='AM'?'morning':'evening'} steps scheduled.</p>}
  {t.steps.filter(s=>s.period===period).map(s=>{
    const done=t.done.includes(s.key)
    return <div key={s.key} className="previewStep">
@@ -145,6 +146,7 @@ export function Tracker({db,owner}){
  <label>Personal notes<textarea maxLength={2000} value={notes} onChange={e=>{write(e.target.value);edit(true)}}/></label>
  <button disabled={!dirty} onClick={()=>sync('journal',{notes,feeling})}>Save check-in</button>
  <h3>Saved products ({bookmarks.length})</h3>
+ {!bookmarks.length&&<p className="emptyPeriod">No saved products yet.</p>}
  {bookmarks.map(product)}
  <details><summary>Browse products</summary>{products.filter(p=>!t.saved.includes(p.id)).map(product)}</details>
  </fieldset></section>

@@ -288,10 +288,10 @@ function RoutineCard({
   );
 }
 function Notes() {
-  const { tracker, day, saveNote } = useSkin();
+  const { tracker, day, saveNote, noteDrafts, setNoteDraft } = useSkin();
   const issue = useStorageIssue();
   const saved = tracker.notes?.[day] ?? "";
-  const [value, set] = useState(saved);
+  const value = noteDrafts[day] ?? saved;
   return (
     <section className="personal">
       <h2>
@@ -302,7 +302,7 @@ function Notes() {
         rows={3}
         maxLength={2000}
         value={value}
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => setNoteDraft(day,e.target.value)}
         placeholder="What did you notice?"
       />
       <button
@@ -319,7 +319,7 @@ function Notes() {
   );
 }
 function Calendar() {
-  const { show, reminders, date, today, day, dates, tracker, chooseDate, steps } = useSkin();
+  const { show, reminders, date, today, day, dates, tracker, chooseDate, steps, discardNoteDraft } = useSkin();
   const earliest = [
     keyOf(dates[29]),
     ...Object.keys(tracker.days),
@@ -339,6 +339,7 @@ function Calendar() {
       !confirm("Discard your unsaved note?")
     )
       return;
+    if(k!==day)discardNoteDraft(day);
     chooseDate(k === today ? "" : k);
     dialog.current?.close();
   }

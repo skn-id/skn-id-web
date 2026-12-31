@@ -18,7 +18,9 @@ setTheme(theme)
 el('identityTheme').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark')
 
 const {VITE_SUPABASE_URL:url,VITE_SUPABASE_PUBLISHABLE_KEY:key} = import.meta.env
-if (!url || !key?.startsWith('sb_publishable_')) say('Account access is currently unavailable. Please try again later.')
+// Development account and clinical fixtures are restricted to loopback until a separately reviewed release.
+const approvedHost = ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+if (!approvedHost || !url || !key?.startsWith('sb_publishable_')) say('Account access is currently unavailable. Please try again later.')
 else {
  // A link may open a new tab. Share only the PKCE verifier across tabs.
  const area = k => k.endsWith('-code-verifier') ? localStorage : sessionStorage
@@ -30,7 +32,7 @@ else {
  const db = createClient(url,key,{auth:{flowType:'pkce',storage}})
  el('google').hidden = import.meta.env.VITE_GOOGLE_ENABLED !== 'true'
  const auth = db.auth
- const entry = location.pathname==='/' ? location.hash : ''
+ let entry = location.pathname==='/' ? location.hash : ''
  let signup = entry==='#signup'
  let first = signup || entry==='#start'
  let registering = first
@@ -51,14 +53,27 @@ else {
    el('code').hidden=true
    el('verify').reset()
    login(guest.pending?'Use the email code in this tab to keep your answers.':signup?'Save your answers and keep track of your routine.':'Use your registered email address.')
+   if(!guest.pending && entry!=='#start'){
+     entry=signup?'#signup':'#signin'
+     history.replaceState(null,'',entry)
+   }
    el('email').focus()
  }
+ window.addEventListener('hashchange',()=>{
+   if(location.pathname!=='/'||!el('account').hidden||guest.pending)return
+   if(!['#signin','#signup','#start'].includes(location.hash))return
+   entry=location.hash;signup=entry==='#signup';first=signup||entry==='#start';registering=first
+   guest.clear()
+   el('code').hidden=true;el('verify').reset()
+   if(entry==='#start')guest.start()
+   else login(signup?'Build a skincare routine that fits you.':'Sign in to manage your SKN ID.')
+ })
  let running=false
  const check = result => {if(result.error) throw result.error; return result.data}
  async function run(action){
    if(running)return
    running=true
-   const buttons = document.querySelectorAll('button:not(#survey button, #guest button)')
+   const buttons = Array.from(document.querySelectorAll('button:not(#survey button, #guest button)')).filter(b=>!b.disabled)
    buttons.forEach(b=>b.disabled=true)
    try {await action()} catch (err) {
      say(err.status===429?'Too many requests. Please wait before trying again.':
@@ -73,6 +88,14 @@ else {
  }
  let email, userId, exists
  async function refresh(){
+   // Close private content before any asynchronous session or routing check.
+   el('account').hidden=true
+   stopSurvey?.();stopSurvey=undefined
+   el('retryAccount').hidden=false
+   el('workspace').hidden=true
+   el('profile').hidden=true
+   el('profilePanel').hidden=true
+   el('login').hidden=true
    if(['/reviewer','/tracker'].includes(location.pathname))sessionStorage.setItem('account-return',location.pathname)
    if(location.pathname==='/'&&['/reviewer','/tracker'].includes(sessionStorage.getItem('account-return'))&&check(await auth.getSession()).session){
      history.replaceState(null,'',sessionStorage.getItem('account-return'))
@@ -84,37 +107,53 @@ else {
    const nav=el('workspace')
    nav.href=staff?'/':'/reviewer'
    nav.textContent=staff?'My account':'Reviewer workspace'
-   el('retryAccount').hidden=true
+   // Fail closed during authentication/profile refresh; never show stale private content
+   // while verifying the current session. Guest answers remain until verified login.
+   nav.hidden=!staff
    el('display').value=''
-   el('profile').hidden=true
-   el('login').hidden=true
    if (!check(await auth.getSession()).session){
+     el('retryAccount').hidden=true
      el('account').hidden=true
      if(entry==='#start')guest.start()
-     else login(signup?'Create your account to build your personalised routine.':'Sign in to pick up where you left off.')
+     else login(signup?'Build a skincare routine that fits you.':'Sign in to manage your SKN ID.')
      return
    }
    el('retryAccount').hidden=false
    const user=check(await auth.getUser()).user
+   if(!user?.id)throw Error('Unavailable')
    userId=user.id
    sessionStorage.removeItem('account-return')
+   // The role is returned by the existing server-enforced queue RPC.
+   // Failure or a normal customer role must not expose a staff shortcut.
+   if(!staff){
+     try {
+       const role = await db.rpc('skn_review',{op:'queue'})
+       nav.hidden = !!role.error || !['reviewer','admin'].includes(role.data?.role)
+     } catch {nav.hidden=true}
+   }
    if(staff||tracking){
      el('retryAccount').hidden=true
      el('account').hidden=false
      stopSurvey?.()
-     el('title').textContent=tracking?'Your routine':'Reviewer workspace'
-     say('Signed in as '+check(await auth.getUser()).user.email)
-     stopSurvey=mountSurvey(db,userId)
+     el('title').textContent=tracking?'Your routine':'Staff workspace'
+     say('Signed in as '+user.email)
+     stopSurvey=mountSurvey(db,userId,{onRole:role=>{
+       const title=role==='admin'?'Admin workspace':role==='reviewer'?'Dermatologist workspace':'Staff workspace'
+       el('title').textContent=title
+       document.title=title+' · skn id'
+     }})
      return
    }
    const record=check(await db.from('profiles').select('display_name').eq('user_id',userId).maybeSingle())
    exists=!!record
    el('display').value=record?.display_name??''
    el('profile').hidden=false
+   el('profilePanel').hidden=false
+   el('profilePanel').open=!record
    el('retryAccount').hidden=true
    el('account').hidden=false
    el('account').classList.toggle('surveyFirst',first || !record)
-   el('title').textContent=first || !record?'Your skin profile':'Your profile'
+   el('title').textContent=first || !record?'Your skin profile':'Your account'
    stopSurvey?.()
    const incoming=guest.pending
    guest.clear()
@@ -149,6 +188,7 @@ else {
    if(result.error?.code==='23505'){await refresh();say('This profile was created in another tab. Review it before saving.');return}
    check(result)
    exists=true
+   el('profilePanel').open=false
    say('Profile saved.')
  })
  bind('logout',async()=>{check(await auth.signOut({scope:'local'}));location.replace('/')})

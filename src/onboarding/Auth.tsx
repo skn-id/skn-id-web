@@ -57,13 +57,15 @@ export function Auth() {
   );
   return (
     <main className="onboard authPage">
-      <WelcomeHeader />
-      <PreviewNotice />
       <div className={temporary ? "welcome accountPrompt authLayout" : "welcome authLayout"}>
         <div className="hero authArt" aria-hidden="true">
           <h2>Skincare that<br />gets you</h2>
-          <p>A routine made for your skin, not everyone else’s.</p>
         </div>
+        <div className="authColumn">
+          <header className="authHeader">
+            {temporary ? <Brand /> : <a className="logo" href="#welcome" aria-label="skn id home"><Wordmark /></a>}
+            <div className="tools"><Theme /></div>
+          </header>
         <form
           className="entry"
           key={route}
@@ -118,8 +120,8 @@ export function Auth() {
               {sessionEnded && !create
                 ? "Your session ended. Sign in again to continue."
                 : create
-                  ? "Start your free SKN ID with a few questions about your skin."
-                  : "Sign in to your account to pick up where you left off."}
+                  ? "Build a skincare routine that fits you."
+                  : "Sign in to manage your SKN ID."}
             </p>
           )}
           {!temporary && (
@@ -137,7 +139,7 @@ export function Auth() {
               <input
                 name="name"
                 autoComplete="given-name"
-                placeholder="Mira"
+                placeholder="Enter your first name"
                 maxLength={32}
                 required
               />
@@ -149,11 +151,10 @@ export function Auth() {
               name="email"
               type="email"
               autoComplete="email"
-              placeholder="mira@example.com"
+              placeholder="name@email.com"
               required
             />
           </label>
-          <p className="hint localEmailHint">Use an @example.com address in this environment.</p>
           {temporary && (
             <label className="consent">
               <input name="associate" type="checkbox" required />
@@ -168,25 +169,19 @@ export function Auth() {
           </button>
           {!temporary && swap}
           <p className="authTerms">By continuing, you agree to our <a href="/terms/" target="_blank" rel="noopener noreferrer">Terms of use</a> and <a href="/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a>.</p>
-          {temporary ? (
+          {temporary && (
             <>
-              <a className="link demo" href="#questions">
-                Back to questionnaire
-              </a>
-              <p className="hint">
-                Unsaved answers clear if you leave or refresh.
-              </p>
+              <a className="link demo" href="#questions">Back to questionnaire</a>
+              <p className="hint">Unsaved answers clear if you leave or refresh.</p>
             </>
-          ) : (
-            <button
-              type="button"
-              className="link demo"
-              onClick={() => enter(sample.email)}
-            >
-              Explore a finished report
-            </button>
           )}
         </form>
+        <div className="authDev">
+          <PreviewNotice />
+          <p>Use an @example.com email address.</p>
+          {!temporary && <button type="button" className="link demo" onClick={() => enter(sample.email)}>Explore a finished report</button>}
+        </div>
+        </div>
       </div>
     </main>
   );

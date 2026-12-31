@@ -26,6 +26,6 @@ article{min-width:0;overflow-wrap:anywhere}
 <button type="button" id="changeMode" class="sub"></button>
 <button hidden id="returnGuest">Back to questionnaire</button>
 </section>
-<section hidden id="account"><form hidden id="profile"><label>Display name<input id="display" required maxlength="80" autocomplete="nickname"></label><button>Save profile</button></form><a id="tracker" href="/tracker">Daily tracker</a> · <a id="workspace" href="/reviewer">Reviewer workspace</a><section id="survey"></section><button id="logout">Sign out</button></section>
+<section hidden id="account"><details hidden id="profilePanel"><summary>Profile details</summary><form hidden id="profile"><label>Display name<input id="display" required maxlength="80" autocomplete="nickname"></label><button>Save profile</button></form></details><nav class="accountLinks" aria-label="Account"><a id="tracker" href="/tracker">Daily tracker</a><a id="workspace" href="/reviewer">Reviewer workspace</a></nav><section id="survey"></section><button id="logout">Sign out</button></section>
 <small class="developmentNotice">Development environment · Adults only. Use invented details, not personal health information. No healthcare services or charges.</small>
 </article></main><script type="module" src="./main.js"></script></body></html>

@@ -16,6 +16,7 @@ export function guestFlow(showLogin) {
     unmount = undefined
     host.hidden = true
     document.getElementById('returnGuest').hidden = true
+    document.getElementById('restart').hidden = true
   }
   function expire() {
     clear()

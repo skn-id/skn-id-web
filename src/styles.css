@@ -136,6 +136,14 @@ strong {
   font-size: 17px;
   letter-spacing: -0.025em;
 }
+/* Emphasis within prose is typography, not a separate heading or label. */
+p :is(strong,b) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
 em {
   font-style: normal;
   color: var(--accent-text);

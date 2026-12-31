@@ -102,6 +102,20 @@ export function useTracking(prefix: string | null, demo: boolean) {
     first,
   );
   const [selectedDate, chooseDate] = useState("");
+  const [noteDrafts, setNoteDrafts] = useState<Record<string,string>>({});
+  function discardNoteDraft(key: string) {
+    setNoteDrafts(prev => { const next={...prev}; delete next[key]; return next; });
+  }
+  function setNoteDraft(key: string, value: string) {
+    if(value===(tracker.notes?.[key]??"")) discardNoteDraft(key);
+    else setNoteDrafts(prev => ({...prev,[key]:value}));
+  }
+  useEffect(()=>{
+    if(!Object.keys(noteDrafts).length)return;
+    function block(event: BeforeUnloadEvent){event.preventDefault();event.returnValue="";}
+    window.addEventListener("beforeunload",block);
+    return ()=>window.removeEventListener("beforeunload",block);
+  },[noteDrafts]);
   const date =
     selectedDate && selectedDate <= today
       ? new Date(selectedDate + "T12:00:00")
@@ -119,6 +133,7 @@ export function useTracking(prefix: string | null, demo: boolean) {
   }, [today]);
   function saveNote(key: string, value: string) {
     store((prev) => ({ ...prev, notes: { ...prev.notes, [key]: value } }));
+    discardNoteDraft(key);
   }
   function setSteps(value: Routine, manual = tracker.manual) {
     // Preserve the previous description on days where a custom item was used.
@@ -251,6 +266,7 @@ export function useTracking(prefix: string | null, demo: boolean) {
     date,
     chooseDate,
     saveNote,
+    noteDrafts, setNoteDraft, discardNoteDraft,
     tracker,
     project,
     merge,

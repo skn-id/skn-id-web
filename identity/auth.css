@@ -29,3 +29,101 @@ body:not(:has(#account:not([hidden]),#guest:not([hidden]))) #login{display:grid;
 #login details[open] summary:before{content:"−"}
 body:not(:has(#account:not([hidden]),#guest:not([hidden]))) .developmentNotice{font-size:12px;line-height:1.5;color:var(--authSub);margin:30px 0 0}
 @media(max-width:740px){body:not(:has(#account:not([hidden]),#guest:not([hidden]))) main{display:block;padding:20px}body:not(:has(#account:not([hidden]),#guest:not([hidden]))) aside{display:none}body:not(:has(#account:not([hidden]),#guest:not([hidden]))) article{margin:auto;padding:8px 4px 30px}}
+
+/* Shared product system for every connected account state, not only the login. */
+:root{--authBg:#0a0a0a;--authInk:#fafafa;--authSub:#b3b3b3;--authCard:#181818;--authLine:#3d3d3d;--authSoft:#252525;--authAccent:#ff4500;color-scheme:dark}
+:root[data-theme="light"]{--authBg:#fff;--authInk:#171717;--authSub:#5d5d5d;--authCard:#f4f4f4;--authLine:#d9d9d9;--authSoft:#e9e9e9;color-scheme:light}
+body{background:var(--authBg);color:var(--authInk);font:15px/1.55 Inter,Arial,sans-serif}
+body :is(h1,h2,h3,h4){font-family:Archivo,Arial,sans-serif;color:var(--authInk);font-weight:550;letter-spacing:-.035em;line-height:1.14}
+body p :is(strong,b){font-family:inherit;font-size:inherit;letter-spacing:inherit;line-height:inherit}
+html:not([data-theme="light"]) .identityWordmark{background-image:url("../src/brand/white.svg")}
+#identityTheme{display:inline-grid;place-items:center}
+body:has(#account:not([hidden]),#guest:not([hidden])) main{display:block;max-width:1120px;min-height:100svh;margin:auto;padding:clamp(20px,4vw,54px) clamp(20px,5vw,54px)}
+body:has(#account:not([hidden]),#guest:not([hidden])) aside{display:none}
+body:has(#account:not([hidden]),#guest:not([hidden])) article{width:100%;padding:0;margin:0 auto;max-width:850px}
+body:has(#guest:not([hidden])) article{max-width:640px}
+body:has(#account:not([hidden]),#guest:not([hidden])) #title{font-size:clamp(30px,4vw,46px);margin:32px 0 10px}
+#message{font-size:15px;color:var(--authSub);margin-bottom:20px}
+body input:not([type="radio"],[type="checkbox"]),body select,body textarea{font:inherit;color:var(--authInk);background:var(--authCard);border:1px solid var(--authLine);border-radius:10px;padding:12px 14px}
+body button{font:550 15px/1.35 Inter,Arial,sans-serif;color:var(--authBg);background:var(--authInk);border:1px solid transparent;border-radius:10px;min-height:44px}
+body button:disabled{opacity:.48;cursor:not-allowed}
+body button.sub,body #logout{color:var(--authInk);background:transparent;border:1px solid var(--authLine)}
+body input[type="checkbox"],body input[type="radio"],body progress{accent-color:var(--authInk)}
+body :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid var(--authInk);outline-offset:3px}
+body .developmentNotice{color:var(--authSub);font-size:12px;line-height:1.5;border-top:1px solid var(--authLine);padding-top:13px;margin:24px 0 0;text-align:center}
+body .accountLinks{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 20px}
+body .accountLinks a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;padding:8px 16px;border:1px solid var(--authLine);border-radius:10px;color:var(--authInk)}
+body .accountLinks a:hover{background:var(--authCard)}
+body .surveyBox{border-color:var(--authLine);margin:25px 0;padding:20px 0;max-width:none}
+body .surveyBox h2{font:550 clamp(25px,3.3vw,36px)/1.15 Archivo,Arial,sans-serif;letter-spacing:-.035em}
+body .surveyBox h3{font:550 clamp(20px,2.8vw,28px)/1.18 Archivo,Arial,sans-serif}
+body .surveyBox .choice{background:var(--authCard);border:1px solid var(--authLine);color:var(--authInk);padding:12px 14px;min-height:48px}
+body .surveyBox .choice:has(:checked){background:var(--authSoft);border-color:var(--authInk)}
+body .surveyBox .previewStep{background:var(--authCard);border-color:var(--authLine);color:var(--authInk)}
+body .surveyBox .previewStep summary{color:var(--authInk)}
+body .surveyBox .previewStep small{color:var(--authSub);text-transform:none;letter-spacing:normal}
+body .surveyBox .answer{border-color:var(--authLine)}
+body .surveyBox .reviewPanel{border-color:var(--authLine)}
+body .surveyBox .previewReport h3,body .surveyBox .previewReport h4{font:550 25px/1.2 Archivo,Arial,sans-serif;letter-spacing:-.035em}
+body .surveyBox .previewReport p,body .surveyBox .previewStep p{color:var(--authSub)}
+body .surveyBox small{color:var(--authSub)}
+body .surveyBox button:focus-visible{outline-color:var(--authInk)}
+body .surveyBox [role="alert"]{color:#ffb4a0}
+html[data-theme="light"] body .surveyBox [role="alert"]{color:#98210b}
+body .surveyBox select{background:var(--authCard);color:var(--authInk);border-color:var(--authLine)}
+body .surveyBox .monthGrid button{background:var(--authCard);border:1px solid var(--authLine);color:var(--authInk);min-height:48px}
+body .surveyBox .monthGrid .complete{background:var(--authSoft);border-color:var(--authSub)}
+body .surveyBox .monthGrid button[aria-pressed="true"]{background:var(--authInk);color:var(--authBg);border-color:var(--authInk)}
+body .surveyBox progress,body .tracker progress,body .surveyBox input{accent-color:var(--authInk)}
+body .tracker dialog{background:var(--authCard);color:var(--authInk);border:1px solid var(--authLine)}
+body .tracker dialog label{color:var(--authInk)}
+body .originalRoutine{border:1px solid var(--authLine);background:var(--authCard);border-radius:12px;padding:16px;margin:16px 0}
+body .originalRoutine summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+body .originalRoutine summary::before{content:"+";margin-right:10px}
+body .originalRoutine[open] summary::before{content:"−"}
+/* Keep auth controls, footer and gutters in the same rhythm as the front end. */
+body:not(:has(#account:not([hidden]),#guest:not([hidden]))) article{width:min(100%,440px);padding:0 12px}
+body:not(:has(#account:not([hidden]),#guest:not([hidden]))) h1{margin:34px 0 9px;font-size:clamp(32px,3.5vw,48px)}
+body:not(:has(#account:not([hidden]),#guest:not([hidden]))) #message{margin-bottom:22px}
+#login #google,#login form button,#login input:not([type="checkbox"]){min-height:50px;border-radius:10px}
+#login #google{margin-bottom:12px}
+.identityDivider{margin:5px 0 14px}
+#login #changeMode,#login #returnGuest{margin:8px 0 0}
+body:not(:has(#account:not([hidden]),#guest:not([hidden]))) .developmentNotice{margin:20px 0 0;padding-top:13px}
+@media(max-width:740px){
+ body:not(:has(#account:not([hidden]),#guest:not([hidden]))) main{padding:16px clamp(22px,6vw,36px) 26px}
+ body:not(:has(#account:not([hidden]),#guest:not([hidden]))) article{padding:0;width:100%;max-width:420px}
+ body:not(:has(#account:not([hidden]),#guest:not([hidden]))) h1{font-size:32px;margin:24px 0 9px}
+ body:has(#account:not([hidden]),#guest:not([hidden])) main{padding:18px 20px 32px}
+ body .surveyBox .monthGrid button{min-height:44px;padding:6px 0}
+}
+body #profilePanel{border:1px solid var(--authLine);border-radius:12px;padding:0 16px;margin:4px 0 14px;background:var(--authCard)}
+body #profilePanel summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:550}
+body #profilePanel summary::before{content:"+";margin-right:8px}
+body #profilePanel[open] summary::before{content:"−"}
+body #profilePanel #profile{margin-bottom:14px;max-width:480px}
+body .reviewControls{display:flex;align-items:center;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin:10px 0 18px}
+body .reviewControls :is(p,button){margin:0}
+body .reviewControls button{width:auto;min-width:88px;padding:8px 16px}
+body .reviewControls p{flex:1;min-width:min(100%,220px);font-size:14px}
+body .clinicalCase{display:grid;grid-template-columns:1fr minmax(0,1fr);gap:20px}
+body .clinicalCase .caseStatus{grid-column:1/-1}
+body .clinicalCase .caseContext,body .clinicalCase .caseAction{min-width:0}
+body .clinicalCase .caseAction{border-left:1px solid var(--authLine);padding-left:20px}
+body .clinicalCase .caseAction h3{margin-top:0}
+body .clinicalCase .caseContext details{margin-top:0}
+body .submittedAnswers{border:1px solid var(--authLine);border-radius:12px;padding:8px 16px;margin:22px 0 0}
+body .submittedAnswers summary{display:flex;align-items:center;min-height:44px;font-weight:550;cursor:pointer}
+body .submittedAnswers summary::before{content:"+";margin-right:9px}
+body .submittedAnswers[open] summary::before{content:"−"}
+body .emptyPeriod,body .trackerTimezone{color:var(--authSub)}
+@media(max-width:740px){
+ body .clinicalCase{grid-template-columns:1fr;gap:14px}
+ body .clinicalCase .caseAction{border-left:0;border-top:1px solid var(--authLine);padding-left:0;padding-top:18px}
+}
+@media(max-width:740px){
+ body:not(:has(#account:not([hidden]),#guest:not([hidden]))) article{display:flex;flex-direction:column;min-height:calc(100svh - 42px)}
+ body:not(:has(#account:not([hidden]),#guest:not([hidden]))) .identityHeader{flex:none;margin-bottom:28px}
+ body:not(:has(#account:not([hidden]),#guest:not([hidden]))) #title{margin-top:auto}
+ body:not(:has(#account:not([hidden]),#guest:not([hidden]))) .developmentNotice{margin-top:auto;padding-top:13px}
+}

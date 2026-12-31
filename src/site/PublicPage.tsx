@@ -265,7 +265,7 @@ export function PublicPage({
         <Examples title="Your routine" choices={[["am","AM"],["pm","PM"],["calendar","Calendar"],["checkin","Check-in"],["notes","Notes"]]} />
       </section>
       <section id="faq" tabIndex={-1} className="spread questionsBlock">
-        <div><h2>Questions?</h2></div>
+        <div><h2>Still have questions?</h2></div>
         <Answers marketing />
       </section>
       <section className="lastWord contrastBlock">

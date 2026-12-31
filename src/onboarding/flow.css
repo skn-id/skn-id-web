@@ -436,3 +436,46 @@ input[type="checkbox"] ~ .mark {
   .authPage .authArt {display:none}
   .authPage .entry {max-width:420px;padding-top:12px}
 }
+/* Unified account entry composition: identical sign-in/sign-up gutters and rhythm.
+   Development controls are separate from the product form, never presented as
+   authentication choices. */
+.onboard.authPage {width:100%;max-width:1440px;padding:clamp(18px,3vw,42px) clamp(20px,4vw,54px);min-height:100svh}
+.authPage .authLayout {max-width:none;width:100%;min-height:calc(100svh - clamp(36px,6vw,84px));grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);align-items:stretch;gap:clamp(38px,6vw,88px)}
+.authPage .authArt {min-height:0;height:100%;background-position:64% center;padding:clamp(26px,3.5vw,54px)}
+.authPage .authColumn {width:min(100%,440px);min-width:0;margin:auto;display:flex;flex-direction:column;align-self:center}
+.authPage .authHeader {display:flex;align-items:center;justify-content:space-between;height:50px;margin:0 0 clamp(26px,3.5vw,46px);gap:20px}
+.authPage .authHeader .logo {font-size:28px}
+.authPage .authHeader .icon {width:44px;height:44px}
+.authPage .entry {margin:0;width:100%;max-width:none;min-width:0}
+.authPage .entry h1 {font-size:clamp(32px,3.5vw,48px);line-height:1.08;margin-bottom:9px}
+.authPage .entry > p:not(.swap,.hint,.authTerms) {margin:0 0 22px;font-size:15px}
+.authPage .googleAuth,.authPage .entry .primary {min-height:50px;border-radius:10px}
+.authPage .authDivider {margin:18px 0 4px;gap:12px}
+.authPage .entry label:not(.consent) {margin-top:14px}
+.authPage .entry input:not([type="checkbox"]) {min-height:50px;padding:12px 14px;margin-top:6px}
+.authPage .entry .primary {margin-top:18px}
+.authPage .entry .swap {margin:12px 0 0;font-size:14px}
+.authPage .entry .authTerms {margin:8px 0 0}
+.authPage .authDev {margin-top:20px;border-top:1px solid var(--line);padding:13px 0 0;text-align:center;color:var(--sub);font:400 12px/1.45 var(--body)}
+.authPage .authDev .previewNotice {font-size:12px;margin:0 0 3px}
+.authPage .authDev p {font-size:12px;margin:0}
+.authPage .authDev .demo {margin:5px auto 0;min-height:36px;font-size:12px}
+@media(max-width:899px){
+  .onboard.authPage {padding:16px clamp(22px,6vw,36px) 26px}
+  .authPage .authLayout {grid-template-columns:1fr;max-width:460px;min-height:0;gap:0;margin:0 auto}
+  .authPage .authColumn {width:100%;max-width:420px;margin:0 auto}
+  .authPage .authArt {display:none}
+  .authPage .authHeader {margin:0 0 24px}
+  .authPage .entry {padding:0}
+  .authPage .entry h1 {font-size:32px}
+  .authPage .entry .authTerms {font-size:12px}
+}
+/* Centre account forms in the free viewport rather than pinning them
+   immediately under the wordmark. Tall signup/consent states still scroll. */
+@media(max-width:899px){
+ .authPage .authLayout{min-height:calc(100svh - 42px)}
+ .authPage .authColumn{min-height:calc(100svh - 42px)}
+ .authPage .authHeader{flex:none;margin-bottom:28px}
+ .authPage .entry{margin-block:auto}
+ .authPage .authDev{flex:none;margin-top:24px}
+}

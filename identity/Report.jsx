@@ -9,6 +9,7 @@ export function Report({db,id}){
  const [data,setData]=useState(null)
  const [failed,setFailed]=useState(false)
  const [attempt,retry]=useState(0)
+ const [reviewState,setReviewState]=useState(undefined)
  useEffect(()=>{
    let current=true
    setFailed(false)
@@ -22,7 +23,7 @@ export function Report({db,id}){
  if(failed)return <div role="alert">Your submission is saved. The report is unavailable right now.<button onClick={()=>retry(n=>n+1)}>Retry report</button></div>
  if(!data)return <p role="status">Loading your report…</p>
  const r=data.report
- return <><Review db={db} id={id} report={r}/><section className="previewReport">
+ const preliminary=<section className="previewReport">
    <small>Preliminary · {new Date(data.created_at).toLocaleDateString('en-IN')}</small>
    <h3>{r.holds.length?'Review needed':'Your suggested routine'}</h3>
    <p>These preliminary recommendations are not a clinical assessment.</p>
@@ -44,8 +45,7 @@ export function Report({db,id}){
        </div>)}
      </section>)}
      <Notes items={r.precautions}/>
-     {(r.AM.length>0||r.PM.length>0)&&<ApplyRoutine db={db} id={id}/>}
    </>}
-   <small>{r.engine} · {data.release}</small>
- </section></>
+ </section>
+ return <><Review db={db} id={id} report={r} onStatus={setReviewState}/>{reviewState==='completed'?<details className="originalRoutine"><summary>Original recommendations</summary>{preliminary}</details>:preliminary}{!r.holds.length&&(r.AM.length>0||r.PM.length>0)&&<ApplyRoutine db={db} id={id}/>}</>
 }
