@@ -35,6 +35,7 @@ const { chromium } = require("playwright"),
       }
       for (const theme of ["dark", "light"]) {
         await p.locator(".metalID").waitFor();
+        assert.equal(await p.locator(".metalID h1").textContent(), "Ananya’s SKN ID");
         if ((await p.locator("html").getAttribute("data-theme")) !== theme)
           await p.locator(".tools button").first().click();
         await p.locator('html[data-theme="' + theme + '"]').waitFor();

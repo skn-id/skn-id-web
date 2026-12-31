@@ -116,6 +116,7 @@ function Etching() {
 }
 export function Skin() {
   const {
+    user,
     review,
     submittedDraft: draft,
     pending,
@@ -123,6 +124,7 @@ export function Skin() {
     prefs,
     prefix,
   } = useSkin();
+  const firstName = user?.name.trim().split(/\s+/)[0];
   const thread = useThread(keyOf(prefix, draft.submitted!));
   const last = thread?.opinions[thread.opinions.length - 1];
   const profile = profileOf(draft);
@@ -152,7 +154,7 @@ export function Skin() {
       <section className="metalID">
         <Etching />
         <div className="idIntro">
-          <h1>Your skn id</h1>
+          <h1>{firstName ? firstName + "’s SKN ID" : "Your SKN ID"}</h1>
           <p>{summary}.</p>
         </div>
         <div className={"idBase" + (pending ? " awaiting" : "")}>

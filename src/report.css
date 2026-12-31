@@ -59,6 +59,7 @@
   letter-spacing: -0.052em;
   font-weight: 550;
   margin: 0 0 9px;
+  overflow-wrap: anywhere;
 }
 .metalID:after {
   content: "";
