@@ -1,4 +1,10 @@
 // Static pages have no account context. Only the theme preference is shared.
+export function applyTheme(theme: "light" | "dark") {
+  document.documentElement.dataset.theme = theme;
+  const colour = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (colour) colour.content = theme === "light" ? "#ffffff" : "#0a0a0a";
+}
+
 export function enableTheme() {
   const button = document.querySelector<HTMLButtonElement>(".siteTheme");
   if (!button) return;
@@ -14,10 +20,11 @@ export function enableTheme() {
   label();
   button.hidden = false;
   button.addEventListener("click", () => {
-    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next);
     label();
     try {
-      localStorage.setItem("skn-theme", root.dataset.theme);
+      localStorage.setItem("skn-theme", next);
     } catch {
       /* This page only. */
     }

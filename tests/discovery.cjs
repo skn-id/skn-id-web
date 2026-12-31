@@ -69,6 +69,8 @@ async function inspect(browser, base, domain) {
   const request = (path) => fetch(base + path, { redirect: "manual" });
   const link = (rel) => p.locator('link[rel="' + rel + '"]').getAttribute("href");
   const manifest = await (await request(await link("manifest"))).json();
+  assert.equal(manifest.theme_color, "#0a0a0a");
+  assert.equal(manifest.background_color, "#0a0a0a");
   assert.deepEqual(manifest.icons.map((icon) => icon.sizes), ["192x192", "512x512"]);
   for (const asset of [
     await link("icon"),
@@ -109,7 +111,15 @@ async function inspect(browser, base, domain) {
 }
 
 async function interactive(browser, base) {
-  const p = await browser.newPage();
+  // A light OS setting should not override the dark first visit.
+  const p = await browser.newPage({ colorScheme: "light" });
+  async function checkTheme(mode) {
+    assert.equal(await p.locator("html").getAttribute("data-theme"), mode);
+    assert.equal(
+      await p.locator('meta[name="theme-color"]').getAttribute("content"),
+      mode === "light" ? "#ffffff" : "#0a0a0a",
+    );
+  }
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("response", (r) => {
@@ -118,11 +128,12 @@ async function interactive(browser, base) {
   for (const path of paths) {
     await p.goto(base + path);
     await p.evaluate(() => document.fonts.ready);
+    await checkTheme("dark");
     for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
       await p.setViewportSize({ width, height: 860 });
       for (const mode of ["light", "dark"]) {
         await p.locator(".siteTheme").click();
-        assert.equal(await p.locator("html").getAttribute("data-theme"), mode);
+        await checkTheme(mode);
         const marks = p.getByRole("img", { name: "SKN ID", exact: true });
         assert.equal(await marks.count(), 2);
         for (const mark of await marks.all()) {
@@ -152,6 +163,9 @@ async function interactive(browser, base) {
       await img.evaluate((el) => el.decode());
     }
   }
+  await p.locator(".siteTheme").click();
+  await p.reload();
+  await checkTheme("light");
   await p.goto(base + "/#profile");
   assert.equal(await p.locator(".publicPage").count(), 1);
   assert.deepEqual(await p.evaluate(() => Object.keys(localStorage)), [
@@ -168,7 +182,17 @@ async function interactive(browser, base) {
     await p.locator('script[type="application/ld+json"]').count(),
     1,
   );
+  await checkTheme("dark");
+  await p.getByRole("button", { name: "Switch to light theme" }).click();
+  await checkTheme("light");
   await p.goto(origin + "/reviewer");
+  await p.locator(".deskBar").waitFor();
+  await checkTheme("light");
+  await p.getByRole("button", { name: "Switch to dark theme" }).click();
+  await checkTheme("dark");
+  await p.reload();
+  await p.locator(".deskBar").waitFor();
+  await checkTheme("dark");
   assert.equal(await p.locator("[data-public]").count(), 0);
   await p.close();
   console.log(

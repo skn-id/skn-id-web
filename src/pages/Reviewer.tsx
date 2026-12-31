@@ -21,7 +21,8 @@ import { products } from "../data/mock";
 import { rankOptions } from "../data/engine";
 import { lines, core } from "../onboarding/questions";
 import { reason, timing, compatibility } from "../data/plan";
-import { read } from "../data/storage";
+import { read, write } from "../data/storage";
+import { applyTheme } from "../site/reader";
 import type { Routine } from "../data/models";
 import type { Manual } from "../data/tracking";
 import "./reviewer.css";
@@ -95,7 +96,9 @@ export function Reviewer() {
             className="icon"
             aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
             onClick={() => {
-              document.documentElement.dataset.theme = dark ? "light" : "dark";
+              const next = dark ? "light" : "dark";
+              applyTheme(next);
+              write("skn-theme", next);
               theme(!dark);
             }}
           >

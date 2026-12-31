@@ -1,11 +1,16 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
+    <meta name="theme-color" content="#0a0a0a" />
+    <style>
+      html { background-color: #0a0a0a; color-scheme: dark }
+      html[data-theme="light"] { background-color: #fff; color-scheme: light }
+    </style>
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2" />
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
@@ -13,8 +18,13 @@
     <link rel="manifest" href="/site.webmanifest" />
     <title>SKN ID</title>
     <script>
-      try {document.documentElement.dataset.theme =
-        localStorage.getItem("skn-theme") || "dark"} catch {document.documentElement.dataset.theme="dark"}
+      // Apply a saved choice before first paint. Storage may be unavailable.
+      try {
+        if (localStorage.getItem("skn-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="theme-color"]').content = "#ffffff";
+        }
+      } catch {}
     </script>
   </head>
   <body style="margin: 0">

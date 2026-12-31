@@ -1,3 +1,4 @@
+import { applyTheme } from "./site/reader";
 import { indiaHour } from "../domain/india";
 import {
   createContext,
@@ -240,7 +241,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
     const next = theme === "dark" ? "light" : "dark";
     const root = document.documentElement;
     root.classList.add("changing-theme");
-    root.dataset.theme = next;
+    applyTheme(next);
     requestAnimationFrame(() =>
       requestAnimationFrame(() => root.classList.remove("changing-theme")),
     );
