@@ -239,7 +239,8 @@ main.publicPage {
   .publicPage .samples label {padding:10px 14px}
   .publicPage .samples {gap:6px}
 }
-.publicPage .samples .frame-id img {border-radius:clamp(12px,2vw,22px)}
+/* The 700 × 556 capture contains the original card’s 44px radius. Scale the clip with the image, not the viewport, so neither theme exposes the old backdrop. */
+.publicPage .samples .frame-id img {border-radius:6.5% / 8.2%}
 .closingSymbol {width:min(57%,680px);bottom:-48%;right:-13%}
 @media(max-width:680px) {
   .closingSymbol {width:235px;right:-74px;bottom:-77px}
@@ -279,8 +280,8 @@ main.publicPage {
 [data-theme="light"] .publicPage .reportStory {background:#f4f4f3}
 .publicPage .reportStory h2 {max-width:12ch}
 .publicPage .reportStory p strong {font-weight:650;color:var(--ink)}
-.publicPage .reportStory .frame {background:transparent;padding:12px 0;height:clamp(290px,31vw,480px)}
-.publicPage .reportStory .frame-id img {width:min(100%,510px)}
+.publicPage .reportStory .frame {--report-frame-height:clamp(290px,31vw,480px);background:transparent;padding:12px 0;height:var(--report-frame-height)}
+.publicPage .reportStory .frame-id img {width:min(100%,510px,calc((var(--report-frame-height) - 24px) * 700 / 556));height:auto;max-height:none;aspect-ratio:700 / 556}
 .publicPage .reportStory .captureNote {font-size:12px;margin-top:7px}
 .publicPage .contrastBlock {--bg:#242425;--ink:#fafafa;--sub:#c6c6c6;--line:#454547;--card:#29292b}
 [data-theme="light"] .publicPage .contrastBlock {--bg:#171717;--ink:#fafafa;--sub:#bbb;--line:#3b3b3b;--card:#222}
@@ -299,7 +300,7 @@ main.publicPage {
 @media(max-width:680px){
   .publicPage .reportStory {grid-template-columns:1fr;padding:26px 20px;gap:24px}
   .publicPage .reportStory h2 {max-width:15ch}
-  .publicPage .reportStory .frame {height:clamp(244px,77vw,360px)}
+  .publicPage .reportStory .frame {--report-frame-height:clamp(244px,77vw,360px)}
   .publicPage .frame-calendar {height:clamp(380px,107vw,460px);padding:12px}
   .publicPage footer {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;padding-block:32px 20px}
   .publicPage footer .footerNav[aria-label="Legal"] {grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 20px}
