@@ -18,7 +18,7 @@ export function Home() {
       </div>
       <div className="feature">
         <a className="hero" href="#skin">
-          <h2>Your SKN ID</h2>
+          <h2>Your skn id</h2>
           <span className="reviewed">
             {pending ? (
               review.status === "Information requested" ? (
@@ -50,7 +50,7 @@ export function Saved() {
         href={previous === "profile" ? "#profile" : "#skin"}
       >
         <ArrowLeft size={18} />
-        {previous === "profile" ? "Profile" : "SKN ID"}
+        {previous === "profile" ? "Profile" : "skn id"}
       </a>
       <h1>Saved products</h1>
       {saved.length ? (

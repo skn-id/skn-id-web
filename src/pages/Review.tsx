@@ -28,7 +28,7 @@ export function Doctor() {
     <div className="account">
       <a className="link back" href="#skin">
         <ArrowLeft size={18} />
-        SKN ID
+        skn id
       </a>
       <div className="doctorDetail">
         <Portrait />
@@ -152,7 +152,7 @@ export function Skin() {
       <section className="metalID">
         <Etching />
         <div className="idIntro">
-          <h1>Your SKN ID</h1>
+          <h1>Your skn id</h1>
           <p>{summary}.</p>
         </div>
         <div className={"idBase" + (pending ? " awaiting" : "")}>
@@ -173,7 +173,7 @@ export function Skin() {
                   <strong>Your dermatologist review is on its way.</strong>
                   <p>
                     A dermatologist will review your skin profile and
-                    recommendations. We’ll let you know when your updated SKN ID
+                    recommendations. We’ll let you know when your updated skn id
                     is ready.
                   </p>
                   <small>
@@ -239,7 +239,7 @@ export function ReviewDetail() {
     <article className="reviewDetail">
       <a className="link back" href="#skin">
         <ArrowLeft size={18} />
-        SKN ID
+        skn id
       </a>
       <h1>{pending ? "Preliminary review" : "Dermatologist review"}</h1>
       {pending ? (

@@ -235,8 +235,8 @@ export const routine: Routine = {
 };
 export const notifications: Notification[] = [
   {
-    title: "Your SKN ID is ready",
-    body: "Your simulated dermatologist review is ready. Read the notes in your SKN ID.",
+    title: "Your skn id is ready",
+    body: "Your simulated dermatologist review is ready. Read the notes in your skn id.",
     read: false,
     route: "skin",
   },

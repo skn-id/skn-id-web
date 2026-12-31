@@ -48,14 +48,14 @@ function Metadata({ path, origin }: { path: PublicPath; origin: string }) {
   const schema = {
     "@context": "https://schema.org",
     "@type": path === "/" ? "WebSite" : "WebPage",
-    name: path === "/" ? "SKN ID" : title,
+    name: path === "/" ? "skn id" : title,
     description,
     inLanguage: "en-IN",
     url,
     ...(path !== "/" && {
       isPartOf: {
         "@type": "WebSite",
-        name: "SKN ID",
+        name: "skn id",
         url: origin ? origin + "/" : undefined,
       },
     }),
@@ -66,7 +66,7 @@ function Metadata({ path, origin }: { path: PublicPath; origin: string }) {
       <meta data-public="" name="description" content={description} />
       <meta data-public="" property="og:title" content={title} />
       <meta data-public="" property="og:description" content={description} />
-      <meta data-public="" property="og:site_name" content="SKN ID" />
+      <meta data-public="" property="og:site_name" content="skn id" />
       <meta data-public="" property="og:locale" content="en_IN" />
       <meta data-public="" property="og:type" content="website" />
       <meta
@@ -87,13 +87,13 @@ function Metadata({ path, origin }: { path: PublicPath; origin: string }) {
           <meta
             data-public=""
             property="og:image:alt"
-            content="SKN ID logo"
+            content="skn id logo"
           />
           <meta data-public="" name="twitter:image" content={image} />
           <meta
             data-public=""
             name="twitter:image:alt"
-            content="SKN ID logo"
+            content="skn id logo"
           />
         </>
       )}
@@ -115,7 +115,7 @@ export function renderPage(
   origin: string,
 ) {
   if (
-    !template.includes("<title>SKN ID</title>") ||
+    !template.includes("<title>skn id</title>") ||
     !template.includes('<div id="root"></div>') ||
     !template.includes("noindex, nofollow, noarchive")
   ) {
@@ -123,15 +123,15 @@ export function renderPage(
   }
   if (path === "/reviewer/")
     return template.replace(
-      "<title>SKN ID</title>",
-      "<title>SKN ID · Reviewer workspace</title>",
+      "<title>skn id</title>",
+      "<title>skn id · Reviewer workspace</title>",
     );
   const markup = renderToStaticMarkup(
     <PublicPage path={path} infoOnly={infoOnly} />,
   );
   const head = renderToStaticMarkup(<Metadata path={path} origin={origin} />);
   const page = template
-    .replace("<title>SKN ID</title>", () => head)
+    .replace("<title>skn id</title>", () => head)
     .replace(
       '<div id="root"></div>',
       () => '<div id="root">' + markup + "</div>",

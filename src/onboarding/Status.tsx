@@ -31,14 +31,14 @@ export function DraftHome() {
           {route === "routine"
             ? "My routine"
             : route === "skin"
-              ? "My SKN ID"
+              ? "My skn id"
               : "Welcome, " + user?.name.split(" ")[0]}
         </h1>
         <p>{dateLabel(now)}</p>
       </div>
       <div className="feature draft">
         <div className="hero">
-          <h2>Your SKN ID</h2>
+          <h2>Your skn id</h2>
         </div>
         <Completion />
       </div>

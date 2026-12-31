@@ -13,7 +13,7 @@ export class Recovery extends Component<{
     return { failed: true };
   }
   componentDidCatch() {
-    document.title = "SKN ID";
+    document.title = "skn id";
     document.querySelector<HTMLElement>(".recoveryPage")?.focus();
   }
   render() {
@@ -29,7 +29,7 @@ export class Recovery extends Component<{
           <h1 id="recoveryTitle">We couldn’t open this screen</h1>
           <p>
             Try again. If the problem continues, keep your saved information and
-            report the issue to the SKN ID team.
+            report the issue to the skn id team.
           </p>
           <button
             className="primary"

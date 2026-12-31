@@ -142,7 +142,7 @@ async function run(browser, width, theme) {
   assert.equal(await first("progress").getAttribute("value"), "100");
   await first(".summary button").click();
   await button("Save changes");
-  await button("Get my SKN ID");
+  await button("Get my skn id");
   await first("form.entry").waitFor();
   await check("report");
   assert(!(await storage()).includes(secret + "-report"));
@@ -194,7 +194,7 @@ async function run(browser, width, theme) {
     await button("Continue");
   }
   await button("Skip");
-  await button("Get my SKN ID");
+  await button("Get my skn id");
   await p.fill("[name=name]", "New");
   await p.fill("[name=email]", "fresh@example.com");
   await first("[name=associate]").check();

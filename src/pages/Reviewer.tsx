@@ -63,7 +63,7 @@ export function Reviewer() {
     }
   }
   useEffect(() => {
-    document.title = "SKN ID · Reviewer workspace";
+    document.title = "skn id · Reviewer workspace";
     if (!access) return;
     reload();
     window.addEventListener("storage", reload);

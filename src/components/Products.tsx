@@ -204,7 +204,7 @@ export function Detail({ p }: { p: Product }) {
     steps,
   } = useSkin();
   const routes: Record<string, string> = {
-    skin: "SKN ID",
+    skin: "skn id",
     review: "Review",
     home: "Home",
     saved: "Saved products",

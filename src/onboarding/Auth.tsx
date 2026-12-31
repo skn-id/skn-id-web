@@ -46,7 +46,7 @@ export function Auth() {
   const [error, setError] = useState("");
   const swap = (
     <p className="swap">
-      {create ? "Already have an account?" : "New to SKN ID?"}{" "}
+      {create ? "Already have an account?" : "New to skn id?"}{" "}
       <a onClick={() => setError("")} href={create ? "#signin" : "#create"}>
         {create ? "Sign in" : "Create account"}
       </a>
@@ -119,7 +119,7 @@ export function Auth() {
               {sessionEnded && !create
                 ? "Your session ended. Sign in again to continue."
                 : create
-                  ? "Start your free SKN ID with a few questions about your skin."
+                  ? "Start your free skn id with a few questions about your skin."
                   : "Use the email you signed up with on this device."}
             </p>
           )}
@@ -191,7 +191,7 @@ export function Intro() {
       <div className="welcome">
         <div className="hero" aria-hidden="true" />
         <div className="entry">
-          <h1>Meet your SKN ID</h1>
+          <h1>Meet your skn id</h1>
           <p>
             Answer a few questions about your skin and receive personalised
             recommendations with a free dermatologist review.

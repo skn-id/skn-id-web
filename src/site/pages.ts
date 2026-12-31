@@ -4,25 +4,25 @@ import { offer } from "../../domain/opinions";
 export const pages = {
   "/": {
     label: "Home",
-    title: "SKN ID | Personalised skincare routines in India",
+    title: "skn id | Personalised skincare routines in India",
     description:
-      "Explore how SKN ID builds a morning and evening routine around your preferences and budget in ₹. Product prices, reviews and payments are simulated.",
+      "Explore how skn id builds a morning and evening routine around your preferences and budget in ₹. Product prices, reviews and payments are simulated.",
   },
   "/how-it-works/": {
     label: "How it works",
-    title: "How to plan a skincare routine on a budget | SKN ID",
+    title: "How to plan a skincare routine on a budget | skn id",
     description:
-      "See how the SKN ID preview uses your answers, per-product budget and preferences to organise AM and PM steps and compare the same pack size in India.",
+      "See how the skn id preview uses your answers, per-product budget and preferences to organise AM and PM steps and compare the same pack size in India.",
   },
   "/review-process/": {
     label: "Review",
-    title: "Dermatologist reviews and second opinions | SKN ID preview",
+    title: "Dermatologist reviews and second opinions | skn id preview",
     description:
-      "Learn how a simulated SKN ID review works, what changes in the report and how to compare a second opinion. No medical advice or real payments.",
+      "Learn how a simulated skn id review works, what changes in the report and how to compare a second opinion. No medical advice or real payments.",
   },
   "/faq/": {
     label: "FAQ",
-    title: "SKN ID FAQs | Photos, product prices and privacy",
+    title: "skn id FAQs | Photos, product prices and privacy",
     description:
       "Find out whether photos are optional, how sample prices in India are compared, what stays on the device and how simulated review fees work.",
   },

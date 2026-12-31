@@ -73,12 +73,12 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     document.title = publicHome
       ? pages["/"].title
       : user
-        ? "SKN ID"
+        ? "skn id"
         : ["intro", "questions"].includes(route)
-          ? "Skin questionnaire · SKN ID"
+          ? "Skin questionnaire · skn id"
           : route === "create"
-            ? "Create an account · SKN ID"
-            : "Sign in · SKN ID";
+            ? "Create an account · skn id"
+            : "Sign in · skn id";
     for (const tag of publicTags) {
       if (!publicHome) tag.remove();
       else if (!tag.isConnected) document.head.append(tag);

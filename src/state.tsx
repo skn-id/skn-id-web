@@ -136,7 +136,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
           flash({
             text:
               next.status === "Reviewed"
-                ? "Your reviewed SKN ID is ready"
+                ? "Your reviewed skn id is ready"
                 : next.status === "Information requested"
                   ? "More information requested"
                   : "Your review status has changed",
@@ -310,7 +310,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
     setReview(result);
     if (settings.reports)
       notify(
-        status === "Reviewed" ? "Your SKN ID is ready" : status,
+        status === "Reviewed" ? "Your skn id is ready" : status,
         status === "Information requested"
           ? "Please update your current routine."
           : status === "Reviewed"
@@ -318,7 +318,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
             : "Your simulated review is in progress.",
       );
     flash({
-      text: status === "Reviewed" ? "Your updated SKN ID is ready" : status,
+      text: status === "Reviewed" ? "Your updated skn id is ready" : status,
     });
     if (panel === "review") show("");
   }

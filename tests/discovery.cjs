@@ -5,6 +5,12 @@ const { mkdtempSync, readFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const paths = ["/", "/how-it-works/", "/review-process/", "/faq/"];
+const expectedTitles = {
+  "/": "skn id | Personalised skincare routines in India",
+  "/how-it-works/": "How to plan a skincare routine on a budget | skn id",
+  "/review-process/": "Dermatologist reviews and second opinions | skn id preview",
+  "/faq/": "skn id FAQs | Photos, product prices and privacy",
+};
 
 async function inspect(browser, base, domain) {
   const p = await browser.newPage({ javaScriptEnabled: false });
@@ -24,17 +30,26 @@ async function inspect(browser, base, domain) {
     const description = await p
       .locator("meta[name=description]")
       .getAttribute("content");
+    assert.equal(title, expectedTitles[path]);
+    assert.doesNotMatch(description, /SKN ID/);
     titles.add(title);
     descriptions.add(description);
     const get = (prop) =>
       p.locator('meta[property="og:' + prop + '"]').getAttribute("content");
     assert.equal(await get("title"), title);
     assert.equal(await get("description"), description);
+    assert.equal(await get("site_name"), "skn id");
+    const twitter = (name) =>
+      p.locator('meta[name="twitter:' + name + '"]').getAttribute("content");
+    assert.equal(await twitter("title"), title);
+    assert.equal(await twitter("description"), description);
     const schema = JSON.parse(
       await p.locator('script[type="application/ld+json"]').textContent(),
     );
     assert.equal(schema["@type"], path === "/" ? "WebSite" : "WebPage");
     assert.equal(schema.description, description);
+    assert.equal(schema.name, path === "/" ? "skn id" : title);
+    if (path !== "/") assert.equal(schema.isPartOf.name, "skn id");
     const links = await p
       .locator("a")
       .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
@@ -50,6 +65,8 @@ async function inspect(browser, base, domain) {
       assert.equal(await get("image"), domain + "/brand/social.png");
       assert.equal(await get("image:width"), "1200");
       assert.equal(await get("image:height"), "630");
+      assert.equal(await get("image:alt"), "skn id logo");
+      assert.equal(await twitter("image:alt"), "skn id logo");
       assert.equal(
         await p.locator('meta[name="twitter:image"]').getAttribute("content"),
         await get("image"),
@@ -68,7 +85,13 @@ async function inspect(browser, base, domain) {
   assert.match(await p.locator("details").first().innerText(), /₹\d+/);
   const request = (path) => fetch(base + path, { redirect: "manual" });
   const link = (rel) => p.locator('link[rel="' + rel + '"]').getAttribute("href");
+  const favicon = await (await request(await link("icon"))).text();
+  assert.match(favicon, /<svg\b/);
+  assert.match(favicon, /fill="#FF4500"/i);
+  assert.doesNotMatch(favicon, /<rect\b/i, "browser favicon must be transparent");
   const manifest = await (await request(await link("manifest"))).json();
+  assert.equal(manifest.name, "skn id");
+  assert.equal(manifest.short_name, "skn id");
   assert.equal(manifest.theme_color, "#0a0a0a");
   assert.equal(manifest.background_color, "#0a0a0a");
   assert.deepEqual(manifest.icons.map((icon) => icon.sizes), ["192x192", "512x512"]);
@@ -120,6 +143,7 @@ async function interactive(browser, base) {
       mode === "light" ? "#ffffff" : "#0a0a0a",
     );
   }
+  const checkTitle = (title) => p.waitForFunction((expected) => document.title === expected, title);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("response", (r) => {
@@ -134,7 +158,7 @@ async function interactive(browser, base) {
       for (const mode of ["light", "dark"]) {
         await p.locator(".siteTheme").click();
         await checkTheme(mode);
-        const marks = p.getByRole("img", { name: "SKN ID", exact: true });
+        const marks = p.getByRole("img", { name: "skn id", exact: true });
         assert.equal(await marks.count(), 2);
         for (const mark of await marks.all()) {
           const shape = await mark.evaluate(async (el) => {
@@ -175,23 +199,39 @@ async function interactive(browser, base) {
   await p.goto(origin + "/");
   await p.locator(".publicBar .link").click();
   await p.locator(".demo").waitFor();
+  await checkTitle("Sign in · skn id");
   assert.equal(await p.locator("[data-public]").count(), 0);
+  await p.locator(".swap a").click();
+  await checkTitle("Create an account · skn id");
+  await p.goBack();
+  await p.locator(".demo").waitFor();
+  await checkTitle("Sign in · skn id");
   await p.goBack();
   await p.locator(".cover").waitFor();
   assert.equal(
     await p.locator('script[type="application/ld+json"]').count(),
     1,
   );
+  await checkTitle(expectedTitles["/"]);
+  // Navigating as a guest to the questionnaire uses a private generic title.
+  await p.locator(".publicBar .primary").click();
+  await p.getByRole("button", { name: "Start questionnaire" }).waitFor();
+  await checkTitle("Skin questionnaire · skn id");
+  assert.equal(await p.locator("[data-public]").count(), 0);
+  await p.goBack();
+  await p.locator(".cover").waitFor();
   await checkTheme("dark");
   await p.getByRole("button", { name: "Switch to light theme" }).click();
   await checkTheme("light");
   await p.goto(origin + "/reviewer");
   await p.locator(".deskBar").waitFor();
+  await checkTitle("skn id · Reviewer workspace");
   await checkTheme("light");
   await p.getByRole("button", { name: "Switch to dark theme" }).click();
   await checkTheme("dark");
   await p.reload();
   await p.locator(".deskBar").waitFor();
+  await checkTitle("skn id · Reviewer workspace");
   await checkTheme("dark");
   assert.equal(await p.locator("[data-public]").count(), 0);
   await p.close();

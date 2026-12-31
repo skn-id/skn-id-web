@@ -17,7 +17,7 @@ function Answers({ extended = false }: { extended?: boolean }) {
           "No. They describe shoppers’ experiences. A rating is separate from the simulated review and may cover more than one pack size.",
         ],
         [
-          "Can I use SKN ID for a diagnosis?",
+          "Can I use skn id for a diagnosis?",
           "No. This preview does not provide medical care, prescriptions or real consultations.",
         ],
         [
@@ -145,7 +145,7 @@ export function PublicPage({
   return (
     <main className="publicPage">
       <div className="publicBar row">
-        <a href="/" className="logo" aria-label="SKN ID home">
+        <a href="/" className="logo" aria-label="skn id home">
           <Wordmark />
         </a>
         <div
@@ -205,8 +205,8 @@ export function PublicPage({
                 {infoOnly
                   ? "How it works"
                   : signedIn
-                    ? "Open my SKN ID"
-                    : "Get your free SKN ID"}
+                    ? "Open my skn id"
+                    : "Get your free skn id"}
               </a>
             </div>
           </section>
@@ -252,7 +252,7 @@ export function PublicPage({
                 {fee}. No real payment is taken.
               </p>
               <p>
-                Use fictional details only. SKN ID does not provide medical
+                Use fictional details only. skn id does not provide medical
                 advice.
               </p>
               <a className="siteTextLink" href="/review-process/">

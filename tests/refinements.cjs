@@ -91,7 +91,7 @@ const { chromium } = require("playwright"),
       await shot(".account .identity", "long");
       await btn("Edit skin information");
       await p.locator(".consent input").check();
-      await btn("Get my SKN ID");
+      await btn("Get my skn id");
       await p.locator(".pending").waitFor();
       for (const theme of ["light", "dark"]) {
         if ((await p.locator("html").getAttribute("data-theme")) !== theme)

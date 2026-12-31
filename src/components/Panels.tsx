@@ -7,6 +7,7 @@ import { useSkin, go } from "../state";
 import { Photo } from "./Products";
 import { products } from "../data/mock";
 import { Filters, Assignment, Choose, Journal, Settings } from "./Actions";
+const brandLabel = (text: string) => text.replace(/\b(?:Skin|SKN) ID\b/gi, "skn id");
 const titles = {
   plan: "Add routine",
   personal: "Edit personal details",
@@ -190,9 +191,9 @@ export function Panels() {
                 className="notice"
                 aria-label={
                   (a.read ? "Read, " : "Unread, ") +
-                  a.title.replaceAll("Skin" + " ID", "SKN ID") +
+                  brandLabel(a.title) +
                   ". " +
-                  a.body.replaceAll("Skin" + " ID", "SKN ID")
+                  brandLabel(a.body)
                 }
                 key={i}
                 onClick={() => {
@@ -213,8 +214,8 @@ export function Panels() {
                     <span className="srOnly">Unread: </span>
                   </>
                 )}
-                {a.title.replaceAll("Skin" + " ID", "SKN ID")}
-                <p>{a.body.replaceAll("Skin" + " ID", "SKN ID")}</p>
+                {brandLabel(a.title)}
+                <p>{brandLabel(a.body)}</p>
               </button>
             ))}
           </>
@@ -310,7 +311,7 @@ export function Panels() {
             <details>
               <summary>Where are my saved products?</summary>
               <p>
-                Tap the heart to save a product. Find it in Profile or SKN ID.
+                Tap the heart to save a product. Find it in Profile or skn id.
               </p>
             </details>
             <details>
@@ -332,7 +333,7 @@ export function Panels() {
             <details>
               <summary>How does review work?</summary>
               <p>
-                Open SKN ID to see preliminary recommendations or your completed
+                Open skn id to see preliminary recommendations or your completed
                 review. Only the initial review is free. Reviews are simulated.
                 For corrections, open Opinion history and select Report an
                 issue.

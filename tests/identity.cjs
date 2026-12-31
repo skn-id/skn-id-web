@@ -14,7 +14,11 @@ const { chromium } = require("playwright"),
       p.on("pageerror", (e) => errors.push(e.message));
       await p.goto(previewOrigin + "/#create");
       await p.locator(".demo").click();
-      await p.locator('nav a[href="#skin"]').click();
+      const skinLink = p.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "skn id", exact: true });
+      const brand = skinLink.locator(".navBrand");
+      assert.equal(await skinLink.getAttribute("href"), "#skin");
+      assert.equal(await brand.getAttribute("aria-hidden"), "true");
+      await skinLink.click();
       async function snap(part) {
         await p.waitForTimeout(150);
         await p.screenshot({ path: capture("id-") + width + "-" + part + ".png" });
@@ -31,6 +35,46 @@ const { chromium } = require("playwright"),
         await p.locator(".metalID").waitFor();
         if ((await p.locator("html").getAttribute("data-theme")) !== theme)
           await p.locator(".tools button").first().click();
+        await p.locator('html[data-theme="' + theme + '"]').waitFor();
+        // The exact standalone brand silhouette inherits the active/inactive
+        // navigation colours, preserving the neighbouring icons and link states.
+        assert.equal(await skinLink.getAttribute("aria-current"), "page");
+        const activeBrand = await brand.evaluate((el) => {
+          const style = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          const neighbour = el.closest("nav").querySelector('a[href="#home"] svg').getBoundingClientRect();
+          return {
+            mask: style.maskImage,
+            size: style.maskSize,
+            colour: style.backgroundColor,
+            linkColour: getComputedStyle(el.parentElement).color,
+            width: rect.width,
+            height: rect.height,
+            neighbourWidth: neighbour.width,
+            neighbourHeight: neighbour.height,
+          };
+        });
+        assert.match(activeBrand.mask, /^url\(/);
+        assert.equal(activeBrand.colour, activeBrand.linkColour);
+        assert.equal(activeBrand.width, activeBrand.neighbourWidth);
+        assert.equal(activeBrand.height, activeBrand.neighbourHeight);
+        await p.locator('nav a[href="#home"]').click();
+        await p.locator('nav a[href="#home"][aria-current="page"]').waitFor();
+        assert.equal(await skinLink.getAttribute("aria-current"), null);
+        const inactiveBrand = await brand.evaluate((el) => ({
+          colour: getComputedStyle(el).backgroundColor,
+          linkColour: getComputedStyle(el.parentElement).color,
+          size: getComputedStyle(el).maskSize,
+        }));
+        assert.equal(inactiveBrand.colour, inactiveBrand.linkColour);
+        assert.notEqual(inactiveBrand.colour, activeBrand.colour);
+        assert.notEqual(inactiveBrand.size, activeBrand.size);
+        await p.locator('nav a[href="#routine"]').click();
+        await p.locator('nav a[href="#routine"][aria-current="page"]').waitFor();
+        assert.equal(await p.locator('nav a[href="#routine"]').getAttribute("aria-current"), "page");
+        await skinLink.click();
+        await p.locator('nav a[href="#skin"][aria-current="page"]').waitFor();
+        assert.equal(await skinLink.getAttribute("aria-current"), "page");
         await snap(theme);
         assert.equal(
           await p.locator(".opinions,.overview,.reviewMessage").count(),

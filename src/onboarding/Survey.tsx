@@ -274,7 +274,7 @@ export function Questions() {
           )}
           <button className="primary" type="submit">
             {review
-              ? "Get my SKN ID"
+              ? "Get my skn id"
               : draft.editing
                 ? "Save changes"
                 : "Continue"}

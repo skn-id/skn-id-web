@@ -23,13 +23,25 @@ main:focus {
 nav [aria-current]::after {
   display: none;
 }
-nav svg {
+nav svg,
+nav .navBrand {
   width: 24px;
   height: 24px;
+}
+nav svg {
   stroke-width: 1.6;
+}
+/* Preserve the exported brand silhouette; navigation colour follows its state and theme. */
+nav .navBrand {
+  flex-shrink: 0;
+  background: currentColor;
+  mask: url("./brand/symbol.svg") center / 88% auto no-repeat;
 }
 nav [aria-current] svg {
   stroke-width: 1.95;
+}
+nav [aria-current] .navBrand {
+  mask-size: 92% auto;
 }
 nav a[aria-current] {
   font-weight: 600;
@@ -119,7 +131,8 @@ nav a:focus-visible {
     min-height: 44px;
     font-size: 12px;
   }
-  nav svg {
+  nav svg,
+  nav .navBrand {
     width: 18px;
   }
 }
