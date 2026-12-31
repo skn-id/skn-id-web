@@ -1,4 +1,5 @@
 import { indiaHour } from "../../domain/india";
+import { personalIdTitle } from "../brand/personal";
 import { ArrowLeft, Heart } from "lucide-react";
 import { useSkin } from "../state";
 import { products, dateLabel } from "../data/mock";
@@ -18,7 +19,7 @@ export function Home() {
       </div>
       <div className="feature">
         <a className="hero" href="#skin">
-          <h2>Your SKN ID</h2>
+          <h2>{personalIdTitle(user?.name)}</h2>
           <span className="reviewed">
             {pending ? (
               review.status === "Information requested" ? (
@@ -50,7 +51,7 @@ export function Saved() {
         href={previous === "profile" ? "#profile" : "#skin"}
       >
         <ArrowLeft size={18} />
-        {previous === "profile" ? "Profile" : "SKN ID"}
+        {previous === "profile" ? "Profile" : "skn id"}
       </a>
       <h1>Saved products</h1>
       {saved.length ? (

@@ -8,10 +8,10 @@ export function Feedback() {
   const issue = useStorageIssue();
   useEffect(() => pause(false), [panel, notice]);
   useEffect(() => {
-    if (!notice || paused) return;
+    if (!notice || paused || panel || issue) return;
     const timeout = setTimeout(() => flash(null), notice.action ? 6500 : 2800);
     return () => clearTimeout(timeout);
-  }, [notice, paused, flash]);
+  }, [notice, paused, panel, issue, flash]);
   return (
     <>
       {issue && (

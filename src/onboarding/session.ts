@@ -1,9 +1,20 @@
 import { mobileIN } from "../../domain/india";
 import { raw, read, write, removeAccountData } from "../data/storage";
-import { useState } from "react";
-import type { User } from "../data/models";
+import { useLayoutEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import type { Questionnaire, User } from "../data/models";
 import { user as sample } from "../data/mock";
+export type Handoff = { draft: Questionnaire; action: "save" | "report" };
 const key = "skn-session";
+// A replaced tab must not inherit a different profile on reload.
+const lock = "skn-session-ended";
+function locked() {
+  try {
+    return sessionStorage.getItem(lock) === "1";
+  } catch {
+    return true;
+  }
+}
 function account(email: string): User | null {
   return (
     read<User | null>("account-" + email, null) ??
@@ -11,13 +22,90 @@ function account(email: string): User | null {
   );
 }
 export function useSession() {
-  const [user, setUser] = useState(() => account(raw(key) || ""));
+  // Only an explicit, consented authentication attempt can cross the account boundary.
+  const [handoff, setHandoff] = useState<Handoff | null>(null);
+  const [sessionEnded, setEnded] = useState(locked);
+  const [user, setUser] = useState(() =>
+    sessionEnded ? null : account(raw(key) || ""),
+  );
+  useLayoutEffect(() => {
+    if (!user) return;
+    const { email: activeEmail, id: activeId } = user;
+    const profileKey = "skn-account-" + activeEmail;
+    // Invalidate this view only. A different account may now own the shared
+    // session. Never sign that account out or adopt it in this open view.
+    function expire() {
+      try {
+        sessionStorage.setItem(lock, "1");
+      } catch {
+        /* Still unmount immediately. */
+      }
+      location.replace("#signin");
+      flushSync(() => {
+        setHandoff(null);
+        setEnded(true);
+        setUser(null);
+      });
+    }
+    function recheck() {
+      try {
+        const email = localStorage.getItem(key);
+        if (email === activeEmail) {
+          const record = JSON.parse(localStorage.getItem(profileKey) ?? "null");
+          if (record?.email === email && record.id === activeId) return;
+        }
+      } catch {
+        // A suspended tab must not restore a profile it can no longer verify.
+      }
+      expire();
+    }
+    function sync(event: StorageEvent) {
+      if (event.storageArea !== window.localStorage) return;
+      if (
+        event.key === null ||
+        (event.key === key && event.newValue !== activeEmail) ||
+        (event.key === profileKey && !event.newValue)
+      )
+        expire();
+      else if (event.key === profileKey) recheck();
+    }
+    function resume() {
+      if (!document.hidden) recheck();
+    }
+    function hide(event: PageTransitionEvent) {
+      if (event.persisted)
+        document.documentElement.classList.add("sessionSuspended");
+    }
+    function restore() {
+      recheck();
+      document.documentElement.classList.remove("sessionSuspended");
+    }
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", resume);
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", resume);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", restore);
+      document.documentElement.classList.remove("sessionSuspended");
+    };
+  }, [user]);
   function login(found: User) {
+    try {
+      sessionStorage.removeItem(lock);
+    } catch {
+      /* This tab stays temporary. */
+    }
+    setEnded(false);
     write(key, found.email);
     write("skn-account-" + found.email, JSON.stringify(found));
     setUser(found);
   }
-  function enter(email: string, name?: string) {
+  function enter(email: string, name?: string, transfer?: Handoff) {
     let found = account(email);
     if (name) {
       if (found) return "This account already exists. Sign in to continue.";
@@ -25,7 +113,8 @@ export function useSession() {
     }
     if (!found)
       return "We couldn’t find that account on this device. Create one to get started.";
-    location.hash = name ? "intro" : "home";
+    setHandoff(transfer ?? null);
+    location.hash = transfer ? "home" : name ? "intro" : "home";
     login(found);
     return "";
   }
@@ -57,6 +146,7 @@ export function useSession() {
     return "";
   }
   function signOut() {
+    setHandoff(null);
     write(key, null);
     location.hash = "signin";
     setUser(null);
@@ -75,5 +165,14 @@ export function useSession() {
     write("skn-account-" + user.email, null);
     signOut();
   }
-  return { user, enter, edit, signOut, remove };
+  return {
+    user,
+    enter,
+    edit,
+    signOut,
+    remove,
+    sessionEnded,
+    handoff,
+    finishHandoff: () => setHandoff(null),
+  };
 }

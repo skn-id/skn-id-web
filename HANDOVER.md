@@ -6,9 +6,13 @@
 - [Setup and HTTP reference](docs/API.md) · [Contracts](contracts/api.ts) · [Migrations 001–004](server/migrations)
 - [Security, India review and release plan](docs/RELEASE.md)
 
+## Questionnaire-first handover
+
+[Flow, consent boundaries and integration acceptance tests](docs/QUESTIONNAIRE-FIRST.md). Only the local preview implements this flow. Keep real account services separate until the integration is reviewed.
+
 ## First session
 
-1. Run the [clean setup](README.md#local-setup). Use a fresh browser profile. Explore a finished report at `/#welcome` and compare the saved routine before and after a simulated review.
+1. Run the [clean setup](README.md#local-setup). Use a fresh browser profile. Choose Sign in and Explore a finished report at `/#welcome` and compare the saved routine before and after a simulated review.
 2. Open `/reviewer` in the same browser profile and origin. Exercise an information request, resubmission, decision and an independent opinion. Verify that the user decides when to replace their routine.
 3. Run the [development API](docs/API.md) separately. Generate a disposable key and database outside the project. Never share session files or export browser data to seed the API.
 4. Read the [functional audit](FINAL-AUDIT.md), [India review](docs/INDIA-AUDIT.md) and [release gates](docs/RELEASE.md). Assign engineering, clinical, security and rights owners before moving beyond fictional accounts.

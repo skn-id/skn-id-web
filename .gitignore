@@ -1,6 +1,7 @@
 # Installed packages, caches and builds
 node_modules/
 dist/
+dist-public/
 build/
 coverage/
 .vite/

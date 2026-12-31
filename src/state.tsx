@@ -1,10 +1,19 @@
+import { applyTheme } from "./site/reader";
 import { indiaHour } from "../domain/india";
-import { createContext, useContext, useRef, useState, useEffect } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  useEffect,
+} from "react";
 import { initial, preferences, migrate } from "./onboarding/questions";
 import type { useSession } from "./onboarding/session";
 import type { Questionnaire, Preferences } from "./data/models";
 import { original, keyOf, saveThread } from "./data/opinions";
-import { user as sample, products, defaults, notifications } from "./data/mock";
+import { useInbox } from "./data/inbox";
+import { user as sample, products, defaults } from "./data/mock";
 export const go = (route: string) => {
   location.hash = route;
 };
@@ -47,20 +56,28 @@ export function useApp(session: ReturnType<typeof useSession>) {
   } | null>(null);
   const [previous, remember] = useState("");
 
+  const [intent, setIntent] = useState<"save" | "report">("save");
+  function requestAccount(action: "save" | "report") {
+    setIntent(action);
+    go("create");
+  }
   const [lastSaved, stamp] = useState(0);
 
   const demo = user?.email === sample.email;
   const prefix = demo ? "" : (user?.id ?? user?.email ?? "guest") + "-";
+  const accountKey = (suffix: string) => (user ? prefix + suffix : null);
   const draftKey = "skn-" + prefix + "draft";
   const [draft, setDraft] = useState<Questionnaire>(() =>
-    migrate(
-      read<Questionnaire>(
-        prefix + "draft",
-        demo
-          ? (read<Questionnaire[]>(prefix + "history", [])[0] ?? example)
-          : initial,
-      ),
-    ),
+    !user
+      ? initial
+      : migrate(
+          read<Questionnaire>(
+            prefix + "draft",
+            demo
+              ? (read<Questionnaire[]>(prefix + "history", [])[0] ?? example)
+              : initial,
+          ),
+        ),
   );
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoConsent, allowPhotos] = useState(false);
@@ -78,50 +95,56 @@ export function useApp(session: ReturnType<typeof useSession>) {
     allowPhotos(false);
   }
   function update(next: Questionnaire) {
-    if (write(draftKey, JSON.stringify(next))) stamp(Date.now());
+    if (!user) setIntent("save");
+    const saved = !!user && write(draftKey, JSON.stringify(next));
+    if (saved) stamp(Date.now());
     setDraft(next);
+    return saved;
   }
   function start() {
     if (draft.step === "intro") update({ ...draft, step: "age" });
     go("questions");
   }
-  const tracking = useTracking(prefix, demo);
+  const tracking = useTracking(user ? prefix : null, demo);
   const [history, archive] = useStored<Questionnaire[]>(
-    prefix + "history",
+    accountKey("history"),
     draft.submitted ? [draft] : [],
   );
-  const [review, setReview] = useStored<Review>(
-    prefix + "review",
+  const [initialReview] = useState(() =>
     demo ? sampleReview : prelim(draft, preferences(draft)),
   );
-  const [settings, configure] = useStored(prefix + "settings", {
+  const [review, setReview] = useStored<Review>(
+    accountKey("review"),
+    initialReview,
+  );
+  const [settings, configure] = useStored(accountKey("settings"), {
     reports: true,
     products: true,
     routines: true,
   });
-  const [reminder, remind] = useStored(prefix + "reminder", "");
+  const [reminder, remind] = useStored(accountKey("reminder"), "");
   const submittedDraft = draft.submitted ? draft : history[0];
   const pending = !!submittedDraft && review.status !== "Reviewed";
   const unfinished = !draft.submitted;
   useEffect(() => {
+    if (!user) return;
     function sync(event: StorageEvent) {
       if (event.key === "skn-" + prefix + "review" && event.newValue) {
         const next = read<Review | null>(prefix + "review", null);
         if (next && next.caseVersion === draft.submitted) {
           setReview(next);
           flash({
-            text: next.request
-              ? "More information requested"
-              : "Your reviewed SKN ID is ready",
+            text:
+              next.status === "Reviewed"
+                ? "Your reviewed SKN ID is ready"
+                : next.status === "Information requested"
+                  ? "More information requested"
+                  : "Your review status has changed",
             label: "View report",
             action: () => go("skin"),
           });
         }
       }
-      if (event.key === "skn-" + prefix + "alerts")
-        setAlerts(read(prefix + "alerts", []));
-      if (event.key === "skn-session" && event.newValue !== user?.email)
-        clearPhotos();
     }
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
@@ -165,15 +188,18 @@ export function useApp(session: ReturnType<typeof useSession>) {
     location.hash.slice(1) || (user ? "home" : "welcome"),
   );
   const [theme, setTheme] = useState(document.documentElement.dataset.theme!);
-  const [saved, setSaved] = useStored<number[]>(prefix + "saved", []);
+  const [saved, setSaved] = useStored<number[]>(accountKey("saved"), []);
   const [choices, setChoices] = useStored<Record<string, number>>(
-    prefix + "choices",
+    accountKey("choices"),
     {},
   );
   function chooseProduct(id: number) {
     setChoices((prev) => ({ ...prev, [products[id].category]: id }));
   }
-  const [prefs, setPrefs] = useStored<Preferences>(prefix + "prefs", defaults);
+  const [prefs, setPrefs] = useStored<Preferences>(
+    accountKey("prefs"),
+    defaults,
+  );
   useEffect(() => {
     if (!user || !submittedDraft?.submitted || review.status !== "Reviewed")
       return;
@@ -187,10 +213,8 @@ export function useApp(session: ReturnType<typeof useSession>) {
       });
     }
   }, [prefix, submittedDraft, review, prefs, user]);
-  const [alerts, setAlerts] = useStored(
-    prefix + "alerts",
-    demo ? notifications : ([] as typeof notifications),
-  );
+  const inbox = useInbox(user ? prefix : null, demo);
+  const { setAlerts } = inbox;
   const [panel, show] = useState<Panel>("");
   const [selected, select] = useState(0);
   function assignments(id: number) {
@@ -217,7 +241,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
     const next = theme === "dark" ? "light" : "dark";
     const root = document.documentElement;
     root.classList.add("changing-theme");
-    root.dataset.theme = next;
+    applyTheme(next);
     requestAnimationFrame(() =>
       requestAnimationFrame(() => root.classList.remove("changing-theme")),
     );
@@ -254,11 +278,11 @@ export function useApp(session: ReturnType<typeof useSession>) {
       [{ title, body, route, read: false }, ...prev].slice(0, 40),
     );
   }
-  function submit() {
+  function submit(source = draft) {
     window.scrollTo(0, 0);
-    if (draft.submitted) return;
-    const submitted = { ...draft, submitted: new Date().toISOString() };
-    const answered = preferences(draft);
+    if (!user || source.submitted || !source.consent) return;
+    const submitted = { ...source, submitted: new Date().toISOString() };
+    const answered = preferences(source);
     const filters = {
       ...prefs,
       min: 0,
@@ -269,7 +293,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
     update(submitted);
     archive([submitted, ...history]);
     setChoices({});
-    setReview(prelim(draft, filters));
+    setReview(prelim(source, filters));
     if (!photoConsent) clearPhotos();
     if (settings.reports)
       notify(
@@ -351,12 +375,16 @@ export function useApp(session: ReturnType<typeof useSession>) {
     });
   }
   const [previewFilters, preview] = useState<Preferences | null>(null);
-  const { picks, extras } = recommendations(
-    review,
-    panel === "preferences" && previewFilters ? previewFilters : prefs,
+  const activePrefs =
+    panel === "preferences" && previewFilters ? previewFilters : prefs;
+  const { picks, extras } = useMemo(
+    () => recommendations(review, activePrefs),
+    [review, activePrefs],
   );
   return {
     ...session,
+    intent,
+    requestAccount,
     prefix,
     notice,
     flash,
@@ -375,8 +403,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
     chooseProduct,
     applyPrefs,
     preview,
-    activePrefs:
-      panel === "preferences" && previewFilters ? previewFilters : prefs,
+    activePrefs,
     editSkin,
     extras,
     demo,
@@ -398,8 +425,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
     save,
     prefs,
     setPrefs,
-    alerts,
-    setAlerts,
+    ...inbox,
     panel,
     show,
     selected,

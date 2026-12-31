@@ -18,7 +18,16 @@
   --line: #303030;
   --ink: white;
   --sub: #a3a3a3;
-  --accent: #f92500;
+  --accent: #ff4500;
+  --accent-hover: color-mix(in srgb, var(--accent) 90%, black);
+  --accent-pressed: color-mix(in srgb, var(--accent) 80%, black);
+  --accent-focus: var(--accent-pressed);
+  --accent-on-dark: color-mix(in srgb, var(--accent) 85%, white);
+  --accent-text: var(--accent-on-dark);
+  --foil-highlight: color-mix(in srgb, color-mix(in srgb, var(--accent) 40%, white) 58%, transparent);
+  --foil-edge: color-mix(in srgb, var(--accent) 68.63%, transparent);
+  --foil-side: color-mix(in srgb, var(--accent) 60%, transparent);
+  --foil-sheen: color-mix(in srgb, var(--accent) 12.94%, transparent);
   --s: 8px;
   --gap: 16px;
   --pad: 20px;
@@ -42,6 +51,7 @@
   --line: #e0e0e0;
   --ink: #141414;
   --sub: #666;
+  --accent-text: color-mix(in srgb, var(--accent) 74%, black);
 }
 * {
   box-sizing: border-box;
@@ -105,8 +115,7 @@ h1,
 h2,
 h3,
 b,
-strong,
-.logo {
+strong {
   font-family: var(--display);
   margin: 0;
   font-weight: 600;
@@ -129,7 +138,7 @@ strong {
 }
 em {
   font-style: normal;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 p,
 footer,
@@ -209,12 +218,16 @@ header {
 }
 .logo {
   font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 1;
+  flex: none;
 }
-.logo i {
-  margin-left: 3px;
+.wordmark {
+  display: block;
+  width: 3.05em;
+  aspect-ratio: 332 / 99;
+  background: url("./brand/white.svg") center / contain no-repeat;
+}
+:root[data-theme="light"] .wordmark {
+  background-image: url("./brand/ink.svg");
 }
 .tools {
   gap: 0;
@@ -311,6 +324,9 @@ nav [aria-current]:after {
 .skinSummary h2 {
   font-size: clamp(34px, 4vw, 60px);
   letter-spacing: -0.04em;
+}
+.hero h2 {
+  overflow-wrap: anywhere;
 }
 .reviewed {
   margin: 8px 0 24px;
@@ -734,11 +750,8 @@ input:not([type="checkbox"]) {
   .logo {
     font-size: 32px;
   }
-  .logo i {
-    width: 8px;
-    height: 8px;
-  }
   .help {
+    min-height: 44px;
     margin-inline: 8px;
     align-items: center;
     gap: 10px;
@@ -861,13 +874,15 @@ input:not([type="checkbox"]) {
     background: white;
     color: black;
   }
+  .step a:hover p {
+    color: var(--ink);
+  }
   .product a:hover img {
     transform: scale(1.04);
   }
   .primary:hover,
   .hero:hover .primary,
   .link:hover,
-  .step a:hover,
   .help:hover {
     opacity: 0.76;
   }

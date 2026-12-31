@@ -1,3 +1,4 @@
+import { Wordmark } from "../brand/Wordmark";
 import { demoProfile } from "../../domain/clinicians";
 import { Guidance } from "../components/Guidance";
 import { indiaDate } from "../../domain/india";
@@ -20,7 +21,8 @@ import { products } from "../data/mock";
 import { rankOptions } from "../data/engine";
 import { lines, core } from "../onboarding/questions";
 import { reason, timing, compatibility } from "../data/plan";
-import { read } from "../data/storage";
+import { read, write } from "../data/storage";
+import { applyTheme } from "../site/reader";
 import type { Routine } from "../data/models";
 import type { Manual } from "../data/tracking";
 import "./reviewer.css";
@@ -40,7 +42,13 @@ export function Reviewer() {
     [file, open] = useState<CaseFile | null>(null);
   const [notice, setNotice] = useState(""),
     [dark, theme] = useState(document.documentElement.dataset.theme === "dark");
+  const [loading, setLoading] = useState(false);
   const [queueError, setQueueError] = useState("");
+  useEffect(() => {
+    document
+      .querySelector<HTMLElement>(".workspace h1")
+      ?.focus({ preventScroll: true });
+  }, [access, file]);
   function reload() {
     try {
       refresh(cases());
@@ -50,10 +58,12 @@ export function Reviewer() {
       setQueueError(
         "We couldn’t open the queue. Check site permissions and try again.",
       );
+    } finally {
+      setLoading(false);
     }
   }
   useEffect(() => {
-    document.title = "SKN ID · Reviewer workspace";
+    document.title = "skn id · Reviewer workspace";
     if (!access) return;
     reload();
     window.addEventListener("storage", reload);
@@ -78,15 +88,17 @@ export function Reviewer() {
     <main className="workspace">
       <div className="deskBar row">
         <div className="row">
-          <span className="logo">SKN ID</span>
+          <span className="logo"><Wordmark /></span>
           <span>Reviewer workspace</span>
         </div>
         <div className="row">
           <button
             className="icon"
-            aria-label="Switch theme"
+            aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
             onClick={() => {
-              document.documentElement.dataset.theme = dark ? "light" : "dark";
+              const next = dark ? "light" : "dark";
+              applyTheme(next);
+              write("skn-theme", next);
               theme(!dark);
             }}
           >
@@ -111,12 +123,18 @@ export function Reviewer() {
       {!access ? (
         <section className="reviewLogin">
           <img src="/meera.webp" alt="Fictional reviewer" />
-          <h1>Reviewer access</h1>
+          <h1 tabIndex={-1}>Reviewer access</h1>
           <p>
             Explore fictional cases as a simulated dermatologist. No patients
             are contacted.
           </p>
-          <button className="primary" onClick={() => grant(true)}>
+          <button
+            className="primary"
+            onClick={() => {
+              setLoading(true);
+              grant(true);
+            }}
+          >
             Open workspace
           </button>
         </section>
@@ -162,7 +180,9 @@ export function Reviewer() {
             ))}
           </div>
           <section>
-            <h1>{filter === 0 ? "Review requests" : filters[filter]}</h1>
+            <h1 tabIndex={-1}>
+              {filter === 0 ? "Review requests" : filters[filter]}
+            </h1>
             <p>
               {[clinicianInfo.location, ...clinicianInfo.languages].join(" · ")}
             </p>
@@ -175,11 +195,14 @@ export function Reviewer() {
                 </button>
               </p>
             )}
-            {!queueError && visible.length === 0 && (
-              <p>
+            {loading && <p role="status">Loading review requests…</p>}
+            {!loading && !queueError && visible.length === 0 && (
+              <p role="status">
                 {filter === 0
                   ? "No review requests for this dermatologist."
-                  : "No cases here yet."}
+                  : filter === 1
+                    ? "No cases are waiting for a reply."
+                    : "Completed reviews will appear here."}
               </p>
             )}
             {visible.map((c) => (
@@ -289,7 +312,7 @@ function CaseEditor({
         "Include a personalised note and instructions for each approved product.",
       );
     try {
-      publish(
+      const notified = publish(
         file,
         decision(
           file,
@@ -300,9 +323,10 @@ function CaseEditor({
         ),
       );
       close(
-        info
-          ? "Information requested. The user has been notified."
-          : "Review submitted. The user has been notified.",
+        (info ? "Information requested. " : "Review submitted. ") +
+          (notified
+            ? "The user has been notified."
+            : "The update is saved, but the notification couldn’t be delivered."),
       );
     } catch (e) {
       warn(String(e));
@@ -328,7 +352,7 @@ function CaseEditor({
         <ArrowLeft size={18} />
         Review queue
       </button>
-      <h1>{file.user.name}</h1>
+      <h1 tabIndex={-1}>{file.user.name}</h1>
       <p>
         {!file.opinion && file.user.email + " · "}
         {r.status} · Fictional case ·{" "}
@@ -591,7 +615,7 @@ function Reply({
       <button className="link back" onClick={() => close()}>
         Review queue
       </button>
-      <h1>Free clarification</h1>
+      <h1 tabIndex={-1}>Free clarification</h1>
       <p>
         {file.opinion?.clinician} · {file.user.name}
       </p>
@@ -622,8 +646,12 @@ function Reply({
         className="primary"
         onClick={() => {
           try {
-            publish(file, file.review, reply.trim());
-            close("Reply sent. The user has been notified.");
+            const notified = publish(file, file.review, reply.trim());
+            close(
+              notified
+                ? "Reply sent. The user has been notified."
+                : "Reply saved. The notification couldn’t be delivered.",
+            );
           } catch (e) {
             warn(String(e));
           }

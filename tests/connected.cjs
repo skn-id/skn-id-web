@@ -106,6 +106,7 @@ const assert = require("node:assert/strict");
     await click(".consent input");
     await btn("Get my SKN ID");
     await wait(".pending");
+    assert.equal(await el(".metalID h1").textContent(), "Mira’s SKN ID");
     await click(".idAction");
     await btn("Preview review options");
     await btn("Information requested");

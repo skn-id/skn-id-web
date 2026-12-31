@@ -45,7 +45,8 @@ const { chromium } = require("playwright"),
       assert.equal(await p.locator("nav").count(), 0);
     }
     await p.goto(previewOrigin);
-    await click(".cover .primary");
+    await click(".publicBar .link");
+    await click(".swap a");
     if (light) await click(".tools button");
     await p.fill("[name=name]", "Mira");
     await p.fill("[name=email]", "test@invalid.test");
@@ -136,6 +137,7 @@ const { chromium } = require("playwright"),
     );
     await click('nav a[href="#skin"]');
     await wait("text=My SKN ID");
+    assert.equal(await item(".hero h2").textContent(), "Mira’s SKN ID");
     assert.equal(
       await item(".completion progress").getAttribute("value"),
       "60",

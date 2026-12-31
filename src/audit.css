@@ -23,13 +23,25 @@ main:focus {
 nav [aria-current]::after {
   display: none;
 }
-nav svg {
+nav svg,
+nav .navBrand {
   width: 24px;
   height: 24px;
+}
+nav svg {
   stroke-width: 1.6;
+}
+/* Preserve the exported brand silhouette; navigation colour follows its state and theme. */
+nav .navBrand {
+  flex-shrink: 0;
+  background: currentColor;
+  mask: url("./brand/symbol.svg") center / 88% auto no-repeat;
 }
 nav [aria-current] svg {
   stroke-width: 1.95;
+}
+nav [aria-current] .navBrand {
+  mask-size: 92% auto;
 }
 nav a[aria-current] {
   font-weight: 600;
@@ -39,8 +51,17 @@ nav a:focus-visible {
   border-radius: 22px;
 }
 @media (max-width: 959px) {
+  /* Signed-in mobile screens have one vertical scroll surface: main.
+     Keep the document from acquiring a second scrollbar behind the dock. */
+  html:has(#root > aside),
+  body:has(#root > aside) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   #root:has(aside) {
     height: 100dvh;
+    overflow: hidden;
     display: grid;
     grid-template-rows: minmax(0, 1fr) var(--dock);
   }
@@ -54,6 +75,9 @@ nav a:focus-visible {
     grid-row: 1;
     width: 100%;
     margin: 0 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
     scroll-padding-block: 16px;
@@ -119,7 +143,8 @@ nav a:focus-visible {
     min-height: 44px;
     font-size: 12px;
   }
-  nav svg {
+  nav svg,
+  nav .navBrand {
     width: 18px;
   }
 }
@@ -160,6 +185,28 @@ nav a:focus-visible {
 .save[aria-pressed="true"] svg {
   animation: pulse 0.22s ease-out;
 }
+@media (hover: hover) {
+  .save[aria-pressed="true"]:hover svg {
+    color: var(--accent-hover);
+  }
+}
+.save[aria-pressed="true"]:active svg {
+  color: var(--accent-pressed);
+}
+.save[aria-pressed="true"]:focus-visible {
+  outline-color: var(--accent-focus);
+  outline-offset: -6px;
+}
+/* Keep the solid icon and its contrast surface opaque during a press. */
+.save[aria-pressed="true"]:active:not(:disabled),
+.notice:has(i):active:not(:disabled),
+.tools .icon:has(i):active:not(:disabled) {
+  opacity: 1;
+}
+.notice:active i,
+.tools .icon:active i {
+  background: var(--accent-text);
+}
 @keyframes pulse {
   50% {
     transform: scale(1.18);
@@ -174,17 +221,23 @@ nav a:focus-visible {
   }
 }
 .greeting h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(26px, 7.25vw, 46px);
+}
+@media (max-width: 600px) {
+  :root {
+    --skin-photo: image-set(url(/skin-mobile.webp) 2x, url(/skin-medium.webp) 3x);
+  }
 }
 .hero,
 .skinSummary {
   background-image:
     linear-gradient(60deg, #000e 0%, #0009 42%, transparent 86%),
-    url(/skin.webp);
+    var(--skin-photo, url(/skin.webp));
   background-color: #161616;
 }
 .onboard .hero:empty {
-  background-image: url(/skin.webp);
+  background-image: var(--skin-photo, url(/skin.webp));
 }
 button:active:not(:disabled),
 a:active {
@@ -301,7 +354,7 @@ body:has(dialog[open]) .toast {
   white-space: nowrap;
 }
 .product .icon.outline {
-  width: auto;
+  width: 44px;
   border-radius: 8px;
 }
 .collection,

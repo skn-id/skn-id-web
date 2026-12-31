@@ -1,5 +1,11 @@
 import { Guidance } from "./Guidance";
-import { useState, useEffect, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  type FocusEvent,
+  type KeyboardEvent,
+} from "react";
 import {
   Sun,
   Moon,
@@ -231,6 +237,57 @@ function OverviewColumn({ time, list }: { time: Period; list: Product[] }) {
     </section>
   );
 }
+// A partly visible next card is useful for touch, but native Tab navigation
+// considers even a sliver visible. Reveal just the horizontal container.
+function revealItem(event: FocusEvent<HTMLDivElement>) {
+  const rail = event.currentTarget;
+  const target = event.target;
+  if (target === rail || !target.matches(":focus-visible")) return;
+  const item = target.closest<HTMLElement>(".optionCard") ?? target;
+  const bounds = rail.getBoundingClientRect();
+  const box = item.getBoundingClientRect();
+  if (box.left < bounds.left || box.right > bounds.right) {
+    rail.scrollBy({ left: box.left - bounds.left - 3, behavior: "instant" });
+  }
+}
+
+function moveBetweenCards(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const { key, currentTarget: rail } = event;
+  if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(key)) return;
+  const cards = Array.from(rail.querySelectorAll<HTMLElement>(".optionCard"));
+  if (cards.length < 2) return;
+  const target = event.target as HTMLElement;
+  const current = target.closest<HTMLElement>(".optionCard");
+  const index = current
+    ? cards.indexOf(current)
+    : cards.findIndex(
+        (card) =>
+          card.getBoundingClientRect().left >=
+          rail.getBoundingClientRect().left - 1,
+      );
+  const next =
+    key === "Home"
+      ? 0
+      : key === "End"
+        ? cards.length - 1
+        : Math.min(
+            cards.length - 1,
+            Math.max(0, index + (key === "ArrowRight" ? 1 : -1)),
+          );
+  event.preventDefault();
+  const selector = target.matches(".save")
+    ? ".save"
+    : target.matches(".quick")
+      ? ".quick"
+      : target.matches(".choiceInfo")
+        ? ".choiceInfo"
+        : target.matches(".comparison a")
+          ? ".comparison a"
+          : ".pack a";
+  cards[next].querySelector<HTMLElement>(selector)?.focus();
+}
+
 function Category({ group, chosen }: { group: Product[]; chosen: Product }) {
   const {
     review,
@@ -245,11 +302,12 @@ function Category({ group, chosen }: { group: Product[]; chosen: Product }) {
   const [edges, setEdges] = useState([false, false]);
   function inspect() {
     const el = rail.current;
-    if (el)
-      setEdges([
-        el.scrollLeft > 2,
-        el.scrollWidth - el.clientWidth - el.scrollLeft > 2,
-      ]);
+    if (!el) return;
+    const previous = el.scrollLeft > 2;
+    const next = el.scrollWidth - el.clientWidth - el.scrollLeft > 2;
+    setEdges((old) =>
+      old[0] === previous && old[1] === next ? old : [previous, next],
+    );
   }
   useEffect(() => {
     const obs = new ResizeObserver(inspect);
@@ -259,6 +317,7 @@ function Category({ group, chosen }: { group: Product[]; chosen: Product }) {
   }, [group.length]);
   function scroll(by: number) {
     const el = rail.current!;
+    if (el.children.length < 2) return;
     const delta =
       (el.children[1] as HTMLElement)?.offsetLeft -
       (el.children[0] as HTMLElement).offsetLeft;
@@ -274,23 +333,25 @@ function Category({ group, chosen }: { group: Product[]; chosen: Product }) {
       <div className="row">
         <div className="categoryName">
           <h3>{category}s</h3>
-          {edges[0] && (
-            <button
-              className="icon"
-              aria-label={"Previous " + category + "s"}
-              onClick={() => scroll(-1)}
-            >
-              <ChevronLeft size={18} />
-            </button>
-          )}
-          {edges[1] && (
-            <button
-              className="icon"
-              aria-label={"Next " + category + "s"}
-              onClick={() => scroll(1)}
-            >
-              <ChevronRight size={18} />
-            </button>
+          {(edges[0] || edges[1]) && (
+            <>
+              <button
+                className="icon"
+                aria-label={"Previous " + category + "s"}
+                aria-disabled={!edges[0]}
+                onClick={() => edges[0] && scroll(-1)}
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                className="icon"
+                aria-label={"Next " + category + "s"}
+                aria-disabled={!edges[1]}
+                onClick={() => edges[1] && scroll(1)}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </>
           )}
         </div>
         {group.length > 1 ? (
@@ -308,14 +369,10 @@ function Category({ group, chosen }: { group: Product[]; chosen: Product }) {
       <div
         ref={rail}
         onScroll={inspect}
-        onKeyDown={(e) => {
-          if (["ArrowRight", "ArrowLeft"].includes(e.key) && group.length > 1) {
-            e.preventDefault();
-            scroll(e.key === "ArrowRight" ? 1 : -1);
-          }
-        }}
+        onFocusCapture={revealItem}
+        onKeyDown={moveBetweenCards}
         className="optionRail"
-        tabIndex={0}
+        tabIndex={edges[0] || edges[1] ? 0 : -1}
         role="group"
         aria-label={category + " options"}
       >
@@ -349,14 +406,14 @@ function Category({ group, chosen }: { group: Product[]; chosen: Product }) {
               </p>
               {compare && group.length > 1 && (
                 <div className="comparison">
-                  <p>
-                    {p.price === null
-                      ? "Price unavailable"
-                      : "₹" +
+                  {p.price !== null && (
+                    <p>
+                      {"₹" +
                         (p.price / parseFloat(p.size)).toFixed(2) +
                         " per " +
                         p.size.split(" ")[1]}
-                  </p>
+                    </p>
+                  )}
                   <p>{p.attributes.join(" · ")}</p>
                   <p>{reason(p, q)}</p>
                   <a href={"#product/" + p.id} className="link">
@@ -599,6 +656,7 @@ function PreferenceChips() {
     <>
       <div
         className="quickPrefs"
+        onFocusCapture={revealItem}
         role="group"
         aria-label="Quick product preferences"
       >

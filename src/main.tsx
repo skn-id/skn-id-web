@@ -1,14 +1,19 @@
+import { Wordmark } from "./brand/Wordmark";
+import { enableTheme } from "./site/reader";
+import { pages } from "./site/pages";
 import { PreviewNotice } from "./config";
-import { Reviewer } from "./pages/Reviewer";
 import { createRoot } from "react-dom/client";
 import { Bell } from "lucide-react";
 import { Navigation } from "./components/Navigation";
+import { Recovery } from "./components/Recovery";
 import { Feedback } from "./components/Feedback";
-import { useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import "./styles.css";
 import "./onboarding/flow.css";
 import { useSession } from "./onboarding/session";
 import { Auth, Intro, Theme } from "./onboarding/Auth";
+import { HandoffScreen, useTemporaryDraft } from "./onboarding/Temporary";
+import { initial } from "./onboarding/questions";
 import { Questions } from "./onboarding/Survey";
 import { DraftHome, Completion } from "./onboarding/Status";
 import { Context, useApp } from "./state";
@@ -28,27 +33,56 @@ import { Panels } from "./components/Panels";
 import { Plan } from "./components/Plan";
 import { Detail } from "./components/Products";
 import { products } from "./data/mock";
+const Reviewer = lazy(async () => ({
+  default: (await import("./pages/Reviewer")).Reviewer,
+}));
+const publicTags = Array.from(document.head.querySelectorAll("[data-public]"));
 function App() {
   const session = useSession();
   return (
-    <Session
+    <Recovery
       key={session.user?.id || session.user?.email || "guest"}
-      session={session}
-    />
+      signOut={session.user ? session.signOut : undefined}
+    >
+      <Session session={session} />
+    </Recovery>
   );
 }
 function Session({ session }: { session: ReturnType<typeof useSession> }) {
   const app = useApp(session),
     { route, user, unfinished, draft, show, alerts, panel } = app;
+  useTemporaryDraft(
+    (!user && draft.step !== "intro") || !!session.handoff,
+    (expired) => {
+      if (user) session.finishHandoff();
+      else app.update(initial);
+      if (!expired) return;
+      location.replace(user ? "#home" : "#intro");
+      app.flash({
+        text: "Unsaved answers cleared after 30 minutes of inactivity.",
+      });
+    },
+  );
   useLayoutEffect(() => {
     const main = document.querySelector("main");
     if (!main) return;
     main.scrollTop = 0;
     window.scrollTo(0, 0);
-    const title = main.querySelector("h1");
-    document.title = title?.textContent
-      ? title.textContent + " · SKN ID"
-      : "SKN ID";
+    // Never derive metadata from an account, question or medical record.
+    const publicHome = !!main.matches(".publicPage");
+    document.title = publicHome
+      ? pages["/"].title
+      : user
+        ? "skn id"
+        : ["intro", "questions"].includes(route)
+          ? "Skin questionnaire · skn id"
+          : route === "create"
+            ? "Create an account · skn id"
+            : "Sign in · skn id";
+    for (const tag of publicTags) {
+      if (!publicHome) tag.remove();
+      else if (!tag.isConnected) document.head.append(tag);
+    }
     if (route !== "questions") {
       main.tabIndex = -1;
       main.focus({ preventScroll: true });
@@ -56,9 +90,12 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
   }, [route, user?.id]);
   const product = products[Number(route.split("/")[1])];
   const onboarding =
-    route === "welcome" || (!user && !["create", "signin"].includes(route)) ? (
+    user && session.handoff ? (
+      <HandoffScreen transfer={session.handoff} />
+    ) : route === "welcome" ||
+      (!user && !["intro", "questions", "create", "signin"].includes(route)) ? (
       <Landing />
-    ) : !user ? (
+    ) : !user && (route === "signin" || route === "create") ? (
       <Auth />
     ) : unfinished && route === "intro" ? (
       <Intro />
@@ -80,7 +117,7 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     <Context.Provider value={app}>
       <aside>
         <a className="logo" href="#home">
-          SKN ID
+          <Wordmark />
         </a>
         <Navigation />
         <button className="help" onClick={() => show("help")}>
@@ -90,7 +127,7 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
       <main>
         <header>
           <a className="logo" href="#home">
-            SKN ID
+            <Wordmark />
           </a>
           <div className="tools">
             <Theme />
@@ -98,12 +135,14 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
               className="icon relative"
               aria-label="Notifications"
               aria-description={
-                alerts.filter((a) => !a.read).length + " unread"
+                app.inboxDamaged
+                  ? "Some notifications couldn’t be loaded"
+                  : alerts.filter((a) => !a.read).length + " unread"
               }
               onClick={() => show("notifications")}
             >
               <Bell />
-              {alerts.some((a) => !a.read) && <i />}
+              {(app.inboxDamaged || alerts.some((a) => !a.read)) && <i />}
             </button>
             <a href="#profile" className="avatar" aria-label="Profile">
               {user?.name
@@ -154,8 +193,27 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     </Context.Provider>
   );
 }
-if (location.pathname.replace(/\/$/, "") === "/reviewer" && import.meta.env.VITE_ACCOUNT_ORIGIN) {
-  location.replace(new URL("/reviewer",import.meta.env.VITE_ACCOUNT_ORIGIN).href)
-} else createRoot(document.getElementById("root")!).render(
-  location.pathname.replace(/\/$/, "") === "/reviewer" ? <Reviewer /> : <App />,
-);
+// The full demonstration is local only. The public-only build omits this entry.
+const path = location.pathname.replace(/\/$/, "");
+if (
+  !["127.0.0.1", "localhost", "[::1]"].includes(location.hostname) ||
+  (path && path !== "/index.html" && path !== "/reviewer")
+) {
+  enableTheme();
+} else if (path === "/reviewer" && import.meta.env.VITE_ACCOUNT_ORIGIN) {
+  // The configured development account app owns connected reviewer routes.
+  location.replace(new URL("/reviewer", import.meta.env.VITE_ACCOUNT_ORIGIN).href);
+} else
+  createRoot(document.getElementById("root")!).render(
+    location.pathname.replace(/\/$/, "") === "/reviewer" ? (
+      <Recovery reloadOnRetry>
+        <Suspense
+          fallback={<main role="status">Opening reviewer workspace…</main>}
+        >
+          <Reviewer />
+        </Suspense>
+      </Recovery>
+    ) : (
+      <App />
+    ),
+  );

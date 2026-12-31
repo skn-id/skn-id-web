@@ -1,4 +1,5 @@
 import { offer } from "../../domain/opinions";
+import { personalIdTitle } from "../brand/personal";
 import { Opinions } from "../components/Opinions";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
@@ -28,7 +29,7 @@ export function Doctor() {
     <div className="account">
       <a className="link back" href="#skin">
         <ArrowLeft size={18} />
-        SKN ID
+        skn id
       </a>
       <div className="doctorDetail">
         <Portrait />
@@ -116,6 +117,7 @@ function Etching() {
 }
 export function Skin() {
   const {
+    user,
     review,
     submittedDraft: draft,
     pending,
@@ -152,7 +154,7 @@ export function Skin() {
       <section className="metalID">
         <Etching />
         <div className="idIntro">
-          <h1>Your SKN ID</h1>
+          <h1>{personalIdTitle(user?.name)}</h1>
           <p>{summary}.</p>
         </div>
         <div className={"idBase" + (pending ? " awaiting" : "")}>
@@ -239,7 +241,7 @@ export function ReviewDetail() {
     <article className="reviewDetail">
       <a className="link back" href="#skin">
         <ArrowLeft size={18} />
-        SKN ID
+        skn id
       </a>
       <h1>{pending ? "Preliminary review" : "Dermatologist review"}</h1>
       {pending ? (

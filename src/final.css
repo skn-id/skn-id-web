@@ -36,6 +36,20 @@
     ),
     linear-gradient(17deg, transparent 55%, #ebefff0a 56%, transparent 69%);
 }
+/* Only dark mode gets a gentler white specular highlight. The original
+   chrome gradients and the approved light-mode finish stay unchanged. */
+[data-theme="dark"] .metalID:before {
+  background:
+    linear-gradient(
+      125deg,
+      transparent 51%,
+      #dce7ff0c 60%,
+      #ffffff20 66%,
+      #ffffff0e 70%,
+      transparent 75%
+    ),
+    linear-gradient(17deg, transparent 55%, #ebefff0a 56%, transparent 69%);
+}
 [data-theme="light"] .metalID {
   color: #151619;
   background:
@@ -186,6 +200,13 @@
   align-items: center;
   gap: 3px;
   min-height: 54px;
+}
+.product .row.priceRow .quick {
+  align-self: end;
+  margin-bottom: 5px;
+}
+.product .row.priceRow small:empty {
+  display: none;
 }
 .product .row.priceRow strong {
   white-space: normal;
@@ -429,4 +450,46 @@
 }
 .doctorDetail ~ .stat > span {
   text-align: left;
+}
+
+/* Keep a suspended consumer view hidden until its session is checked. */
+.sessionSuspended #root {
+  visibility: hidden;
+}
+.recoveryPage {
+  padding-top: var(--pad);
+}
+.recovery .primary {
+  width: 100%;
+  margin: 20px 0 6px;
+}
+.recovery {
+  max-width: 28rem;
+  margin: 12vh auto 0;
+}
+.recovery h1 {
+  font-size: 1.6rem;
+}
+.recovery .link,
+.photoError .link,
+.inboxRecovery .link {
+  min-height: 44px;
+  margin-inline: auto;
+}
+.inboxRecovery {
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+.inboxRecovery p {
+  margin: 0 0 8px;
+}
+.inboxRecovery .outline {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+}
+.photoError {
+  color: #343434;
+  text-align: center;
 }

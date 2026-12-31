@@ -22,24 +22,45 @@ export function Benefits({ p }: { p: Product }) {
     </div>
   );
 }
-export function Photo({ p }: { p: Product }) {
+export function Photo({
+  p,
+  retryable = false,
+}: {
+  p: Product;
+  retryable?: boolean;
+}) {
   const [error, fail] = useState(false);
   const [loaded, ready] = useState(false);
   return (
     <div className="photo" aria-busy={!loaded && !error}>
       {error ? (
-        <ImageOff role="img" aria-label={"Image unavailable for " + p.name} />
+        <div className="photoError">
+          <ImageOff role="img" aria-label={"Image unavailable for " + p.name} />
+          {retryable && (
+            <button type="button" className="link" onClick={() => fail(false)}>
+              Retry image
+            </button>
+          )}
+        </div>
       ) : (
         <img
           src={"/" + p.id + (p.id >= 8 ? ".jpg" : ".webp")}
+          loading={retryable ? "eager" : "lazy"}
+          decoding="async"
           alt={p.brand + " " + p.name}
           onLoad={() => ready(true)}
           onError={() => fail(true)}
         />
       )}
+      {retryable && !loaded && !error && (
+        <span className="srOnly" role="status">
+          Loading product image…
+        </span>
+      )}
       {ratings[p.id] && (
         <span
           className="ratingNotch"
+          role="img"
           aria-label={ratings[p.id].average + " out of 5 on Nykaa"}
         >
           <Star size={13} fill="currentColor" />
@@ -183,7 +204,7 @@ export function Detail({ p }: { p: Product }) {
     steps,
   } = useSkin();
   const routes: Record<string, string> = {
-    skin: "SKN ID",
+    skin: "skn id",
     review: "Review",
     home: "Home",
     saved: "Saved products",
@@ -243,7 +264,7 @@ export function Detail({ p }: { p: Product }) {
       </button>
       <article className="detail">
         <div className="relative">
-          <Photo p={p} />
+          <Photo p={p} retryable />
           <Save p={p} />
         </div>
         <div className="productStory">

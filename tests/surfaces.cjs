@@ -5,7 +5,7 @@ const base = previewOrigin + "/";
 (async () => {
   const b = await chromium.launch({ channel: "chrome" });
   try {
-    for (const width of [320, 390, 430, 768, 1024, 1440]) {
+    for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
       for (const theme of ["dark", "light"]) {
         const p = await b.newPage({
           viewport: { width, height: 844 },
@@ -36,6 +36,16 @@ const base = previewOrigin + "/";
             ),
             [],
             tag + width + theme,
+          );
+          assert(
+            await p.locator(".quick, .help, .swap a, .publicPage footer a").evaluateAll(
+              (els) => els.every((el) => {
+                const r = el.getBoundingClientRect();
+                const minimum = el.matches(".quick, .help") ? 44 : 24;
+                return !r.width || (r.width >= minimum && r.height >= minimum);
+              }),
+            ),
+            "Control size " + tag + width + theme,
           );
           if ([320, 1440].includes(width))
             await p.screenshot({
