@@ -1,7 +1,7 @@
 import googleMark from "../brand/google.svg";
 import { Wordmark } from "../brand/Wordmark";
 import { PreviewNotice } from "../config";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Sun, Moon } from "lucide-react";
 import { useSkin } from "../state";
 import { user as sample } from "../data/mock";
@@ -40,7 +40,7 @@ export function WelcomeHeader() {
 }
 function GoogleMark() { return <img src={googleMark} alt="" width={20} height={20} />; }
 export function Auth() {
-  const { route, enter, sessionEnded, draft, intent } = useSkin();
+  const { route, enter, sessionEnded, draft, intent, authenticate } = useSkin();
   const temporary = draft.step !== "intro";
   const report = intent === "report";
   const busy = useRef(false);
@@ -66,6 +66,7 @@ export function Auth() {
             {temporary ? <Brand /> : <a className="logo" href="#welcome" aria-label="skn id home"><Wordmark /></a>}
             <div className="tools"><Theme /></div>
           </header>
+        {authenticate ? <Login key={route}/> : <>
         <form
           className="entry"
           key={route}
@@ -181,6 +182,7 @@ export function Auth() {
           <p>Use an @example.com email address.</p>
           {!temporary && <button type="button" className="link demo" onClick={() => enter(sample.email)}>Explore a finished report</button>}
         </div>
+        </>}
         </div>
       </div>
     </main>
@@ -216,4 +218,59 @@ export function Intro() {
       </div>
     </main>
   );
+}
+
+function Login() {
+  const {route, draft, intent, authenticate, error, cancelLogin} = useSkin();
+  const temporary = draft.step !== "intro";
+  const [sent,setSent] = useState("");
+  const [busy,wait] = useState(false);
+  const [message,say] = useState("");
+  const [consent,agree] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const latest = useRef({draft,intent,consent});
+  latest.current = {draft,intent,consent};
+  useEffect(()=>{
+    function cancelOnBack(){ if (!["#signin","#create"].includes(location.hash)) cancelLogin(); }
+    window.addEventListener("hashchange",cancelOnBack);
+    return ()=>window.removeEventListener("hashchange",cancelOnBack);
+  },[]);
+  function transfer(){
+    const {draft,intent,consent}=latest.current;
+    if(!consent || draft.step==="intro")return null;
+    return {draft:{...draft,consent:intent==="report"},action:intent};
+  }
+  async function run(method:"google"|"email"|"code"){
+    if(!authenticate || busy)return;
+    if(temporary&&!consent)return say("Confirm before linking these answers.");
+    const data=new FormData(form.current!);
+    const email=method==="code"?sent:String(data.get("email")||"").trim();
+    wait(true);say("");
+    const problem=await authenticate(method,email,String(data.get("otp")||"").trim(),transfer);
+    wait(false);
+    if(problem)return say(problem);
+    if(method==="email")setSent(email);
+
+  }
+  return <form className="entry realLogin" ref={form} onSubmit={e=>{
+    e.preventDefault();void run(sent?"code":"email");
+  }}>
+    <h1>{temporary ? intent==="report"?"Your answers are ready":"Save your progress" : route==="signin"?"Welcome back":"Create your account"}</h1>
+    <p>{temporary?"Sign in to keep your progress. Confirm the account before saving.":"Sign in or create your skn id with Google or email."}</p>
+    {temporary&&<label className="consent"><input type="checkbox" checked={consent} onChange={e=>{agree(e.target.checked);if(!e.target.checked)cancelLogin()}}/>Keep these fictional answers in this tab for up to 30 minutes during sign-in. I agree to save them to the account I confirm{intent==="report"?" for my simulated report":""}.</label>}
+    {!sent ? <>
+      <button type="button" className="googleAuth" disabled={busy} onClick={()=>void run("google")}><GoogleMark/><span>Continue with Google</span></button>
+      <div className="authDivider"><span>or continue with email</span></div>
+      <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@email.com" required/></label>
+      <button className="primary" disabled={busy}>{busy?"Please wait…":"Continue with email"}</button>
+    </> : <>
+      <p role="status">Check {sent} for your sign-in link. Open it in this browser.{temporary?" Keep this tab open and return here after sign-in.":""} If the email includes a code, enter it here.</p>
+      <label>Verification code<input name="otp" inputMode="numeric" autoComplete="one-time-code" required/></label>
+      <button className="primary" disabled={busy}>Verify code</button>
+      <button type="button" className="link demo" onClick={()=>{cancelLogin();setSent("");say("")}}>Use another sign-in method</button>
+    </>}
+    {(message||error)&&<p role="alert">{message||error}</p>}
+    <p className="authTerms">By continuing, you agree to our <a href="/terms/" target="_blank" rel="noopener noreferrer">Terms of use</a> and <a href="/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a>.</p>
+    <a className="link demo" onClick={cancelLogin} href={temporary?"#questions":"#welcome"}>{temporary?"Back to questionnaire":"Back to home"}</a>
+  </form>
 }

@@ -57,20 +57,20 @@ export function useApp(session: ReturnType<typeof useSession>) {
   } | null>(null);
   const [previous, remember] = useState("");
 
-  const [intent, setIntent] = useState<"save" | "report">("save");
+  const [intent, setIntent] = useState<"save" | "report">(session.resume?.action ?? "save");
   function requestAccount(action: "save" | "report") {
     setIntent(action);
     go("create");
   }
   const [lastSaved, stamp] = useState(0);
 
-  const demo = user?.email === sample.email;
+  const demo = !session.authenticate && user?.email === sample.email;
   const prefix = demo ? "" : (user?.id ?? user?.email ?? "guest") + "-";
   const accountKey = (suffix: string) => (user ? prefix + suffix : null);
   const draftKey = "skn-" + prefix + "draft";
   const [draft, setDraft] = useState<Questionnaire>(() =>
     !user
-      ? initial
+      ? session.resume?.draft ?? initial
       : migrate(
           read<Questionnaire>(
             prefix + "draft",

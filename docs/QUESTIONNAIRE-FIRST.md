@@ -1,6 +1,12 @@
 # Questionnaire-first integration guide
 
-## Prototype boundary
+## Main interface with Supabase configured
+
+The full preview accepts Google and email when configured as described in the README. With consent, the original tab stores the current step, answers and intended action in session storage for up to 30 minutes during sign-in. Keep the tab open for email links. If a link opens another tab in the same browser, return to the questionnaire tab. It checks the authenticated user with Supabase and asks you to confirm the account before saving. Google returns to the original tab. Discarding or confirming removes the temporary copy.
+
+Reports and drafts are still fictional and local to the browser, keyed by account ID. They do not sync between devices. The separate identity application and public information build have their own flows.
+
+## Prototype boundary without Supabase settings
 
 Run only with fictional information. The browser preview simulates sign-in and review. Its local account data is available to someone using the same browser. It provides no secure authentication, clinical service or server-side access control. The information-only build remains separate. No live connections, migrations, API changes or changes to recommendation rules are included.
 

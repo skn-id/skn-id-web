@@ -354,7 +354,7 @@ export function Panels() {
           <p>
             Anyone using this device may see your
             profile, answers, saved products, routine, notes and check-in
-            photos. You can delete your account in Profile.
+            photos. {import.meta.env.VITE_SUPABASE_URL ? "Your sign-in and display name use Supabase. Questionnaire progress is stored in this browser. Sign out on shared devices." : "You can delete your account in Profile."}
           </p>
         )}
       </div>

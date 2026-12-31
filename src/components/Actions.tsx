@@ -555,7 +555,7 @@ export function Settings() {
   const {
     panel,
     show,
-    edit,
+    edit, authenticate,
     flash,
     user,
     remove,
@@ -573,10 +573,10 @@ export function Settings() {
     return (
       <form
         className="assign"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
-          const message = edit(
+          const message = await edit(
             String(data.get("name")).trim(),
             String(data.get("email")).trim().toLowerCase(),
             String(data.get("mobile") ?? ""),
@@ -603,16 +603,16 @@ export function Settings() {
             type="email"
             name="email"
             defaultValue={user?.email}
-            readOnly={demo}
+            readOnly={demo || !!authenticate}
             required
           />
         </label>
         <p>
-          {demo
+          {authenticate ? "Your verified sign-in address." : demo
             ? "Your email address is fixed."
             : "Use an @example.com address."}
         </p>
-        <label>
+        {!authenticate && <><label>
           Mobile number (optional)
           <input
             name="mobile"
@@ -627,7 +627,7 @@ export function Settings() {
         </label>
         <p id="phoneHint">
           Use an Indian phone number. We won’t call or send an SMS.
-        </p>
+        </p></>}
         {error && <p role="alert">{error}</p>}
         <button className="primary">Save changes</button>
       </form>

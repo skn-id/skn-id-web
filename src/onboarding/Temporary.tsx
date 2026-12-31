@@ -15,7 +15,7 @@ import type { Handoff } from "./session";
 
 const idleLimit = 30 * 60 * 1000;
 
-// No answers in web storage, navigation state or return URLs.
+// Clear in-memory answers independently of the consented sign-in transfer.
 export function useTemporaryDraft(
   active: boolean,
   onClear: (expired: boolean) => void,
@@ -60,7 +60,7 @@ export function useTemporaryDraft(
 }
 
 export function HandoffScreen({ transfer }: { transfer: Handoff }) {
-  const { draft, history, prefix, finishHandoff, update, submit, flash, user } =
+  const { authenticate, draft, history, prefix, finishHandoff, update, submit, flash, user } =
     useSkin();
   const issue = useStorageIssue();
   const done = useRef(false);
@@ -68,7 +68,7 @@ export function HandoffScreen({ transfer }: { transfer: Handoff }) {
   const [snapshot] = useState(() => raw("skn-" + prefix + "draft"));
   const submitted = !!draft.submitted;
   const existingDraft = !submitted && draft.step !== "intro";
-  const conflict = existingDraft || submitted || history.length > 0;
+  const conflict = !!authenticate || existingDraft || submitted || history.length > 0;
 
   function finish(useNew: boolean) {
     if (done.current || !user) return;
@@ -76,7 +76,7 @@ export function HandoffScreen({ transfer }: { transfer: Handoff }) {
       useNew &&
       (issue ||
         raw("skn-" + prefix + "draft") !== snapshot ||
-        raw("skn-session") !== user.email)
+        (!authenticate && raw("skn-session") !== user.email))
     ) {
       setChanged(true);
       return;
@@ -109,7 +109,7 @@ export function HandoffScreen({ transfer }: { transfer: Handoff }) {
           <h1>
             {issue || changed
               ? "Your answers haven’t been added"
-              : existingDraft
+              : authenticate ? "Confirm your account" : existingDraft
                 ? "You already have a draft"
                 : "You already have a skin profile"}
           </h1>
@@ -137,10 +137,11 @@ export function HandoffScreen({ transfer }: { transfer: Handoff }) {
             </>
           ) : (
             <>
+              {authenticate && <p>Continue with {user?.email}? Your fictional answers will be saved in this browser for this account.</p>}
               <p>
                 {existingDraft
                   ? "Using these answers will replace your saved draft."
-                  : "Using these answers starts a new questionnaire. Your previous submissions stay in History."}{" "}
+                  : submitted || history.length ? "Using these answers starts a new questionnaire. Your previous submissions stay in History." : ""}{" "}
                 Your routine won’t change.
               </p>
               <button className="primary" onClick={() => finish(true)}>

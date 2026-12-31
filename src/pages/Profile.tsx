@@ -4,7 +4,7 @@ import { ChevronRight, ArrowLeft } from "lucide-react";
 import { useSkin, go } from "../state";
 import { questions, lines } from "../onboarding/questions";
 export function Profile() {
-  const { user, editSkin, show, signOut, saved, theme } = useSkin();
+  const { authenticate, user, editSkin, show, signOut, saved, theme } = useSkin();
   const groups: [string, [string, () => void, string?][]][] = [
     ["Account", [["Edit personal details", () => show("personal")]]],
     [
@@ -85,9 +85,9 @@ export function Profile() {
       </div>
       <div className="accountEnd">
         <button onClick={signOut}>Sign out</button>
-        <button className="danger" onClick={() => show("delete")}>
+        {!authenticate && <button className="danger" onClick={() => show("delete")}>
           Delete account
-        </button>
+        </button>}
       </div>
     </div>
   );

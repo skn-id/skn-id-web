@@ -3,11 +3,11 @@ import { useSkin } from "../state";
 import { PublicPage } from "../site/PublicPage";
 
 export function Landing() {
-  const { user } = useSkin();
+  const { user, authenticate } = useSkin();
   return (
     <PublicPage
       signedIn={!!user}
-      accountOrigin={import.meta.env.VITE_ACCOUNT_ORIGIN}
+      accountOrigin={authenticate ? undefined : import.meta.env.VITE_ACCOUNT_ORIGIN}
       theme={<Theme />}
     />
   );

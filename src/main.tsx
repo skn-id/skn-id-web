@@ -1,3 +1,4 @@
+import { connected } from "./onboarding/connected";
 import { Wordmark } from "./brand/Wordmark";
 import { enableTheme } from "./site/reader";
 import { pages } from "./site/pages";
@@ -39,6 +40,8 @@ const Reviewer = lazy(async () => ({
 const publicTags = Array.from(document.head.querySelectorAll("[data-public]"));
 function App() {
   const session = useSession();
+  if (session.loading) return <main role="status">Checking your session…</main>;
+  if (session.otherTab) return <main><h1>Signed in</h1><p>Return to your original questionnaire tab to confirm your answers and continue.</p><a href="/" className="primary">Open home</a></main>;
   return (
     <Recovery
       key={session.user?.id || session.user?.email || "guest"}
@@ -55,7 +58,7 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     (!user && draft.step !== "intro") || !!session.handoff,
     (expired) => {
       if (user) session.finishHandoff();
-      else app.update(initial);
+      else { if (expired) session.cancelLogin(); app.update(initial); }
       if (!expired) return;
       location.replace(user ? "#home" : "#intro");
       app.flash({
@@ -220,6 +223,9 @@ if (
   (path && path !== "/index.html" && path !== "/reviewer")
 ) {
   enableTheme();
+} else if (connected && import.meta.env.VITE_LOGIN_ORIGIN &&
+           location.origin !== import.meta.env.VITE_LOGIN_ORIGIN) {
+  location.replace(new URL("/" + (/^#[a-z]+$/.test(location.hash) ? location.hash : ""), import.meta.env.VITE_LOGIN_ORIGIN).href);
 } else if (path === "/reviewer" && import.meta.env.VITE_ACCOUNT_ORIGIN) {
   // The configured development account app owns connected reviewer routes.
   location.replace(new URL("/reviewer", import.meta.env.VITE_ACCOUNT_ORIGIN).href);

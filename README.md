@@ -116,3 +116,20 @@ Run `node tests/market.cjs` with the preview and Playwright. Select several attr
 - [Beauty Barn](https://beautybarn.in/product/relief-sun-rice-probiotics-spf50-pa-50ml) listed the exact size with no readable item price. The [Minimalist shipping policy](https://beminimalist.co/pages/shipping-policy) documents the cash-on-delivery surcharge. Unknown shipping is left to checkout.
 
 Before any price refresh, verify the variant, pack count, stock, promotional terms and delivery policy. Record the check date and exact page for each updated listing. Update the fixture migration and tests together. Do not advance the check date of unexamined listings.
+
+### Connected login on the main interface
+
+Copy the Supabase URL and publishable key settings from the example into
+`.env.local`. Set `VITE_LOGIN_ORIGIN=http://localhost:3000` and allow
+`http://localhost:3000/` in the project's Auth redirects. Enable email
+and Google in Supabase. Use the Supabase provider callback in Google.
+Run `npm run build` and `npm run preview -- --host localhost --port 3000 --strictPort`.
+Without those settings the fictional demo stays available. The public
+information-only build does not include the login application.
+
+Auth and display names use Supabase. The main demo's questionnaire and
+routine still use browser storage. Use fictional answers. For unsigned
+answers keep the questionnaire tab open while authenticating and confirm
+the account there. No draft is placed in the callback URL.
+Run `node tests/main-login.mjs` against the connected local preview with
+Chrome installed. Provider and database responses are mocked in this test.

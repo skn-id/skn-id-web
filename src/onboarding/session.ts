@@ -1,3 +1,4 @@
+import { connected, useConnectedSession } from "./connected";
 import { mobileIN } from "../../domain/india";
 import { raw, read, write, removeAccountData } from "../data/storage";
 import { useLayoutEffect, useState } from "react";
@@ -21,7 +22,7 @@ function account(email: string): User | null {
     (email === sample.email ? sample : null)
   );
 }
-export function useSession() {
+function useDemoSession() {
   // Only an explicit, consented authentication attempt can cross the account boundary.
   const [handoff, setHandoff] = useState<Handoff | null>(null);
   const [sessionEnded, setEnded] = useState(locked);
@@ -166,6 +167,7 @@ export function useSession() {
     signOut();
   }
   return {
+    resume:null,otherTab:false,loading:false,error:"",authenticate:null,cancelLogin:()=>{},
     user,
     enter,
     edit,
@@ -176,3 +178,5 @@ export function useSession() {
     finishHandoff: () => setHandoff(null),
   };
 }
+
+export const useSession = connected ? useConnectedSession : useDemoSession;
