@@ -123,11 +123,11 @@ export function useSession() {
     if (mobile === null)
       return "Enter a 10-digit Indian mobile number, with or without +91.";
     if (!user || !name || !/^[a-z0-9._+-]+@example\.com$/.test(email))
-      return "Use a name and a fictional @example.com address.";
+      return "Enter your name and an @example.com email address.";
     if (email !== user.email && account(email))
       return "This address is already in use.";
     if (user.email === sample.email && email !== user.email)
-      return "This example uses a fixed email.";
+      return "The email address cannot be changed.";
     const found = {
       name,
       email,

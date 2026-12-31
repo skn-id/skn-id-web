@@ -131,7 +131,7 @@ const { chromium } = require("playwright"),
       );
       await p.goto(previewOrigin + "/reviewer");
       await btn("Open workspace");
-      await btn("Explore example cases");
+      await btn("Load practice cases");
       await p.locator(".caseRow").first().click();
       await p.locator(".guidanceIndia summary").click();
       await snap(".guidanceIndia", "portal");

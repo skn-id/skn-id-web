@@ -15,7 +15,7 @@ const titles = {
   appearance: "Appearance",
   settings: "Notification preferences",
   reminders: "Routine reminders",
-  review: "Preview review options",
+  review: "Review options",
   terms: "Terms and Privacy Policy",
   choose: "Add a product",
   manual: "My product",
@@ -335,7 +335,7 @@ export function Panels() {
               <summary>How does review work?</summary>
               <p>
                 Open skn id to see preliminary recommendations or your completed
-                review. Only the initial review is free. Reviews are simulated.
+                review. Your dermatologist review is free.
                 For corrections, open Opinion history and select Report an
                 issue.
               </p>
@@ -352,7 +352,7 @@ export function Panels() {
         )}
         {panel === "privacy" && (
           <p>
-            Use fictional details only. Anyone using this device may see your
+            Anyone using this device may see your
             profile, answers, saved products, routine, notes and check-in
             photos. You can delete your account in Profile.
           </p>

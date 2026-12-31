@@ -173,7 +173,7 @@ export function complete(
           ? "With pigmentation on your list, I’d prioritise consistent morning sun protection. Check any new treatment for marks with a clinician."
           : "I’ve kept the routine short so you can see how your skin responds before adding more steps.";
   result.guidance =
-    "This simulated review covers only the products named here. Check allergies, prescriptions and past reactions with a qualified clinician.";
+    "This review covers only the products named here. Check allergies, prescriptions and past reactions with a qualified clinician.";
   if (!result.changes!.length)
     result.changes!.push("No changes to products, timing or frequency.");
   if (result.removed?.includes(serum!))

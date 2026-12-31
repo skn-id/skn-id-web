@@ -138,7 +138,7 @@ const base = previewOrigin + "/";
         await check("gate");
         await first(".reviewLogin button").click();
         await check("emptyQueue");
-        await p.getByRole("button", { name: "Explore example cases" }).click();
+        await p.getByRole("button", { name: "Load practice cases" }).click();
         await check("queue");
         await first(".caseRow").click();
         await check("case");

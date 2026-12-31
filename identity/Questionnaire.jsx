@@ -130,7 +130,7 @@ function Survey({db,owner,authenticate,discard,incoming,first}){
  <p>{progress(transfer.draft)}% complete in this tab.</p>
  {draftRow&&<p>Your existing draft is {progress(draftRow)}% complete. Replacing it will remove those unfinished answers.</p>}
  {history.length>0&&<p>Previous submissions will stay in your history.</p>}
- <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I’m 18 or older and agree to save these example answers to the signed-in account{transfer.submit?' and submit them for my report':''}.</label>
+ <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I’m 18 or older and agree to save my answers to the signed-in account{transfer.submit?' and submit them for my report':''}.</label>
  <button disabled={!consent} onClick={attach}>{draftRow?'Replace saved draft and ':''}{transfer.submit?'Submit questionnaire':'Save and exit'}</button>
  <button className="sub" onClick={()=>{if(confirm('Discard only the new answers from this tab?')){setTransfer(null);reset()}}}>Discard incoming answers</button>
  </div>:readOnly?<><button className="sub" onClick={reset}>Back to history</button><Report key={readOnly.id} db={db} id={readOnly.id}/><h3>Submitted answers</h3>{summary(readOnly)}</>:!draft?<div>
@@ -140,7 +140,7 @@ function Survey({db,owner,authenticate,discard,incoming,first}){
  if(r.error)throw r.error
  await load()
  })}}>Discard draft</button></>:<>
- <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I am 18 or older and agree to save these example answers and submissions to my account.</label>
+ <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I am 18 or older and agree to save my answers and submissions to my account.</label>
  <button disabled={!consent} onClick={()=>{setConsent(false);setDraft(emptyDraft());focus()}}>{history.length?'Start another questionnaire':'Start questionnaire'}</button></>}
  {history.length>0&&<h3>Submission history</h3>}
  {history.map(r=><button key={r.id} className="sub" onClick={()=>{setReadOnly(r);focus()}}>View submission and report · {stamp(r.submitted_at)}</button>)}</div>:<>

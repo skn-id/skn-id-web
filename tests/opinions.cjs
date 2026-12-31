@@ -48,7 +48,7 @@ const { chromium } = require("playwright"),
       await p.locator(".idAction").click();
       const { offer } = await import("../domain/opinions.ts");
       await p
-        .getByText("₹" + offer.priceINR + " · Simulated payment")
+        .getByText("₹" + offer.priceINR + " · Request fee")
         .waitFor();
       const before = await fixed();
       await snap("start");
@@ -74,12 +74,12 @@ const { chromium } = require("playwright"),
       assert(
         (await p.locator(".opQuote").innerText()).includes(offer.estimate),
       );
-      await btn("Simulate ₹" + offer.priceINR + " payment and request");
+      await btn("Request opinion · ₹" + offer.priceINR);
       assert(await p.locator("dialog[open]").count());
       await p.fill("[name=reason]", "I want a shorter routine");
       await p.fill("[name=questions]", "How often?");
       await p.check("[name=consent]");
-      await btn("Simulate ₹" + offer.priceINR + " payment and request");
+      await btn("Request opinion · ₹" + offer.priceINR);
       await p.getByText("Second opinion · Assigned").waitFor();
       await p.reload();
       await p.getByText("Second opinion · Assigned").waitFor();
@@ -94,7 +94,7 @@ const { chromium } = require("playwright"),
       await r.getByText("Questions · How often?").waitFor();
       assert(
         (await r.locator(".caseFile").innerText()).includes(
-          "Simulated payment · ₹" + offer.priceINR,
+          "Request fee · ₹" + offer.priceINR,
         ),
       );
       await r.getByLabel("Question for the user").fill("Any other concerns?");
@@ -133,7 +133,7 @@ const { chromium } = require("playwright"),
       await snap("paid");
       await p.check("[name=consent]");
       await p
-        .getByRole("button", { name: /Simulate ₹[0-9]+ payment and request/ })
+        .getByRole("button", { name: /Request opinion · ₹[0-9]+/ })
         .click();
       await open("Dr Kabir Shah");
       await complete("Third assessment");

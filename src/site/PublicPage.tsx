@@ -11,7 +11,7 @@ function Answers({ extended = false }: { extended?: boolean }) {
         ...faq,
         [
           "Why do prices differ across shops?",
-          "Offers and pack sizes vary. Illustrative prices exclude delivery and basket discounts. A retailer may have changed its price or stock since the example was recorded.",
+          "Offers and pack sizes vary. Prices exclude delivery and basket discounts. Check the retailer for the current price and stock.",
         ],
         [
           "Do customer ratings mean a product suits me?",
@@ -27,7 +27,7 @@ function Answers({ extended = false }: { extended?: boolean }) {
         ],
       ]
     : faq.map(([title, copy]) => title === "Is the dermatologist review free?"
-      ? [title, "A free dermatologist review is planned for launch. Reviews are not yet available."]
+      ? [title, "Yes. Get a free dermatologist review of your personalised routine."]
       : [title, copy]);
   return (
     <div>
@@ -47,7 +47,7 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
     const policy = path in policies;
     return <article className="guide">
       <h1>{doc.label}</h1>
-      {policy && <p className="draftPolicy">Draft · Effective date pending approval</p>}
+      {policy && <p className="draftPolicy">Please read these terms carefully.</p>}
       <p>{doc.intro}</p>
       {doc.sections.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
       <a className="siteTextLink" href={"mailto:" + email + "?subject=" + encodeURIComponent(doc.label)}>{email}</a>
@@ -66,21 +66,21 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
     ? [
         [
           "Before the review",
-          "Professional reviews are not yet available. When they open, a dermatologist will check your answers and preliminary routine and may ask a follow-up question. We aim to respond in about 24 hours, subject to availability.",
+          "Your dermatologist checks your answers and preliminary routine and may ask a follow-up question. We aim to respond in about 24 hours, subject to availability.",
         ],
         [
           "What changed?",
-          "Look for changes to products, frequency or timing in your AM and PM routines. A review would cover only the products considered, not every alternative.",
+          "Look for changes to products, frequency or timing in your AM and PM routines. A review covers only the products considered, not every alternative.",
         ],
         [
           "A correction or a second opinion?",
-          "Use Report an issue for a free correction or clarification. For another perspective, add an optional question and confirm what may be shared. The planned first review is free. Each additional opinion would cost " +
+          "Use Report an issue for a free correction or clarification. For another perspective, add an optional question and confirm what may be shared. Your initial review is free. An optional additional opinion costs " +
             fee +
-            ". Paid opinions are not yet available.",
+            ".",
         ],
         [
           "When opinions differ",
-          "Opinion history keeps the reports separate. The tracker stays as you left it. For real decisions or conflicting advice, speak with a qualified dermatologist.",
+          "Opinion history keeps the reports separate. The tracker stays as you left it. If you have conflicting advice or symptoms, speak with a qualified dermatologist.",
         ],
       ]
     : [
@@ -124,12 +124,12 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
 const screens = {
   id: [700, 556, "How a completed dermatologist review appears on a named SKN ID card"],
   profile: [700, 390, "Skin type, sensitivity, concerns and per-product budget"],
-  feedback: [700, 856, "Example change moving a serum to the evening"],
-  products: [1408, 1388, "Alternative cleansers with benefits, pack sizes and illustrative prices"],
+  feedback: [700, 856, "Dermatologist advice on moving a serum to the evening"],
+  products: [1408, 1388, "Alternative cleansers with benefits, pack sizes and price comparison"],
   offers: [700, 728, "The same cleanser at two retailers, with delivery information and example prices"],
   am: [700, 714, "Morning checklist with cleanser, moisturiser and sunscreen"],
   pm: [700, 682, "Evening checklist with cleanser, serum and moisturiser"],
-  calendar: [780, 964, "A month of completed morning and evening steps and check-ins"],
+  calendar: [840, 1002, "A month of completed morning and evening steps and check-ins"],
   checkin: [700, 480, "A fully completed day and a saved skin check-in"],
   notes: [700, 456, "A saved note about the morning routine"],
 } as const;
@@ -156,7 +156,7 @@ function Examples({title, choices}: {title: string; choices: [Screen,string][]})
 const steps = [
   ["Tell us about your skin", "Start with ten questions. Create an account when you’re ready to save your answers or see your report."],
   ["See your first recommendations", "Explore a preliminary morning and evening routine, with a reason for each step."],
-  ["Get dermatologist guidance", "Get a free dermatologist review at launch, with guidance on what to keep, change or simplify."],
+  ["Get dermatologist guidance", "Get a free dermatologist review, with guidance on what to keep, change or simplify."],
   ["Make it a habit", "Choose products that match your preferences, follow your routine and check in with your skin."],
 ];
 
@@ -176,7 +176,7 @@ export function PublicPage({
   const start = account ? account + "#start" : active ? base + (signedIn ? "#home" : "#start") : "/how-it-works/";
   const signIn = (account || base) + "#signin";
 
-  const action = signedIn ? "Open app" : "Get my skn id";
+  const action = signedIn ? "Open app" : "Get my SKN ID";
   function links(group: Record<string,{label:string}>) {
     return Object.entries(group).map(([href, {label}]) => (
       <a key={href} href={href} aria-current={href === path ? "page" : undefined}>{label}</a>
@@ -214,9 +214,9 @@ export function PublicPage({
         </div>
         <div className="coverCopy">
           <h1>Your skin,<br />understood</h1>
-          <p>Personalised skincare for Indian skin, with a <strong>free dermatologist review</strong> at launch.</p>
+          <p>Skincare tailored to Indian skin, with a <strong>free dermatologist review</strong> and a routine that fits your life.</p>
           <div className="coverLinks">
-            <a href={start} className="primary">{!active ? "Explore the process" : signedIn ? "Open my skn id" : "Get my skn id"}</a>
+            <a href={start} className="primary">{!active ? "Explore the process" : signedIn ? "Open my SKN ID" : "Get my SKN ID"}</a>
             <a href={active ? "#how" : "/review-process/"} className="siteTextLink">{active ? "How it works" : "About reviews"}</a>
           </div>
         </div>
@@ -224,14 +224,13 @@ export function PublicPage({
       <section className="spread reportStory publicSplit" id="reviews" tabIndex={-1}>
         <div>
 
-          <h2>Dermatologist guidance, without the guesswork</h2>
-          <p>Get a routine shaped around your skin, then see what a dermatologist recommends keeping, changing or simplifying.</p>
-          <div className="reviewPromise"><strong>Free dermatologist review</strong><small>Available when we launch</small></div>
-          <a href="/review-process/" className="siteTextLink">How dermatologist reviews work</a>
+          <h2>A dermatologist in your corner</h2>
+          <p>Get a <strong>free dermatologist review</strong> of your personalised routine. Know which products to keep, what to change and what your skin needs, without second-guessing every purchase.</p>
+          <a href="/review-process/" className="siteTextLink">Discover how reviews work</a>
         </div>
         <div className="reportVisual">
           <Examples title="Your report" choices={[["id","SKN ID"],["profile","Skin profile"],["feedback","Review"]]} />
-          <p className="captureNote">How your report will look after review. The profile and reviewer shown are illustrative; reviews open at launch.</p>
+          <p className="captureNote">Reviewed SKN ID · Illustrative profile and reviewer</p>
         </div>
       </section>
       <section className="spread portrait" id="review">
@@ -241,8 +240,8 @@ export function PublicPage({
         <div>
 
           <h2>Designed around Indian skin</h2>
-          <p>Oily, dry, normal or combination, no two people have the same skin. We consider sensitivity, pigmentation, your climate, time outdoors and the products already on your shelf.</p>
-          <p>Tell us what’s working and what isn’t, so your skincare fits the way you live.</p>
+          <p>Oily, dry, combination or normal, your skin is uniquely yours. We take your concerns, sensitivity, everyday habits and the products already on your shelf into account.</p>
+          <p>From hot, humid days to air-conditioned offices, build a routine that fits the way you actually live.</p>
         </div>
       </section>
       <section className="spread process contrastBlock" id="how" tabIndex={-1}>
@@ -253,17 +252,17 @@ export function PublicPage({
         <div>
 
           <h2>Skincare on your terms</h2>
-          <p>Vegan, cruelty-free, fragrance-free or naturally derived? Find products that match your preferences and budget, and compare the benefits before you choose.</p>
-          <p>Compare the same pack size across Indian retailers in ₹. The prices shown illustrate how it works.</p>
+          <p>Choose products that suit your skin and your values, whether that means vegan, cruelty-free, fragrance-free or naturally derived.</p>
+          <p>Compare the same pack size across Indian retailers, in rupees, and find an option that fits your budget. Check current prices before buying.</p>
         </div>
         <Examples title="Product options" choices={[["products","Alternatives"],["offers","Retailer prices"]]} />
       </section>
       <section className="spread">
         <div>
 
-          <h2>Make good skin habits your own</h2>
-          <p>Keep mornings simple and evenings consistent. Follow your AM and PM steps, set reminders and notice how your skin feels over time.</p>
-          <p>Change up your products as your needs change, with your routine history and notes in one place.</p>
+          <h2>A routine you can actually stick to</h2>
+          <p>Know exactly what to use, morning and night. Set reminders, tick off your steps and see how your skin feels over time.</p>
+          <p>Make small changes when you need to, with your calendar and notes in one place.</p>
         </div>
         <Examples title="Your routine" choices={[["am","AM"],["pm","PM"],["calendar","Calendar"],["checkin","Check-in"],["notes","Notes"]]} />
       </section>
@@ -276,7 +275,7 @@ export function PublicPage({
         <div className="closingCopy">
 
           <h2>Let’s find what works for you</h2>
-          <p>Answer ten simple questions to find a routine that feels right for you.</p>
+          <p>Tell us a little about your skin. We’ll help you build a routine worth keeping.</p>
           <a className="primary" href={start}>{active ? action : "How it works"}</a>
         </div>
       </section>
@@ -284,7 +283,6 @@ export function PublicPage({
     <footer>
       <div className="footerBrand">
         <a href="/" className="logo" aria-label="skn id home"><span className="lockup" role="img" aria-label="skn id" /></a>
-        <p>Personalised skincare for Indian skin.</p>
       </div>
       <div className="footerNav" role="navigation" aria-label="Explore"><h2>Explore</h2>{explore}{entries}</div>
       <div className="footerNav" role="navigation" aria-label="Company"><h2>Company</h2>{links(company)}</div>

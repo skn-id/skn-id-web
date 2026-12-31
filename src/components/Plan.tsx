@@ -402,7 +402,7 @@ function Category({ group, chosen }: { group: Product[]; chosen: Product }) {
                   ? "Alternative · Not reviewed"
                   : pending
                     ? "Preliminary"
-                    : "Example selection"}
+                    : "Reviewed selection"}
               </p>
               {compare && group.length > 1 && (
                 <div className="comparison">
@@ -505,7 +505,7 @@ export function Plan({
         )}
         <p>
           {review.holds?.join(" ") ||
-            "No products were approved in this example. Read the reviewer’s note before changing your routine."}
+            "No products were approved in this review. Read the reviewer’s note before changing your routine."}
         </p>
         <a className="link" href={catalog ? "#skin" : "#profile"}>
           {catalog ? "View report" : "Review profile"}

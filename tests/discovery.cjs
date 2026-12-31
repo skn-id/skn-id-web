@@ -38,6 +38,7 @@ async function inspect(browser, base, domain) {
     );
     assert.equal(await p.locator("main h1").count(), 1);
     assert.ok(await p.locator("main h1").isVisible());
+    assert.doesNotMatch(await p.locator("main").innerText(), /\b(?:at launch|when we launch|simulated|not yet available|coming soon)\b/i);
     const title = await p.title();
     const description = await p
       .locator("meta[name=description]")

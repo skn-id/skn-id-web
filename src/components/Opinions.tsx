@@ -63,14 +63,14 @@ function Details({ entry }: { entry: Opinion }) {
       <p>
         {r.date} ·{" "}
         {entry.fee
-          ? "₹" + entry.fee + " simulated"
+          ? "₹" + entry.fee
           : entry.number === 1
             ? "Free"
             : "Previous pricing"}
       </p>
       <details>
         <summary>Dermatologist profile</summary>
-        <p>Dermatologist · Fictional profile</p>
+        <p>Dermatologist · Profile details illustrative</p>
         <p>{profile.location}</p>
         {profile.languages.length > 0 && (
           <p>Languages · {profile.languages.join(", ")}</p>
@@ -78,7 +78,7 @@ function Details({ entry }: { entry: Opinion }) {
         <p>
           {entry.number === 1
             ? doctor.bio
-            : "Independent reviewer for this simulated case. Credentials are unverified."}
+            : "Independent reviewer. Credentials are not verified in this environment."}
         </p>
       </details>
       <p>{r.note}</p>
@@ -177,7 +177,7 @@ export function Opinions({
           </strong>
           <p>
             {last.clinician} ·{" "}
-            {last.fee ? "Simulated ₹" + last.fee : "Previous pricing"} ·{" "}
+            {last.fee ? "₹" + last.fee : "Previous pricing"} ·{" "}
             {quote(last.number).estimate}
           </p>
           {waiting ? (
@@ -201,7 +201,7 @@ export function Opinions({
             >
               {trigger}
             </button>
-            <small>₹{offer.priceINR} · Simulated payment</small>
+            <small>₹{offer.priceINR} · Request fee</small>
           </div>
         )
       )}
@@ -237,7 +237,7 @@ export function Opinions({
             </div>
             {mode === "history" ? (
               <>
-                <p>Simulated reviews · Your routine is unchanged.</p>
+                <p>Your routine is unchanged.</p>
                 <label>
                   Review
                   <select
@@ -389,7 +389,7 @@ export function Opinions({
                       </p>
                       <div className="opQuote">
                         <strong>
-                          ₹{offer.priceINR} · Simulated payment ·{" "}
+                          ₹{offer.priceINR} · Request fee ·{" "}
                           {offer.estimate}
                         </strong>
                         <p>{offer.includes}</p>
@@ -411,7 +411,7 @@ export function Opinions({
                         the new dermatologist. Photos are excluded.
                       </label>
                       <small>
-                        Fictional data only. Corrections and clarifications are
+                        Corrections and clarifications are
                         always free.
                       </small>
                       <button
@@ -419,7 +419,7 @@ export function Opinions({
                         disabled={pending}
                         className="primary"
                       >
-                        Simulate ₹{offer.priceINR} payment and request
+                        Request opinion · ₹{offer.priceINR}
                       </button>
                     </>
                   ) : (

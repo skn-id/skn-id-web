@@ -94,7 +94,7 @@ export function Fields({
       )}
       {q.id === "age" && chosen.includes("Under 18") && (
         <p>
-          Use fictional answers only. Photo upload is unavailable for under-18
+          Photo upload is unavailable for under-18
           profiles.
         </p>
       )}
@@ -197,7 +197,7 @@ export function PhotoInput({ warn }: { warn: (message: string) => void }) {
   return (
     <>
       <p>
-        Use up to three fictional images in natural light, in focus and without
+        Use up to three images in natural light, in focus and without
         filters.
       </p>
       <label className="consent">
@@ -209,8 +209,8 @@ export function PhotoInput({ warn }: { warn: (message: string) => void }) {
             if (!e.target.checked) replace([]);
           }}
         />
-        I agree to process these fictional photos on this device and share them
-        with the simulated reviewer.
+        I agree to process these photos on this device and share them
+        with the assigned reviewer.
       </label>
       <p className="hint">
         Photos stay on this device. Reviewer access ends when you reload, sign

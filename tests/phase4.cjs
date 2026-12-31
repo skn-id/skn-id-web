@@ -77,7 +77,7 @@ const { chromium } = require("playwright"),
     await btn("Add to AM routine");
     await r.goto(base + "/reviewer");
     await review("Open workspace");
-    await review("Explore example cases");
+    await review("Load practice cases");
     await snap(r, "queue");
     await r.locator(".caseRow").filter({ hasText: "Nia" }).click();
     await r.waitForSelector(".casePhotos img");

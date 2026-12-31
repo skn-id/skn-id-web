@@ -37,7 +37,7 @@ export function Doctor() {
           <h1>{doctor.name}</h1>
           <h3>{doctor.title}</h3>
           <p>{doctor.bio}</p>
-          {doctor.fictional && <p>Fictional profile · Synthetic portrait</p>}
+          {doctor.fictional && <p>Profile details are illustrative</p>}
         </div>
       </div>
       {[
@@ -55,7 +55,7 @@ export function Doctor() {
         [
           "Registration number",
           doctor.registration.registrationNumber ??
-            "Not applicable · fictional",
+            "Not verified",
         ],
         ["Languages", doctor.languages.join(", ")],
         ...(doctor.experience
@@ -168,7 +168,7 @@ export function Skin() {
                     Open your preliminary recommendations to see your
                     dermatologist’s question.
                   </p>
-                  <small>Simulated review</small>
+                  <small>Review requested</small>
                 </>
               ) : (
                 <>
@@ -180,14 +180,14 @@ export function Skin() {
                   </p>
                   <small>
                     {review.status === "Under review" ? "Under review · " : ""}
-                    {offer.estimate} · Simulated review
+                    {offer.estimate}
                   </small>
                 </>
               )}
             </div>
           ) : (
             <div className="idState" role="status">
-              {status} · Example
+              {status}
             </div>
           )}
           <a href="#review" className="idAction">
@@ -256,7 +256,7 @@ export function ReviewDetail() {
           <p>
             {requested
               ? review.request || "Update your answers to continue."
-              : "Example review · " + offer.estimate}
+              : "Review · " + offer.estimate}
           </p>
           {requested ? (
             <button className="outline" onClick={editSkin}>
@@ -264,7 +264,7 @@ export function ReviewDetail() {
             </button>
           ) : (
             <button className="link" onClick={() => show("review")}>
-              Preview review options
+              Review options
             </button>
           )}
         </div>
@@ -272,7 +272,7 @@ export function ReviewDetail() {
         <div className="reviewMessage">
           <div className="reviewBy">
             <ReviewerIdentity />
-            <small>Example review · {review.date}</small>
+            <small>Review · {review.date}</small>
           </div>
           <p>{review.note}</p>
           {review.guidance && <p>{review.guidance}</p>}

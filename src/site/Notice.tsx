@@ -1,7 +1,7 @@
 export function Notice() {
   return (
     <div className="previewNotice">
-      Illustrative only · No clinical service or payments. Use example details.
+      Development environment · Use invented data only. No medical services or charges.
     </div>
   );
 }

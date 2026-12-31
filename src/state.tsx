@@ -321,8 +321,8 @@ export function useApp(session: ReturnType<typeof useSession>) {
         status === "Information requested"
           ? "Please update your current routine."
           : status === "Reviewed"
-            ? "Read your simulated dermatologist note."
-            : "Your simulated review is in progress.",
+            ? "Read your dermatologist’s note."
+            : "Your review is in progress.",
       );
     flash({
       text: status === "Reviewed" ? "Your updated SKN ID is ready" : status,

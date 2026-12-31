@@ -35,7 +35,7 @@ export function clinician(n: number) {
     "Dr Riya Sen",
     "Dr Aarav Das",
   ];
-  return n === 1 ? doctor.name : (names[n - 2] ?? "Preview dermatologist " + n);
+  return n === 1 ? doctor.name : (names[n - 2] ?? "Dermatologist " + n);
 }
 export const titleOf = (n: number) =>
   n === 1 ? "Initial review" : n === 2 ? "Second opinion" : "Opinion " + n;

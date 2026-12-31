@@ -25,7 +25,7 @@ export function Report({db,id}){
  return <><Review db={db} id={id} report={r}/><section className="previewReport">
    <small>Preliminary · {new Date(data.created_at).toLocaleDateString('en-IN')}</small>
    <h3>{r.holds.length?'Review needed':'Your suggested routine'}</h3>
-   <p>This automated example is not a clinical assessment.</p>
+   <p>These preliminary recommendations are not a clinical assessment.</p>
    <p>{r.summary}</p>
    <Notes items={r.holds}/>
    <Notes items={r.flags}/>

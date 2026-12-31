@@ -93,7 +93,7 @@ const { chromium } = require("playwright");
     await p.locator(".deskBar").waitFor();
     await scan("gate");
     await p.locator(".reviewLogin button").click();
-    await p.getByRole("button", { name: "Explore example cases" }).click();
+    await p.getByRole("button", { name: "Load practice cases" }).click();
     await scan("queue");
     await p.locator(".caseRow").first().click();
     await scan("case");

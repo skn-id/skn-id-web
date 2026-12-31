@@ -122,11 +122,10 @@ export function Reviewer() {
       <PreviewNotice />
       {!access ? (
         <section className="reviewLogin">
-          <img src="/meera.webp" alt="Fictional reviewer" />
+          <img src="/meera.webp" alt="Reviewer" />
           <h1 tabIndex={-1}>Reviewer access</h1>
           <p>
-            Explore fictional cases as a simulated dermatologist. No patients
-            are contacted.
+            Sign in to review assigned skincare reports and manage your cases.
           </p>
           <button
             className="primary"
@@ -148,7 +147,7 @@ export function Reviewer() {
         <div className="inbox">
           <div className="deskTabs">
             <label>
-              Simulated reviewer
+              Reviewer
               <select
                 className="identity"
                 value={identity}
@@ -242,7 +241,7 @@ export function Reviewer() {
                   loadFixtures();
                 } catch {
                   setQueueError(
-                    "We couldn’t add the examples. Check available space and try again.",
+                    "We couldn’t load the practice cases. Check available space and try again.",
                   );
                   return;
                 }
@@ -252,7 +251,7 @@ export function Reviewer() {
                 setFilter(0);
               }}
             >
-              Explore example cases
+              Load practice cases
             </button>
           </section>
         </div>
@@ -355,11 +354,11 @@ function CaseEditor({
       <h1 tabIndex={-1}>{file.user.name}</h1>
       <p>
         {!file.opinion && file.user.email + " · "}
-        {r.status} · Fictional case ·{" "}
+        {r.status} · {" "}
         {!file.opinion
           ? "Initial review · Free"
           : file.opinion.fee
-            ? "Simulated payment · ₹" + file.opinion.fee
+            ? "Request fee · ₹" + file.opinion.fee
             : "Previous pricing"}
       </p>
       {file.opinion && (
@@ -423,7 +422,7 @@ function CaseEditor({
                 </div>
               ) : (
                 <p>
-                  No active previews. Photos are temporary and available only
+                  No photos available. Photos are temporary and available only
                   while the submitting tab is open.
                 </p>
               )}
@@ -541,7 +540,7 @@ function CaseEditor({
                 </section>
               );
             })}
-            <h3>Review preview</h3>
+            <h3>Review summary</h3>
             {(["AM", "PM"] as const).map((t) => (
               <p key={t}>
                 {t} ·{" "}
@@ -572,8 +571,7 @@ function CaseEditor({
             {!locked && (
               <>
                 <p>
-                  Submitting approves only the selected products in this
-                  simulation. The user’s tracker stays unchanged.
+                  Submitting approves only the selected products in this review. The user’s tracker stays unchanged.
                 </p>
                 <button
                   className="primary"

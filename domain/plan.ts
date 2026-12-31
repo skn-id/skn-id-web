@@ -338,7 +338,7 @@ export function compatibility(
     if (review.removed?.includes(item.id))
       add(
         item.name +
-          " was removed in the simulated review. Reconsider it before use.",
+          " was removed in the review. Reconsider it before use.",
       );
     if (!hit.length && review.excluded.some((x) => item.text.includes(x)))
       add(
@@ -398,7 +398,7 @@ export function compatibility(
           review.ids.some((id) => products[id].category === "Serum"),
       )
     )
-      add("The simulated plan schedules serum on alternate evenings only.");
+      add("Your plan schedules serum on alternate evenings only.");
   }
   for (const d of review.directions ?? []) {
     if (d.precaution && entries.some((e) => e.id === d.id))

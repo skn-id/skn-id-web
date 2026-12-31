@@ -235,7 +235,7 @@ export function publish(file: CaseFile, result: Review, reply?: string) {
       : "Your reviewed SKN ID is ready",
     body:
       result.request ||
-      "Read the simulated review and see your updated routine.",
+      "Read your review and see your updated routine.",
     route: "skin",
     read: false,
   };

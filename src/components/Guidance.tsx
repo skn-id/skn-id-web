@@ -13,7 +13,7 @@ export function Guidance() {
         follow your sunscreen label and reapply after sweating or swimming.
       </p>
       <p>
-        These resources provide general information. The simulated plan has not
+        These resources provide general information. The preliminary plan has not
         been clinically validated.
       </p>
       {guidance.map(([name, url]) => (

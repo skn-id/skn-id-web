@@ -77,7 +77,7 @@ async function session(ctx, a, b) {
   await b.goto(origin + "/#profile");
   await b.reload();
   await click(b, "Delete account");
-  await click(b, "Reset example profile");
+  await click(b, "Reset profile");
   await assertLocked(a);
   assert.equal(
     await a.evaluate(() =>
@@ -178,7 +178,7 @@ async function inbox(ctx, a, b) {
 async function reviewer(ctx, a, b) {
   await b.goto(origin + "/reviewer");
   await click(b, "Open workspace");
-  await click(b, "Explore example cases");
+  await click(b, "Load practice cases");
   await b.locator(".caseRow").filter({ hasText: "Isha" }).click();
   await a.goto(origin + "/#signin");
   await a.fill("[name=email]", "isha.demo@example.com");

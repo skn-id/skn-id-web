@@ -269,3 +269,38 @@ main.publicPage {
   .publicPage .samples {gap:4px}
   .publicPage .samples label {padding:10px 12px}
 }
+/* Cohesive story section: typography, the actual report, and a single surface. */
+.publicPage .reportStory {
+  margin-top:clamp(28px,4vw,54px);padding:clamp(30px,5vw,76px);
+  border:0;border-radius:clamp(14px,1.6vw,24px);
+  background:#1c1c1d;grid-template-columns:minmax(0,.87fr) minmax(0,1fr);
+  gap:clamp(24px,4vw,64px)
+}
+[data-theme="light"] .publicPage .reportStory {background:#f4f4f3}
+.publicPage .reportStory h2 {max-width:12ch}
+.publicPage .reportStory p strong {font-weight:650;color:var(--ink)}
+.publicPage .reportStory .frame {background:transparent;padding:12px 0;height:clamp(290px,31vw,480px)}
+.publicPage .reportStory .frame-id img {width:min(100%,510px)}
+.publicPage .reportStory .captureNote {font-size:12px;margin-top:7px}
+.publicPage .contrastBlock {--bg:#242425;--ink:#fafafa;--sub:#c6c6c6;--line:#454547;--card:#29292b}
+[data-theme="light"] .publicPage .contrastBlock {--bg:#171717;--ink:#fafafa;--sub:#bbb;--line:#3b3b3b;--card:#222}
+.publicPage .samples label:hover {background:transparent}
+.publicPage .frame-calendar {height:clamp(430px,37vw,590px);padding:20px}
+.publicPage .frame-calendar img {max-width:100%;width:auto;max-height:100%;border-radius:14px}
+.publicPage footer {grid-template-columns:minmax(180px,1.28fr) minmax(125px,1fr) minmax(145px,1.1fr) minmax(180px,1.3fr);gap:clamp(22px,3.6vw,50px);padding-block:48px 24px}
+.publicPage footer .footerNav {gap:1px}
+.publicPage footer h2 {margin-bottom:8px}
+.publicPage footer .footerNav a {min-height:30px;padding:4px 0;font-size:14px;line-height:1.4}
+.publicPage footer .footerBottom {margin-top:18px;padding-top:12px;border:0}
+@media(max-width:1080px){
+  .publicPage footer {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .publicPage footer .footerBrand {grid-column:1/-1}
+}
+@media(max-width:680px){
+  .publicPage .reportStory {grid-template-columns:1fr;padding:26px 20px;gap:24px}
+  .publicPage .reportStory h2 {max-width:15ch}
+  .publicPage .reportStory .frame {height:clamp(244px,77vw,360px)}
+  .publicPage .frame-calendar {height:clamp(380px,107vw,460px);padding:12px}
+  .publicPage footer {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;padding-block:32px 20px}
+  .publicPage footer .footerNav[aria-label="Legal"] {grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 20px}
+}

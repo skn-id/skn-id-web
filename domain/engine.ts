@@ -198,7 +198,7 @@ export function assess(q: Questionnaire) {
       ];
   const strategy =
     a.routine === "No routine"
-      ? "Since you’re starting from scratch, the preview focuses on three basic steps."
+      ? "Since you’re starting from scratch, your routine focuses on three basic steps."
       : a.routine === "Inconsistent routine"
         ? "A shorter routine may be easier to repeat."
         : a.routine === "Advanced routine"
@@ -206,12 +206,12 @@ export function assess(q: Questionnaire) {
           : simple
             ? "We’ve kept optional steps out while your answers are checked."
             : dry && oil
-              ? "The preview balances moisture for dry areas with a light cleanse for oilier areas."
+              ? "Your routine balances moisture for dry areas with a light cleanse for oilier areas."
               : dry
                 ? "The focus is gentle cleansing followed by hydration."
                 : oil
                   ? "The focus is a light cleanse and moisture without a heavy finish."
-                  : "The preview starts with cleansing, moisture and daytime protection.";
+                  : "Your routine starts with cleansing, moisture and daytime protection.";
   const approach = holds.length
     ? holds.join(" ")
     : strategy +

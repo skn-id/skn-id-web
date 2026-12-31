@@ -241,7 +241,7 @@ const { chromium } = require("playwright"),
     await btn("Add to AM routine");
     await btn("Add PM routine");
     await btn("Add to PM routine");
-    await btn("Preview review options");
+    await btn("Review options");
     await btn("Complete review");
     await wait(".reviewMessage .identityPerson");
     await snap("reviewed");

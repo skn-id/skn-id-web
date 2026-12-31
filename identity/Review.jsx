@@ -43,7 +43,7 @@ export function Staff({db}){
  const [filter,choose]=useState('all')
  const {data,busy,send,controls}=useReview(db)
  return <div className="surveyBox">
- <p>Development workspace · Fictional cases only</p>
+ <p>Review cases</p>
  {controls}
  {data?.role==='none'&&<p>Staff access is required. Sign-in alone does not grant access to cases.</p>}
  {data?.cases&&<>
@@ -73,7 +73,7 @@ export function Staff({db}){
 
 export function Review({db,id,staff=false,report}){
  const {data,busy,send,controls}=useReview(db,id)
- return <section className="reviewPanel"><h3>Development review</h3>
+ return <section className="reviewPanel"><h3>Dermatologist review</h3>
  {controls}
  {data&&<Case key={data.revision||0} {...{data,busy,send,staff,report}}/>}
  </section>
@@ -92,7 +92,7 @@ function Case({data,busy,send,staff,report}){
  return <fieldset disabled={busy}>
  <b>{status[state]}</b>
  {!staff&&state==='unrequested'&&<>
- <label><input type="checkbox" checked={agree} onChange={e=>consent(e.target.checked)}/> Share my fictional questionnaire, report and follow-up messages with an assigned test reviewer. This is not medical care.</label>
+ <label><input type="checkbox" checked={agree} onChange={e=>consent(e.target.checked)}/> I agree to share my questionnaire, report and follow-up messages with the assigned reviewer.</label>
  <button disabled={!agree} onClick={()=>send('request')}>Request review</button></>}
  {staff&&<details open><summary>Submitted answers</summary>
  {core.map(q=><p key={q.id}><b>{q.label}</b> · {lines({answers:details.answers,confirmedAllergies:details.confirmed},q.id).join(' · ')}</p>)}
@@ -100,7 +100,7 @@ function Case({data,busy,send,staff,report}){
  {[...r.holds,...r.flags,...r.precautions].map((t,i)=><p key={i}>{t}</p>)}</details>}
  {events.map((e,i)=><div key={i} className="answer"><small>{actions[e.action]} · {new Date(e.at).toLocaleString('en-IN')}</small>{e.note&&<p>{e.note}</p>}</div>)}
  {(staff||approved)&&r&&<>
- <h3>{approved?'Reviewed test routine':'Proposed routine'}</h3>
+ <h3>{approved?'Reviewed routine':'Proposed routine'}</h3>
  {['AM','PM'].map(period=><div key={period}><b>{period}</b>
  {r[period].filter(p=>!selected.includes(String(p.id))).map(p=><p key={p.id}>{p.brand} {p.name} · {p.how}</p>)}</div>)}
  {approved&&items.filter(p=>selected.includes(String(p.id))).map(p=><p key={p.id}>Removed · {p.name}</p>)}
@@ -111,7 +111,7 @@ function Case({data,busy,send,staff,report}){
  {canReply?<button disabled={!note.trim()} onClick={()=>send('reply',{msg:note})}>Send response</button>:<>
  <button disabled={!note.trim()} onClick={()=>send('question',{msg:note})}>Request more information</button>
  {r.holds.length?<p>Approval blocked by a review hold. A new corrected submission is required.</p>:
- <button disabled={!note.trim()||removed.length===items.length} onClick={()=>send('approve',{msg:note,omit:removed})}>Approve test routine</button>}</>}
+ <button disabled={!note.trim()||removed.length===items.length} onClick={()=>send('approve',{msg:note,omit:removed})}>Approve routine</button>}</>}
  </>}
  {!staff&&['pending','assigned','waiting'].includes(state)&&<button className="sub" onClick={()=>{if(window.confirm('End this request and revoke reviewer access? You cannot reopen it.'))send('withdraw')}}>Withdraw review request</button>}
  </fieldset>

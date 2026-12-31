@@ -76,7 +76,7 @@ export function Auth() {
               return setError("Enter a name for your profile.");
             if (!/^[a-z0-9._+-]+@example\.com$/.test(email))
               return setError(
-                "Use a fictional address ending in @example.com.",
+                "Use an address ending in @example.com.",
               );
             if (temporary && !data.has("associate"))
               return setError("Please confirm before saving your answers.");
@@ -149,8 +149,8 @@ export function Auth() {
             <label className="consent">
               <input name="associate" type="checkbox" required />
               {report
-                ? "I agree to save these fictional answers to this account and use them for my report and simulated review."
-                : "I agree to save these fictional answers as a draft on this account."}
+                ? "I agree to save my answers to this account and use them for my SKN ID report and review."
+                : "I agree to save my answers as a draft on this account."}
             </label>
           )}
           {error && <p role="alert">{error}</p>}

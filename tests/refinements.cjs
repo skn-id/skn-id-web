@@ -113,16 +113,15 @@ const { chromium } = require("playwright"),
       await p.goto(previewOrigin + "/#welcome");
       const { offer } = await import("../domain/opinions.ts");
       await p.locator("#faq summary").first().click();
-      assert(
-        (await p.locator("#faq details").first().innerText()).includes(
-          "₹" + offer.priceINR,
-        ),
-      );
-      assert(
-        (await p.locator(".publicSplit").first().innerText()).includes(
-          "₹" + offer.priceINR,
-        ),
-      );
+      const freeReview = await p.locator("#faq details").first().innerText();
+      assert.match(freeReview, /free dermatologist review/i);
+      assert(!freeReview.includes("₹" + offer.priceINR));
+      const reportSection = await p.locator(".publicSplit").first().innerText();
+      assert.match(reportSection, /free dermatologist review/i);
+      assert(!reportSection.includes("₹" + offer.priceINR));
+      await p.goto(previewOrigin + "/review-process/");
+      assert((await p.locator("main").innerText()).includes("₹" + offer.priceINR));
+      await p.goto(previewOrigin + "/#welcome");
       await p.locator(".publicBar .link").click();
       await p.locator(".swap a").click();
       await p.fill("[name=name]", "Alexandria Longfamilyname");

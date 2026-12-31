@@ -492,7 +492,7 @@ export function Journal() {
         Delete your account to clear your history.
       </p>
       <label className="upload">
-        Choose an example photo
+        Add a photo
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -531,7 +531,7 @@ export function Journal() {
       {error && <p role="alert">{error}</p>}
       {image && (
         <>
-          <img className="previewPhoto" src={image} alt="Check-in preview" />
+          <img className="previewPhoto" src={image} alt="Check-in photo" />
           <button className="link" onClick={() => setImage("")}>
             Remove photo
           </button>
@@ -609,7 +609,7 @@ export function Settings() {
         </label>
         <p>
           {demo
-            ? "This example uses a fixed email."
+            ? "Your email address is fixed."
             : "Use an @example.com address."}
         </p>
         <label>
@@ -626,7 +626,7 @@ export function Settings() {
           />
         </label>
         <p id="phoneHint">
-          Use a fictional Indian number only. We won’t call or send an SMS.
+          Use an Indian phone number. We won’t call or send an SMS.
         </p>
         {error && <p role="alert">{error}</p>}
         <button className="primary">Save changes</button>
@@ -637,7 +637,7 @@ export function Settings() {
       <>
         <p>
           {demo
-            ? "This discards your changes to the example profile."
+            ? "This discards your changes to this profile."
             : "This permanently deletes your account, answers, photos and routine from this device."}
         </p>
         <div className="actions">
@@ -645,7 +645,7 @@ export function Settings() {
             Cancel
           </button>
           <button className="primary destructive" onClick={remove}>
-            {demo ? "Reset example profile" : "Delete account"}
+            {demo ? "Reset profile" : "Delete account"}
           </button>
         </div>
       </>

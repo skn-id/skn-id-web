@@ -13,7 +13,7 @@ export const pages = {
     label: "Home",
     title: "skn id | Personalised skincare routines in India",
     description:
-      "Personalised skincare for Indian skin, tailored to your skin type, routine, preferences and budget in ₹. A free dermatologist review is planned for launch.",
+      "Personalised skincare for Indian skin, tailored to your skin type, routine, preferences and budget in ₹. Includes a free dermatologist review.",
   },
   "/how-it-works/": {
     label: "How it works",
@@ -25,13 +25,13 @@ export const pages = {
     label: "Dermatologist reviews",
     title: "Dermatologist reviews and second opinions | skn id",
     description:
-      "Learn about planned dermatologist reviews, routine adjustments and additional opinions in India. Bookings are not yet available.",
+      "Learn how a dermatologist reviews your skincare routine and how to read the recommendations.",
   },
   "/faq/": {
     label: "FAQs",
     title: "skn id FAQs | Photos, product prices and privacy",
     description:
-      "Find out whether photos are optional, how prices in India are compared, what stays on the device and which review fees are planned.",
+      "Find out whether photos are optional, how prices in India are compared, what stays on the device and how dermatologist reviews work.",
   },
   ...documents,
 };
@@ -41,9 +41,9 @@ export const fee = "₹" + offer.priceINR.toLocaleString("en-IN");
 export const faq = [
   [
     "Is the dermatologist review free?",
-    "Reviews are not yet available. We plan to include the first review free and charge " +
+    "Your dermatologist review is free. Optional additional opinions cost " +
       fee +
-      " per additional opinion. Corrections and clarifications will remain free.",
+      " per additional opinion. Corrections and clarifications are free.",
   ],
   [
     "How are my recommendations chosen?",
@@ -75,6 +75,6 @@ export const faq = [
   ],
   [
     "When will my review be ready?",
-    "We’re planning for about 24 hours after submission. This is an estimate. Reviews are not yet open for booking.",
+    "We aim to review your routine within approximately 24 hours after submission, subject to availability.",
   ],
 ];

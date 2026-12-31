@@ -126,7 +126,7 @@ export function Grid({ items }: { items: Product[] }) {
               {!review.ids.includes(p.id) && (
                 <p>
                   {review.removed?.includes(p.id)
-                    ? "Removed in example review"
+                    ? "Removed in review"
                     : "Not reviewed"}
                 </p>
               )}
@@ -309,11 +309,11 @@ export function Detail({ p }: { p: Product }) {
             <p>{removed ? review.changes?.join(" ") : reason(p, q)}</p>
             <small>
               {removed
-                ? "Removed in example review"
+                ? "Removed in review"
                 : pending
                   ? "Preliminary · Not reviewed"
                   : review.ids.includes(p.id)
-                    ? "Selected in example review"
+                    ? "Selected in review"
                     : "Alternative · not reviewed"}
             </small>
           </section>

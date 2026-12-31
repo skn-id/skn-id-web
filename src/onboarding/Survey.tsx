@@ -178,7 +178,7 @@ export function Questions() {
                           {photos.map((url, i) => (
                             <img
                               src={url}
-                              alt={"Sample " + (i + 1)}
+                              alt={"Photo " + (i + 1)}
                               key={url}
                             />
                           ))}
@@ -210,8 +210,7 @@ export function Questions() {
                     update({ ...draft, consent: e.target.checked });
                   }}
                 />
-                I confirm these are fictional answers and agree to use them for
-                a simulated review on this device.
+                I confirm my answers and agree to use them for my SKN ID and dermatologist review.
               </label>
             ) : (
               <p className="hint">
@@ -240,7 +239,7 @@ export function Questions() {
           />
         )}
         {["health", "allergies", "sensitive", "notes"].includes(q.id) && (
-          <p className="hint">Simulated review · Use fictional details only.</p>
+          <p className="hint">Only include information relevant to your skincare.</p>
         )}
         {user && review && history.length > 0 && (
           <button
@@ -324,7 +323,7 @@ export function Questions() {
               <p>
                 {issue
                   ? "We couldn’t save your latest answers. Free up storage and retry before leaving."
-                  : "Continue from Home on this device. Photo previews clear when you reload."}
+                  : "Continue from Home on this device. Temporary photos clear when you reload."}
               </p>
               <div className="actions">
                 <button

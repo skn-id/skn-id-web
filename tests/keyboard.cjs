@@ -119,7 +119,7 @@ async function reviewerRecovery(browser) {
   await p.unroute(chunk);
   await retry.click();
   await p.locator(".reviewLogin").waitFor();
-  for (const name of ["Open workspace", "Explore example cases"]) {
+  for (const name of ["Open workspace", "Load practice cases"]) {
     await p.getByRole("button", { name }).click();
   }
   await p.locator(".caseRow").first().click();
