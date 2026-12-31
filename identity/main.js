@@ -4,6 +4,19 @@ import {mountSurvey} from './Questionnaire.jsx'
 let stopSurvey
 const el = id => document.getElementById(id)
 const say = text => el('message').textContent = text
+// Match the website's brand theme while keeping the connected account logic unchanged.
+const root = document.documentElement
+function setTheme(mode) {
+  root.dataset.theme = mode
+  el('identityTheme').textContent = mode==='dark'?'☀':'☾'
+  el('identityTheme').setAttribute('aria-label','Switch to '+(mode==='dark'?'light':'dark')+' theme')
+  try { localStorage.setItem('skn-theme',mode) } catch {}
+}
+let theme='dark'
+try { if (localStorage.getItem('skn-theme')==='light') theme='light' } catch {}
+setTheme(theme)
+el('identityTheme').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark')
+
 const {VITE_SUPABASE_URL:url,VITE_SUPABASE_PUBLISHABLE_KEY:key} = import.meta.env
 if (!url || !key?.startsWith('sb_publishable_')) say('Account access is currently unavailable. Please try again later.')
 else {
@@ -23,10 +36,11 @@ else {
  let registering = first
  if (first || entry==='#signin') sessionStorage.removeItem('account-return')
  function login(message){
-   el('title').textContent = registering ? 'Create an account' : 'Sign in'
+   el('title').textContent = registering ? 'Create your account' : 'Welcome back'
    el('changeMode').textContent=registering?'Sign in':'Create an account'
    el('login').hidden=false
    el('google').hidden=!!guest.pending || import.meta.env.VITE_GOOGLE_ENABLED!=='true'
+   el('oauthDivider').hidden=el('google').hidden
    say(message)
  }
  const guest=guestFlow(login)
@@ -77,7 +91,7 @@ else {
    if (!check(await auth.getSession()).session){
      el('account').hidden=true
      if(entry==='#start')guest.start()
-     else login(signup?'Create an account to save your profile and start your questionnaire. If you already have one, we’ll open it.':'Use your registered email address.')
+     else login(signup?'Create your account to build your personalised routine.':'Sign in to pick up where you left off.')
      return
    }
    el('retryAccount').hidden=false

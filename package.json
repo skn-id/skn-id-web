@@ -17,7 +17,8 @@
     "identity:dev": "vite identity --host localhost --port 3000 --strictPort",
     "identity:build": "vite build identity",
     "test:phase6": "node tests/phase6.mjs && node tests/public-refinements.mjs",
-    "test:account-routing": "node tests/account-routing.cjs"
+    "test:account-routing": "node tests/account-routing.cjs",
+    "test:navigation-auth": "node tests/navigation-auth.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.0",

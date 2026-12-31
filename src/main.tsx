@@ -73,7 +73,11 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
     const restored = window.history.state?.sknLanding;
     if (publicHome && Number.isFinite(restored)) window.scrollTo(0, restored);
     else if (anchor) anchor.scrollIntoView();
-    else if (!publicHome) window.scrollTo(0, 0);
+    else if (!publicHome) {
+      // On mobile, main itself is the only scroll surface. Reset both surfaces.
+      main.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
     document.title = publicHome
       ? pages["/"].title
       : user

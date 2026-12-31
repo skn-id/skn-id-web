@@ -1,3 +1,4 @@
+import googleMark from "../brand/google.svg";
 import { Wordmark } from "../brand/Wordmark";
 import { PreviewNotice } from "../config";
 import { useRef, useState } from "react";
@@ -37,6 +38,7 @@ export function WelcomeHeader() {
     </header>
   );
 }
+function GoogleMark() { return <img src={googleMark} alt="" width={20} height={20} />; }
 export function Auth() {
   const { route, enter, sessionEnded, draft, intent } = useSkin();
   const temporary = draft.step !== "intro";
@@ -44,6 +46,7 @@ export function Auth() {
   const busy = useRef(false);
   const create = route !== "signin";
   const [error, setError] = useState("");
+  const [providerMessage, setProviderMessage] = useState("");
   const swap = (
     <p className="swap">
       {create ? "Already have an account?" : "New to skn id?"}{" "}
@@ -53,16 +56,13 @@ export function Auth() {
     </p>
   );
   return (
-    <main className="onboard">
+    <main className="onboard authPage">
       <WelcomeHeader />
       <PreviewNotice />
-      <div className={temporary ? "welcome accountPrompt" : "welcome"}>
-        <div className="hero">
-          <h2>
-            Skincare that
-            <br />
-            gets you
-          </h2>
+      <div className={temporary ? "welcome accountPrompt authLayout" : "welcome authLayout"}>
+        <div className="hero authArt" aria-hidden="true">
+          <h2>Skincare that<br />gets you</h2>
+          <p>A routine made for your skin, not everyone else’s.</p>
         </div>
         <form
           className="entry"
@@ -119,15 +119,24 @@ export function Auth() {
                 ? "Your session ended. Sign in again to continue."
                 : create
                   ? "Start your free SKN ID with a few questions about your skin."
-                  : "Use the email you signed up with on this device."}
+                  : "Sign in to your account to pick up where you left off."}
             </p>
+          )}
+          {!temporary && (
+            <>
+              <button className="googleAuth" type="button" onClick={() => setProviderMessage("Google sign-in is unavailable in this environment. Continue with email.")}>
+                <GoogleMark /> <span>Continue with Google</span>
+              </button>
+              {providerMessage && <p className="hint" role="status">{providerMessage}</p>}
+              <div className="authDivider"><span>or continue with email</span></div>
+            </>
           )}
           {create && (
             <label>
               First name
               <input
                 name="name"
-                autoComplete="off"
+                autoComplete="given-name"
                 placeholder="Mira"
                 maxLength={32}
                 required
@@ -139,12 +148,12 @@ export function Auth() {
             <input
               name="email"
               type="email"
-              autoComplete="off"
+              autoComplete="email"
               placeholder="mira@example.com"
               required
             />
           </label>
-          <p className="hint">Use an @example.com address.</p>
+          <p className="hint localEmailHint">Use an @example.com address in this environment.</p>
           {temporary && (
             <label className="consent">
               <input name="associate" type="checkbox" required />
@@ -158,6 +167,7 @@ export function Auth() {
             {create ? "Create account" : "Sign in"}
           </button>
           {!temporary && swap}
+          <p className="authTerms">By continuing, you agree to our <a href="/terms/" target="_blank" rel="noopener noreferrer">Terms of use</a> and <a href="/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a>.</p>
           {temporary ? (
             <>
               <a className="link demo" href="#questions">

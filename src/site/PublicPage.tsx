@@ -5,30 +5,28 @@ import { faq, fee, pages, type PublicPath } from "./pages";
 import { company, policies, email, information, type InfoPath } from "./info";
 
 
-function Answers({ extended = false }: { extended?: boolean }) {
-  const questions = extended
-    ? [
-        ...faq,
-        [
-          "Why do prices differ across shops?",
-          "Offers and pack sizes vary. Prices exclude delivery and basket discounts. Check the retailer for the current price and stock.",
-        ],
-        [
-          "Do customer ratings mean a product suits me?",
-          "No. They describe shoppers’ experiences. A rating is separate from a professional assessment and may cover more than one pack size.",
-        ],
-        [
-          "Can I use skn id for a diagnosis?",
-          "No. skn id does not provide diagnosis, prescriptions or consultations.",
-        ],
-        [
-          "Will a second opinion replace my routine?",
-          "No. Compare the opinions in your report. You decide which changes to make to your tracker.",
-        ],
-      ]
-    : faq.map(([title, copy]) => title === "Is the dermatologist review free?"
+function Answers({ marketing = false }: { marketing?: boolean }) {
+  const questions = [
+    ...faq.map(([title, copy]) => marketing && title === "Is the dermatologist review free?"
       ? [title, "Yes. Get a free dermatologist review of your personalised routine."]
-      : [title, copy]);
+      : [title, copy]),
+    [
+      "Why do prices differ across shops?",
+      "Offers and pack sizes vary. Prices exclude delivery and basket discounts. Check the retailer for the current price and stock.",
+    ],
+    [
+      "Do customer ratings mean a product suits me?",
+      "No. They describe shoppers’ experiences. A rating is separate from a professional assessment and may cover more than one pack size.",
+    ],
+    [
+      "Can I use skn id for a diagnosis?",
+      "No. skn id does not provide diagnosis, prescriptions or consultations.",
+    ],
+    [
+      "Will a new review replace my routine?",
+      "No. Compare the reviews in your report. You decide which changes to make to your tracker.",
+    ],
+  ];
   return (
     <div>
       {questions.map(([title, text]) => (
@@ -59,7 +57,7 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
     return (
       <section className="publicBlock questionsBlock guide">
         <h1>Frequently asked questions</h1>
-        <Answers extended />
+        <Answers />
       </section>
     );
   const sections = pricing
@@ -114,7 +112,7 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
           <p>{copy}</p>
         </section>
       ))}
-      <a className="siteTextLink" href={pricing ? "/faq/" : "/review-process/"}>
+      <a className="siteTextLink" href={pricing ? "/#faq" : "/review-process/"}>
         {pricing ? "Read the FAQs" : "How reviews work"}
       </a>
     </article>
@@ -185,7 +183,7 @@ export function PublicPage({
   const explore = links({
     "/how-it-works/": pages["/how-it-works/"],
     "/review-process/": pages["/review-process/"],
-    "/faq/": pages["/faq/"],
+    ...(path === "/" ? {"#faq": pages["/faq/"]} : {"/#faq": pages["/faq/"]}),
   });
   const entries = active && <>
     <a href={start}>{action}</a>
@@ -267,8 +265,8 @@ export function PublicPage({
         <Examples title="Your routine" choices={[["am","AM"],["pm","PM"],["calendar","Calendar"],["checkin","Check-in"],["notes","Notes"]]} />
       </section>
       <section id="faq" tabIndex={-1} className="spread questionsBlock">
-        <div><h2>Questions?</h2><a href="/faq/" className="siteTextLink">All FAQs</a></div>
-        <Answers />
+        <div><h2>Questions?</h2></div>
+        <Answers marketing />
       </section>
       <section className="lastWord contrastBlock">
         <div className="closingSymbol" aria-hidden="true" />

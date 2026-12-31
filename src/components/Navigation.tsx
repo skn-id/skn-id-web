@@ -27,6 +27,10 @@ export function Navigation() {
         <a
           key={path}
           href={"#" + path}
+          onClick={() => {
+            document.querySelector("main")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          }}
           aria-current={path === active ? "page" : undefined}
         >
           {path === "skin" ? (

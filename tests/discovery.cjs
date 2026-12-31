@@ -66,9 +66,12 @@ async function inspect(browser, base, domain) {
     const links = await p
       .locator("a")
       .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    for (const route of paths) assert.ok(links.includes(route));
+    for (const route of paths) {
+      if (route === "/faq/") assert.ok(links.includes("/#faq") || links.includes("#faq"));
+      else assert.ok(links.includes(route));
+    }
     if (domain) {
-      assert.ok(links.every((h) => paths.includes(h) || h.startsWith("mailto:myskn.id@gmail.com?subject=")));
+      assert.ok(links.every((h) => paths.includes(h) || h === "#faq" || h === "/#faq" || h.startsWith("mailto:myskn.id@gmail.com?subject=")));
       assert.equal(schema.url, domain + path);
       assert.equal(await get("url"), schema.url);
       assert.equal(
