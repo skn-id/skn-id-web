@@ -30,3 +30,17 @@ export function enableTheme() {
     }
   });
 }
+
+// Native details stays usable without scripts. Escape returns keyboard focus.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const menu = document.querySelector<HTMLDetailsElement>(".siteMenu[open]");
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector("summary")?.focus({preventScroll:true});
+});
+document.addEventListener("click", (event) => {
+  const menu = document.querySelector<HTMLDetailsElement>(".siteMenu[open]");
+  if (menu && event.target instanceof Element && !event.target.closest(".siteMenu summary"))
+    menu.open = false;
+});

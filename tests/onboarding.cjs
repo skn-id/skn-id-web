@@ -146,7 +146,7 @@ const { chromium } = require("playwright"),
       await item(".completion progress").evaluate((el) => el.clientHeight >= 4),
     );
     await p.screenshot({ path: capture("draft-") + width + ".png" });
-    await btn("Continue questionnaire");
+    await btn("Resume questionnaire");
     await question(6);
     assert.equal(await item("textarea").inputValue(), "Aloe");
     assert(await p.locator("fieldset input").last().isChecked());

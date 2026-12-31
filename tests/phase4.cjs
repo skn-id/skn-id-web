@@ -40,7 +40,7 @@ const { chromium } = require("playwright"),
     await snap(p, "landing");
     await p.locator("#faq summary").first().click();
     await snap(p, "faq");
-    await p.locator(".publicBar a[href='#signin']").click();
+    await p.locator(".publicBar .link[href='#signin']").click();
     await p.locator(".swap a").click();
     await p.fill("[name=name]", "Nia");
     await p.fill("[name=email]", "nia@example.com");

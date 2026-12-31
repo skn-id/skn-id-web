@@ -29,7 +29,7 @@ export function Profile() {
           () => show("appearance"),
           theme === "dark" ? "Dark" : "Light",
         ],
-        ["Notifications", () => show("settings")],
+        ["Notification preferences", () => show("settings")],
       ],
     ],
     [

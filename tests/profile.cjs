@@ -32,11 +32,11 @@ const { chromium } = require("playwright"),
     await option("Appearance");
     await p.getByLabel("Light", { exact: true }).check();
     await close();
-    await option("Notifications");
+    await option("Notification preferences");
     const first = p.getByRole("switch").first();
     await first.uncheck();
     await p.reload();
-    await option("Notifications");
+    await option("Notification preferences");
     assert.equal(await first.isChecked(), false);
     assert.equal(await p.locator("html").getAttribute("data-theme"), "light");
     await close();

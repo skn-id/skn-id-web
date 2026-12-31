@@ -187,7 +187,7 @@ export function Skin() {
             </div>
           ) : (
             <div className="idState" role="status">
-              {status} · Simulated
+              {status} · Example
             </div>
           )}
           <a href="#review" className="idAction">
@@ -256,7 +256,7 @@ export function ReviewDetail() {
           <p>
             {requested
               ? review.request || "Update your answers to continue."
-              : "Free simulated review · " + offer.estimate}
+              : "Example review · " + offer.estimate}
           </p>
           {requested ? (
             <button className="outline" onClick={editSkin}>
@@ -272,7 +272,7 @@ export function ReviewDetail() {
         <div className="reviewMessage">
           <div className="reviewBy">
             <ReviewerIdentity />
-            <small>Simulated · {review.date}</small>
+            <small>Example review · {review.date}</small>
           </div>
           <p>{review.note}</p>
           {review.guidance && <p>{review.guidance}</p>}

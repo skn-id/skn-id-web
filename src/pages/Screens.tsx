@@ -28,7 +28,7 @@ export function Home() {
                 "Dermatologist review pending"
               )
             ) : (
-              <>Simulated review complete</>
+              <>Example review ready</>
             )}
           </span>
           <span className="primary">

@@ -4,13 +4,25 @@ const { origin } = require("./local.cjs");
 const { mkdtempSync, readFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
-const paths = ["/", "/how-it-works/", "/review-process/", "/faq/"];
+
 const expectedTitles = {
   "/": "skn id | Personalised skincare routines in India",
   "/how-it-works/": "How to plan a skincare routine on a budget | skn id",
-  "/review-process/": "Dermatologist reviews and second opinions | skn id preview",
+  "/review-process/": "Dermatologist reviews and second opinions | skn id",
   "/faq/": "skn id FAQs | Photos, product prices and privacy",
+  "/about/": "About skn id | skn id",
+  "/contact/": "Contact | skn id",
+  "/brand-partnerships/": "Brand partnerships | skn id",
+  "/dermatologist-partnerships/": "Dermatologist partnerships | skn id",
+  "/privacy/": "Privacy policy | skn id",
+  "/terms/": "Terms of use | skn id",
+  "/medical-disclaimer/": "Medical disclaimer | skn id",
+  "/affiliate-disclosure/": "Affiliate disclosure | skn id",
+  "/payments-and-refunds/": "Refund and cancellation policy | skn id",
+  "/data-requests/": "Data deletion and privacy requests | skn id",
 };
+
+const paths = Object.keys(expectedTitles);
 
 async function inspect(browser, base, domain) {
   const p = await browser.newPage({ javaScriptEnabled: false });
@@ -55,7 +67,7 @@ async function inspect(browser, base, domain) {
       .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     for (const route of paths) assert.ok(links.includes(route));
     if (domain) {
-      assert.ok(links.every((h) => paths.includes(h)));
+      assert.ok(links.every((h) => paths.includes(h) || h.startsWith("mailto:myskn.id@gmail.com?subject=")));
       assert.equal(schema.url, domain + path);
       assert.equal(await get("url"), schema.url);
       assert.equal(
@@ -79,10 +91,11 @@ async function inspect(browser, base, domain) {
       );
     }
   }
-  assert.equal(titles.size, 4);
-  assert.equal(descriptions.size, 4);
-  await p.locator("summary").first().click();
-  assert.match(await p.locator("details").first().innerText(), /₹\d+/);
+  assert.equal(titles.size, paths.length);
+  assert.equal(descriptions.size, paths.length);
+  await p.goto(base + "/faq/");
+  await p.locator(".questionsBlock summary").first().click();
+  assert.match(await p.locator(".questionsBlock details").first().innerText(), /₹\d+/);
   const request = (path) => fetch(base + path, { redirect: "manual" });
   const link = (rel) => p.locator('link[rel="' + rel + '"]').getAttribute("href");
   const favicon = await (await request(await link("icon"))).text();
@@ -169,10 +182,10 @@ async function interactive(browser, base) {
             );
             return [
               svg.documentElement.getAttribute("viewBox"),
-              svg.querySelector("path")?.getAttribute("fill"),
+              svg.querySelector("path:last-of-type")?.getAttribute("fill"),
             ];
           });
-          assert.deepEqual(shape, ["0 0 332 99", mode === "dark" ? "white" : "#171717"]);
+          assert.deepEqual(shape, [await mark.evaluate(el=>el.closest("footer") ? "0 0 376 76" : "0 0 332 99"), mode === "dark" ? "white" : "#171717"]);
         }
         assert.ok(
           await p.evaluate(
@@ -182,7 +195,7 @@ async function interactive(browser, base) {
         );
       }
     }
-    for (const img of await p.locator("img").all()) {
+    for (const img of await p.locator("img:visible").all()) {
       await img.scrollIntoViewIfNeeded();
       await img.evaluate((el) => el.decode());
     }
@@ -215,7 +228,7 @@ async function interactive(browser, base) {
   await checkTitle(expectedTitles["/"]);
   // Navigating as a guest to the questionnaire uses a private generic title.
   await p.locator(".publicBar .primary").click();
-  await p.getByRole("button", { name: "Start questionnaire" }).waitFor();
+  await p.locator(".qbar").waitFor();
   await checkTitle("Skin questionnaire · skn id");
   assert.equal(await p.locator("[data-public]").count(), 0);
   await p.goBack();
@@ -258,7 +271,7 @@ async function interactive(browser, base) {
   await build(config);
   assert.doesNotMatch(
     readFileSync(join(outDir, "index.html"), "utf8"),
-    /signin|#create|#profile|#intro|#questions/,
+    /signin|#create|#profile|#intro|#questions|#start/,
   );
   const server = await preview({
     ...config,

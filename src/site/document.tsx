@@ -113,6 +113,7 @@ export function renderPage(
   path: PublicPath | "/reviewer/",
   infoOnly: boolean,
   origin: string,
+  accountOrigin?: string,
 ) {
   if (
     !template.includes("<title>skn id</title>") ||
@@ -127,7 +128,7 @@ export function renderPage(
       "<title>skn id · Reviewer workspace</title>",
     );
   const markup = renderToStaticMarkup(
-    <PublicPage path={path} infoOnly={infoOnly} />,
+    <PublicPage path={path} infoOnly={infoOnly} accountOrigin={accountOrigin} />,
   );
   const head = renderToStaticMarkup(<Metadata path={path} origin={origin} />);
   const page = template

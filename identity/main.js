@@ -1,10 +1,11 @@
+import {guestFlow} from "./guest.js"
 import {createClient} from '@supabase/supabase-js'
 import {mountSurvey} from './Questionnaire.jsx'
 let stopSurvey
 const el = id => document.getElementById(id)
 const say = text => el('message').textContent = text
 const {VITE_SUPABASE_URL:url,VITE_SUPABASE_PUBLISHABLE_KEY:key} = import.meta.env
-if (!url || !key?.startsWith('sb_publishable_')) say('Waiting for a Supabase development URL and publishable key.')
+if (!url || !key?.startsWith('sb_publishable_')) say('Account access is currently unavailable. Please try again later.')
 else {
  // A link may open a new tab. Share only the PKCE verifier across tabs.
  const area = k => k.endsWith('-code-verifier') ? localStorage : sessionStorage
@@ -16,16 +17,41 @@ else {
  const db = createClient(url,key,{auth:{flowType:'pkce',storage}})
  el('google').hidden = import.meta.env.VITE_GOOGLE_ENABLED !== 'true'
  const auth = db.auth
+ const entry = location.pathname==='/' ? location.hash : ''
+ let signup = entry==='#signup'
+ let first = signup || entry==='#start'
+ let registering = first
+ if (first || entry==='#signin') sessionStorage.removeItem('account-return')
+ function login(message){
+   el('title').textContent = registering ? 'Create an account' : 'Sign in'
+   el('changeMode').textContent=registering?'Sign in':'Create an account'
+   el('login').hidden=false
+   el('google').hidden=!!guest.pending || import.meta.env.VITE_GOOGLE_ENABLED!=='true'
+   say(message)
+ }
+ const guest=guestFlow(login)
+ el('changeMode').onclick=()=>{
+   registering=!registering
+   signup=registering
+   first=signup || entry==='#start'
+   el('code').hidden=true
+   el('verify').reset()
+   login(guest.pending?'Use the email code in this tab to keep your answers.':signup?'Save your answers and keep track of your routine.':'Use your registered email address.')
+   el('email').focus()
+ }
+ let running=false
  const check = result => {if(result.error) throw result.error; return result.data}
  async function run(action){
-   const buttons = document.querySelectorAll('button:not(#survey button)')
+   if(running)return
+   running=true
+   const buttons = document.querySelectorAll('button:not(#survey button, #guest button)')
    buttons.forEach(b=>b.disabled=true)
    try {await action()} catch (err) {
      say(err.status===429?'Too many requests. Please wait before trying again.':
        err.code==='otp_expired'?'That code expired. Request a new email.':
        'We could not complete that request. Check your connection and try again.')
    }
-   finally {buttons.forEach(b=>b.disabled=false)}
+   finally {running=false;buttons.forEach(b=>b.disabled=false)}
  }
  function bind(id,action){
    const node=el(id)
@@ -44,20 +70,24 @@ else {
    const nav=el('workspace')
    nav.href=staff?'/':'/reviewer'
    nav.textContent=staff?'My account':'Reviewer workspace'
-   stopSurvey?.()
+   el('retryAccount').hidden=true
    el('display').value=''
    el('profile').hidden=true
    el('login').hidden=true
    if (!check(await auth.getSession()).session){
      el('account').hidden=true
-     el('login').hidden=false
-     say('Sign in or create an account with your email address.')
+     if(entry==='#start')guest.start()
+     else login(signup?'Create an account to save your profile and start your questionnaire. If you already have one, we’ll open it.':'Use your registered email address.')
      return
    }
-   el('account').hidden=false
-   userId=check(await auth.getUser()).user.id
+   el('retryAccount').hidden=false
+   const user=check(await auth.getUser()).user
+   userId=user.id
    sessionStorage.removeItem('account-return')
    if(staff||tracking){
+     el('retryAccount').hidden=true
+     el('account').hidden=false
+     stopSurvey?.()
      el('title').textContent=tracking?'Your routine':'Reviewer workspace'
      say('Signed in as '+check(await auth.getUser()).user.email)
      stopSurvey=mountSurvey(db,userId)
@@ -67,15 +97,27 @@ else {
    exists=!!record
    el('display').value=record?.display_name??''
    el('profile').hidden=false
-   el('title').textContent='Your profile'
-   stopSurvey=mountSurvey(db,userId)
-   say('Signed in as '+check(await auth.getUser()).user.email)
+   el('retryAccount').hidden=true
+   el('account').hidden=false
+   el('account').classList.toggle('surveyFirst',first || !record)
+   el('title').textContent=first || !record?'Your skin profile':'Your profile'
+   stopSurvey?.()
+   const incoming=guest.pending
+   guest.clear()
+   stopSurvey=mountSurvey(db,userId,{incoming,first:first || !record})
+   say('Signed in as '+user.email)
  }
+ bind('retryAccount',refresh)
  bind('emailForm',async()=>{
    const address=el('email').value.trim()
-   check(await auth.signInWithOtp({email:address,options:{emailRedirectTo:location.origin+'/'}}))
+   check(await auth.signInWithOtp({email:address,options:{shouldCreateUser:registering,emailRedirectTo:location.origin+'/'}}))
    email=address
    el('code').hidden=false
+   if(guest.pending){
+     el('code').open=true
+     say('Enter the email code here. A link opened in a different tab cannot carry these answers.')
+     return
+   }
    say('Check '+email+' for a sign-in link. Open the latest link in this browser on this device.')
  })
  bind('verify',async()=>{
@@ -96,7 +138,7 @@ else {
    say('Profile saved.')
  })
  bind('logout',async()=>{check(await auth.signOut({scope:'local'}));location.replace('/')})
- auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){stopSurvey?.();el('display').value='';el('account').hidden=true;el('login').hidden=false;say('Signed out.')}})
+ auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){guest.clear();stopSurvey?.();stopSurvey=undefined;el('display').value='';el('account').hidden=true;el('login').hidden=false;say('Signed out.')}})
  run(async()=>{
    const callback = new URL(location.href)
    const {error}=await auth.initialize()

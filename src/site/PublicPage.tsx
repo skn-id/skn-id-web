@@ -1,8 +1,9 @@
 import { Wordmark } from "../brand/Wordmark";
 import type { ReactNode } from "react";
-import { Moon, Sun } from "lucide-react";
-import { faq, fee, pages, paths, type PublicPath } from "./pages";
-import { Notice } from "./Notice";
+import { Menu, Moon, Sun } from "lucide-react";
+import { faq, fee, pages, type PublicPath } from "./pages";
+import { company, policies, email, information, type InfoPath } from "./info";
+
 
 function Answers({ extended = false }: { extended?: boolean }) {
   const questions = extended
@@ -10,22 +11,24 @@ function Answers({ extended = false }: { extended?: boolean }) {
         ...faq,
         [
           "Why do prices differ across shops?",
-          "Offers and pack sizes vary. Sample prices exclude delivery and basket discounts. A retailer may have changed its price or stock since the example was recorded.",
+          "Offers and pack sizes vary. Illustrative prices exclude delivery and basket discounts. A retailer may have changed its price or stock since the example was recorded.",
         ],
         [
           "Do customer ratings mean a product suits me?",
-          "No. They describe shoppers’ experiences. A rating is separate from the simulated review and may cover more than one pack size.",
+          "No. They describe shoppers’ experiences. A rating is separate from a professional assessment and may cover more than one pack size.",
         ],
         [
           "Can I use skn id for a diagnosis?",
-          "No. This preview does not provide medical care, prescriptions or real consultations.",
+          "No. skn id does not provide diagnosis, prescriptions or consultations.",
         ],
         [
           "Will a second opinion replace my routine?",
           "No. Compare the opinions in your report. You decide which changes to make to your tracker.",
         ],
       ]
-    : faq;
+    : faq.map(([title, copy]) => title === "Is the dermatologist review free?"
+      ? [title, "A free dermatologist review is planned for launch. Reviews are not yet available."]
+      : [title, copy]);
   return (
     <div>
       {questions.map(([title, text]) => (
@@ -39,6 +42,18 @@ function Answers({ extended = false }: { extended?: boolean }) {
 }
 
 function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
+  if (path in information) {
+    const doc = information[path as InfoPath];
+    const policy = path in policies;
+    return <article className="guide">
+      <h1>{doc.label}</h1>
+      {policy && <p className="draftPolicy">Draft · Effective date pending approval</p>}
+      <p>{doc.intro}</p>
+      {doc.sections.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
+      <a className="siteTextLink" href={"mailto:" + email + "?subject=" + encodeURIComponent(doc.label)}>{email}</a>
+      {path === "/privacy/" && <p><a className="siteTextLink" href="/data-requests/">Data deletion and privacy requests</a></p>}
+    </article>;
+  }
   const pricing = path === "/review-process/";
   if (path === "/faq/")
     return (
@@ -51,17 +66,17 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
     ? [
         [
           "Before the review",
-          "Your first report is preliminary. The preview shows how a reviewer could ask a follow-up question before making changes. No dermatologist receives your answers.",
+          "Professional reviews are not yet available. When they open, a dermatologist will check your answers and preliminary routine and may ask a follow-up question. We aim to respond in about 24 hours, subject to availability.",
         ],
         [
           "What changed?",
-          "Open View review in the example report. Compare the morning and evening steps, product changes, frequency and precautions. Only the selected items are marked as reviewed in the simulation.",
+          "Look for changes to products, frequency or timing in your AM and PM routines. A review would cover only the products considered, not every alternative.",
         ],
         [
           "A correction or a second opinion?",
-          "Use Report an issue for a free correction or clarification. For another perspective, add an optional question and confirm what may be shared. The initial simulated review is free. Each additional opinion shows a fee of " +
+          "Use Report an issue for a free correction or clarification. For another perspective, add an optional question and confirm what may be shared. The planned first review is free. Each additional opinion would cost " +
             fee +
-            " before confirmation. No money changes hands.",
+            ". Paid opinions are not yet available.",
         ],
         [
           "When opinions differ",
@@ -71,7 +86,7 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
     : [
         [
           "Start with your preferences",
-          "Ten questions cover your skin, routine, concerns and budget. A photo is optional. The example report uses fictional answers to illustrate the process.",
+          "Ten questions cover your skin, routine, concerns and budget. You can start without a photo or an account.",
         ],
         [
           "Compare like for like",
@@ -79,7 +94,7 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
         ],
         [
           "Choose one option for each step",
-          "Alternatives are choices for the same step. Compare what each is intended to address, instructions and sample prices. Ingredient preferences are separate from benefits. Check the current pack before buying.",
+          "Alternatives are choices for the same step. Compare what each is intended to address, instructions and prices. Ingredient preferences are separate from benefits. Check the current pack before buying.",
         ],
         [
           "Keep morning and evening separate",
@@ -90,7 +105,7 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
     <article className="publicBlock guide">
       <h1>
         {pricing
-          ? "How a simulated review works"
+          ? "How dermatologist reviews work"
           : "Planning a routine around your budget"}
       </h1>
       {sections.map(([title, copy]) => (
@@ -100,236 +115,181 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
         </section>
       ))}
       <a className="siteTextLink" href={pricing ? "/faq/" : "/review-process/"}>
-        {pricing ? "Questions about the preview" : "How reviews work"}
+        {pricing ? "Read the FAQs" : "How reviews work"}
       </a>
     </article>
   );
 }
 
+const screens = {
+  id: [700, 556, "How a completed dermatologist review appears on a named SKN ID card"],
+  profile: [700, 390, "Skin type, sensitivity, concerns and per-product budget"],
+  feedback: [700, 856, "Example change moving a serum to the evening"],
+  products: [1408, 1388, "Alternative cleansers with benefits, pack sizes and illustrative prices"],
+  offers: [700, 728, "The same cleanser at two retailers, with delivery information and example prices"],
+  am: [700, 714, "Morning checklist with cleanser, moisturiser and sunscreen"],
+  pm: [700, 682, "Evening checklist with cleanser, serum and moisturiser"],
+  calendar: [780, 964, "A month of completed morning and evening steps and check-ins"],
+  checkin: [700, 480, "A fully completed day and a saved skin check-in"],
+  notes: [700, 456, "A saved note about the morning routine"],
+} as const;
+type Screen = keyof typeof screens;
+function Capture({name}: {name: Screen}) {
+  const [width, height, alt] = screens[name];
+  return <>{(["dark","light"] as const).map(mode =>
+    <img key={mode} className={mode} src={"/examples/" + mode + "-" + name + ".webp"}
+      width={width} height={height} loading="lazy" alt={alt} />
+  )}</>;
+}
+
+function Examples({title, choices}: {title: string; choices: [Screen,string][]}) {
+  return <fieldset className="samples">
+    <legend className="siteVisuallyHidden">{title}</legend>
+    {choices.map(([key, label], index) => <div key={key}>
+      <input type="radio" name={title} id={"show-"+key} defaultChecked={index === 0} />
+      <label htmlFor={"show-"+key}>{label}</label>
+      <div className={"frame frame-"+key}><Capture name={key} /></div>
+    </div>)}
+  </fieldset>;
+}
+
+const steps = [
+  ["Tell us about your skin", "Start with ten questions. Create an account when you’re ready to save your answers or see your report."],
+  ["See your first recommendations", "Explore a preliminary morning and evening routine, with a reason for each step."],
+  ["Get dermatologist guidance", "Get a free dermatologist review at launch, with guidance on what to keep, change or simplify."],
+  ["Make it a habit", "Choose products that match your preferences, follow your routine and check in with your skin."],
+];
+
 export function PublicPage({
-  path = "/",
-  signedIn = false,
-  infoOnly = false,
-  accountOrigin,
-  theme,
-  notice = <Notice />,
+  path = "/", signedIn = false, infoOnly = false, accountOrigin, theme,
 }: {
   path?: PublicPath;
   signedIn?: boolean;
   infoOnly?: boolean;
   accountOrigin?: string;
   theme?: ReactNode;
-  notice?: ReactNode;
+
 }) {
-  // The connected account entry is opt-in and stays separate from the fictional demo.
-  const account = !infoOnly && !signedIn ? accountOrigin : undefined;
-  const start = infoOnly
-    ? path === "/"
-      ? "/how-it-works/"
-      : "/"
-    : account || (path === "/" ? "" : "/") + (signedIn ? "#home" : "#intro");
-  const action = infoOnly
-    ? path === "/"
-      ? "How it works"
-      : "Home"
-    : signedIn
-      ? "Open app"
-      : "Get started";
-  function links() {
-    return paths.slice(1).map((href) => (
-      <a
-        key={href}
-        href={href}
-        aria-current={href === path ? "page" : undefined}
-      >
-        {pages[href].label}
-      </a>
+  const account = !signedIn && accountOrigin ? new URL(accountOrigin).origin + "/" : undefined;
+  const active = !!account || !infoOnly;
+  const base = path === "/" ? "" : "/";
+  const start = account ? account + "#start" : active ? base + (signedIn ? "#home" : "#start") : "/how-it-works/";
+  const signIn = (account || base) + "#signin";
+
+  const action = signedIn ? "Open app" : "Get my skn id";
+  function links(group: Record<string,{label:string}>) {
+    return Object.entries(group).map(([href, {label}]) => (
+      <a key={href} href={href} aria-current={href === path ? "page" : undefined}>{label}</a>
     ));
   }
-  return (
-    <main className="publicPage">
-      <div className="publicBar row">
-        <a href="/" className="logo" aria-label="skn id home">
-          <Wordmark />
-        </a>
-        <div
-          role="navigation"
-          aria-label="Website"
-          className="row siteSections"
-        >
-          {links()}
-        </div>
-        <div className="row">
-          {theme ?? (
-            <button
-              type="button"
-              className="icon siteTheme"
-              hidden
-              aria-label="Switch theme"
-            >
-              <Moon />
-              <Sun />
-            </button>
-          )}
-          {!signedIn && !infoOnly && (
-            <a href={account || (path === "/" ? "#signin" : "/#signin")} className="link">
-              Sign in
-            </a>
-          )}
-          {!infoOnly && (
-            <a className="primary" href={start}>
-              {action}
-            </a>
-          )}
-        </div>
+  const explore = links({
+    "/how-it-works/": pages["/how-it-works/"],
+    "/review-process/": pages["/review-process/"],
+    "/faq/": pages["/faq/"],
+  });
+  const entries = active && <>
+    <a href={start}>{action}</a>
+    {!signedIn && <a href={signIn}>Sign in</a>}
+  </>;
+  return <main className="publicPage">
+    <div className="publicBar">
+      <a href="/" className="logo" aria-label="skn id home"><Wordmark /></a>
+      <div role="navigation" aria-label="Website" className="siteSections">{explore}</div>
+      <div className="entryLinks">
+        {theme ?? <button type="button" className="icon siteTheme" hidden aria-label="Switch theme"><Moon /><Sun /></button>}
+        {!signedIn && active && <a href={signIn} className="link">Sign in</a>}
+        {active && <a className="primary" href={start}>{action}</a>}
+        <details className="siteMenu">
+          <summary aria-label="Website menu"><Menu size={22} /></summary>
+          <div role="navigation" aria-label="Mobile website">{explore}{entries}<a href="/contact/">Contact</a></div>
+        </details>
       </div>
-      {notice}
-      {account && (
-        <p className="previewNotice">Development account access.{" "}
-          <a className="siteTextLink" href="/#intro">Explore the separate fictional demo</a>
-        </p>
-      )}
-      {path === "/" ? (
-        <>
-          <section className="cover">
-            <img
-              src="/skin.webp"
-              srcSet="/skin-mobile.webp 768w, /skin-medium.webp 1152w, /skin.webp 1536w"
-              sizes="(max-width: 840px) 93vw, 80vw"
-              fetchPriority="high"
-              width={1536}
-              height={1024}
-              alt="A close-up of natural skin with a sweep of cream"
-            />
-            <div>
-              <h1>
-                Skincare that <br />
-                gets you.
-              </h1>
-              <p>
-                Explore personalised skincare picks in India, a routine that
-                fits your budget and a free simulated dermatologist review.
-              </p>
-              <a className="primary" href={start}>
-                {infoOnly
-                  ? "How it works"
-                  : signedIn
-                    ? "Open my SKN ID"
-                    : "Get your free SKN ID"}
-              </a>
-            </div>
-          </section>
-          <section className="publicBlock" id="how">
-            <h2>How it works</h2>
-            <div className="walkthrough">
-              {[
-                [
-                  "Tell us about your skin",
-                  "Answer ten questions about your skin, your routine and what you want to change.",
-                ],
-                [
-                  "Explore your options",
-                  "Compare suggested products by benefit, preference and price.",
-                ],
-                [
-                  "Read your review",
-                  "Read the simulated reviewer’s notes, see what changed and decide what to add to your routine.",
-                ],
-              ].map(([title, text], i) => (
-                <div key={title}>
-                  <span>0{i + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-          <section id="review" className="publicSplit">
-            <img
-              src="/portraits.webp"
-              srcSet="/portraits-mobile.webp 768w, /portraits.webp 1254w"
-              sizes="(max-width: 840px) 93vw, 44vw"
-              fetchPriority="low"
-              decoding="async"
-              alt="Three South Asian adults of different ages in a black-and-white portrait"
-              loading="lazy"
-            />
-            <div>
-              <h2>Room for a second opinion.</h2>
-              <p>
-                Your first simulated review is free. Compare another opinion for{" "}
-                {fee}. No real payment is taken.
-              </p>
-              <p>
-                Use fictional details only. skn id does not provide medical
-                advice.
-              </p>
-              <a className="siteTextLink" href="/review-process/">
-                How reviews work
-              </a>
-            </div>
-          </section>
-          <section className="publicBlock publicSplit discovery">
-            <div>
-              <h2>Your daily routine</h2>
-              <h3>Choose one product per step</h3>
-              <p>
-                Filter by budget, ingredients and preferences. Save favourites
-                or visit a retailer.
-              </p>
-              <h3>Keep track, morning and evening</h3>
-              <p>Track your routine and see how your skin feels over time.</p>
-              <a className="primary" href={start}>
-                {action}
-              </a>
-            </div>
-            <div className="shelf">
-              <img
-                fetchPriority="low"
-                loading="lazy"
-                src="/0.webp"
-                alt="Gentle cleanser"
-              />
-              <img
-                fetchPriority="low"
-                loading="lazy"
-                src="/5.webp"
-                alt="Hydrating serum"
-              />
-              <img
-                fetchPriority="low"
-                loading="lazy"
-                src="/2.webp"
-                alt="Moisturiser"
-              />
-            </div>
-          </section>
+    </div>
+    {path === "/" ? <>
+      <section className="cover">
+        <div className="art">
+          <img src="/skin.webp" srcSet="/skin-mobile.webp 768w, /skin-medium.webp 1152w, /skin.webp 1536w"
+            sizes="(max-width: 680px) 100vw, 72vw" fetchPriority="high" width={1536} height={1024}
+            alt="A sweep of moisturiser on a cheek, with natural skin texture visible" />
+        </div>
+        <div className="coverCopy">
+          <h1>Your skin,<br />understood</h1>
+          <p>Personalised skincare for Indian skin, with a <strong>free dermatologist review</strong> at launch.</p>
+          <div className="coverLinks">
+            <a href={start} className="primary">{!active ? "Explore the process" : signedIn ? "Open my skn id" : "Get my skn id"}</a>
+            <a href={active ? "#how" : "/review-process/"} className="siteTextLink">{active ? "How it works" : "About reviews"}</a>
+          </div>
+        </div>
+      </section>
+      <section className="spread reportStory publicSplit" id="reviews" tabIndex={-1}>
+        <div>
 
-          <section className="publicBlock questionsBlock" id="faq">
-            <h2>Frequently asked questions</h2>
-            <div>
-              <Answers />
-              <a className="siteTextLink" href="/faq/">
-                All questions
-              </a>
-            </div>
-          </section>
-        </>
-      ) : (
-        <Guide path={path} />
-      )}
-      <footer>
-        <div role="navigation" aria-label="Explore" className="siteFooterLinks">
-          {links()}
+          <h2>Dermatologist guidance, without the guesswork</h2>
+          <p>Get a routine shaped around your skin, then see what a dermatologist recommends keeping, changing or simplifying.</p>
+          <div className="reviewPromise"><strong>Free dermatologist review</strong><small>Available when we launch</small></div>
+          <a href="/review-process/" className="siteTextLink">How dermatologist reviews work</a>
         </div>
-        <div className="row">
-          <a href="/" className="logo">
-            <Wordmark />
-          </a>
-          <span>Fictional data only</span>
-          <a href={start}>{action}</a>
+        <div className="reportVisual">
+          <Examples title="Your report" choices={[["id","SKN ID"],["profile","Skin profile"],["feedback","Review"]]} />
+          <p className="captureNote">How your report will look after review. The profile and reviewer shown are illustrative; reviews open at launch.</p>
         </div>
-      </footer>
-    </main>
-  );
+      </section>
+      <section className="spread portrait" id="review">
+        <img src="/portraits.webp" srcSet="/portraits-mobile.webp 768w, /portraits.webp 1254w"
+          sizes="(max-width: 680px) 95vw, 44vw" width={1254} height={1254} loading="lazy"
+          alt="Three people of different ages and skin tones smiling together" />
+        <div>
+
+          <h2>Designed around Indian skin</h2>
+          <p>Oily, dry, normal or combination, no two people have the same skin. We consider sensitivity, pigmentation, your climate, time outdoors and the products already on your shelf.</p>
+          <p>Tell us what’s working and what isn’t, so your skincare fits the way you live.</p>
+        </div>
+      </section>
+      <section className="spread process contrastBlock" id="how" tabIndex={-1}>
+        <div><h2>Your routine in four steps</h2></div>
+        <ol>{steps.map(([title, text])=><li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>
+      </section>
+      <section className="spread choices">
+        <div>
+
+          <h2>Skincare on your terms</h2>
+          <p>Vegan, cruelty-free, fragrance-free or naturally derived? Find products that match your preferences and budget, and compare the benefits before you choose.</p>
+          <p>Compare the same pack size across Indian retailers in ₹. The prices shown illustrate how it works.</p>
+        </div>
+        <Examples title="Product options" choices={[["products","Alternatives"],["offers","Retailer prices"]]} />
+      </section>
+      <section className="spread">
+        <div>
+
+          <h2>Make good skin habits your own</h2>
+          <p>Keep mornings simple and evenings consistent. Follow your AM and PM steps, set reminders and notice how your skin feels over time.</p>
+          <p>Change up your products as your needs change, with your routine history and notes in one place.</p>
+        </div>
+        <Examples title="Your routine" choices={[["am","AM"],["pm","PM"],["calendar","Calendar"],["checkin","Check-in"],["notes","Notes"]]} />
+      </section>
+      <section id="faq" tabIndex={-1} className="spread questionsBlock">
+        <div><h2>Questions?</h2><a href="/faq/" className="siteTextLink">All FAQs</a></div>
+        <Answers />
+      </section>
+      <section className="lastWord contrastBlock">
+        <div className="closingSymbol" aria-hidden="true" />
+        <div className="closingCopy">
+
+          <h2>Let’s find what works for you</h2>
+          <p>Answer ten simple questions to find a routine that feels right for you.</p>
+          <a className="primary" href={start}>{active ? action : "How it works"}</a>
+        </div>
+      </section>
+    </> : <><Guide path={path} /></>}
+    <footer>
+      <div className="footerBrand">
+        <a href="/" className="logo" aria-label="skn id home"><span className="lockup" role="img" aria-label="skn id" /></a>
+        <p>Personalised skincare for Indian skin.</p>
+      </div>
+      <div className="footerNav" role="navigation" aria-label="Explore"><h2>Explore</h2>{explore}{entries}</div>
+      <div className="footerNav" role="navigation" aria-label="Company"><h2>Company</h2>{links(company)}</div>
+      <div className="footerNav" role="navigation" aria-label="Legal"><h2>Legal &amp; privacy</h2>{links(policies)}</div>
+      <div className="footerBottom"><span>© {new Date().getFullYear()} skn id</span><span>Made for India</span></div>
+    </footer>
+  </main>;
 }

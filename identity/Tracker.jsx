@@ -1,4 +1,6 @@
 import React,{useEffect,useState,useRef} from 'react'
+import {Bell} from 'lucide-react'
+import {ReminderForm,useReminders} from '../src/components/Reminders'
 import {indiaDay} from '../domain/india.ts'
 
 export async function tracker(db,op='read',chosen=null,rev=null,args={}){
@@ -14,10 +16,10 @@ export function ApplyRoutine({db,id}){
      if(!day){
        const current=await tracker(db)
        if(current.done.length){say('Today already has completed steps. Keep this plan or uncheck them before replacing it.');return}
-       set(current);say('Use this preview for today and future days? This replaces the current plan and resets its schedule. Products removed in a completed review are excluded.')
+       set(current);say('Use this routine for today and future days? This replaces the current plan and resets its schedule. Products removed in a completed review are excluded.')
      }else{
        await tracker(db,'apply',day.today,day.revision,{id})
-       set(null);say('Routine saved. Open Daily tracker to see your plan.')
+       set(null);say('Routine saved. Open Daily tracker to see your plan or set reminders.')
      }
    }catch{set(null);say('Could not apply this routine. Refresh and check the latest report and tracker.')}
    finally{wait(false)}
@@ -33,7 +35,22 @@ function offset(day,n){
  d.setUTCMonth(d.getUTCMonth()+n)
  return d.toISOString().slice(0,10)
 }
-export function Tracker({db}){
+function ReminderButton({owner,t,failed,rest}){
+ const dialog=useRef(null)
+ const [open,toggle]=useState(false)
+ const [message,say]=useState('')
+ const due=period=>!failed&&t.day===t.today&&t.today===indiaDay(Date.now())&&
+   t.steps.some(s=>s.period===period&&!rest(s)&&!t.done.includes(s.key))
+ const model=useReminders('skn-'+owner+'-routine-alerts',{AM:due('AM'),PM:due('PM')},say)
+ return <><button className="sub" aria-label="Routine reminders" onClick={()=>{toggle(true);dialog.current.showModal()}}><Bell size={18}/> Routine reminders</button>
+ <p role="status">{model.problem||message}</p>
+ <dialog ref={dialog} aria-label="Routine reminders" onClose={()=>toggle(false)}>
+ <h2>Routine reminders</h2>
+ {open&&<ReminderForm model={model} scope="tracker on today’s date" close={()=>{dialog.current.close();say('Reminder preferences saved.')}}/>}
+ <button className="sub" onClick={()=>dialog.current.close()}>Close</button>
+ </dialog></>
+}
+export function Tracker({db,owner}){
  const [t,set]=useState(null),[products,catalogue]=useState([])
  const [message,say]=useState(''),[busy,wait]=useState(false),[dirty,edit]=useState(false)
  const [notes,write]=useState(''),[feeling,choose]=useState(''),[failed,fail]=useState(false)
@@ -90,7 +107,8 @@ export function Tracker({db}){
     <button type="button" className="sub" aria-label={(saved?'Unsave ':'Save ')+p.name} onClick={()=>sync(saved?'unsave':'save',{id:p.id})}>{saved?'Unsave':'Save'}</button></div>
  }
  return <section className="surveyBox tracker">
- <h2>Daily tracker</h2><p>India time · Fictional entries only</p>
+ <h2>Daily tracker</h2><p>India time</p>
+ <ReminderButton owner={owner} t={t} failed={failed} rest={rest}/>
  <p role="status">{message}</p>
  {failed&&<button onClick={()=>navigate(t.day)}>Reload saved version</button>}
  <fieldset disabled={busy||failed}>
@@ -128,6 +146,6 @@ export function Tracker({db}){
  <button disabled={!dirty} onClick={()=>sync('journal',{notes,feeling})}>Save check-in</button>
  <h3>Saved products ({bookmarks.length})</h3>
  {bookmarks.map(product)}
- <details><summary>Browse sample products</summary>{products.filter(p=>!t.saved.includes(p.id)).map(product)}</details>
+ <details><summary>Browse products</summary>{products.filter(p=>!t.saved.includes(p.id)).map(product)}</details>
  </fieldset></section>
 }

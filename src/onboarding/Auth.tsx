@@ -48,7 +48,7 @@ export function Auth() {
     <p className="swap">
       {create ? "Already have an account?" : "New to skn id?"}{" "}
       <a onClick={() => setError("")} href={create ? "#signin" : "#create"}>
-        {create ? "Sign in" : "Create account"}
+        {create ? "Sign in" : "Create an account"}
       </a>
     </p>
   );
@@ -109,8 +109,7 @@ export function Auth() {
             <>
               <p>
                 {create ? "Create an account" : "Sign in"} to save your profile,
-                see personalised recommendations, get a free simulated
-                dermatologist review and track your routine.
+                see personalised recommendations and track your routine.
               </p>
               {swap}
             </>
@@ -145,7 +144,7 @@ export function Auth() {
               required
             />
           </label>
-          <p className="hint">Use a fictional @example.com address.</p>
+          <p className="hint">Use an @example.com address.</p>
           {temporary && (
             <label className="consent">
               <input name="associate" type="checkbox" required />
@@ -193,8 +192,7 @@ export function Intro() {
         <div className="entry">
           <h1>Meet your SKN ID</h1>
           <p>
-            Answer a few questions about your skin and receive personalised
-            recommendations with a free dermatologist review.
+            Answer ten questions to build your personalised routine.
           </p>
           <p>
             {user
@@ -209,9 +207,6 @@ export function Intro() {
           <a className="link demo" href={user ? "#home" : "#welcome"}>
             Maybe later
           </a>
-          <p className="hint disclosure">
-            Simulated review · Use fictional answers only
-          </p>
         </div>
       </div>
     </main>

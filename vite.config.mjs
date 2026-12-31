@@ -8,7 +8,16 @@ import { parseOrigin, renderPage, sitePolicy } from "./src/site/document.tsx";
 export default defineConfig(({ mode, command }) => {
   const infoOnly = mode === "public";
   const root = normalizePath(process.cwd()) + "/";
-  const env = loadEnv(mode, process.cwd(), "SKN_PUBLIC_");
+  const env = loadEnv(mode, process.cwd(), ["SKN_PUBLIC_", "VITE_ACCOUNT_ORIGIN"]);
+  const account = env.VITE_ACCOUNT_ORIGIN || undefined;
+  if (account) {
+    const url = new URL(account);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if ((!local || url.protocol !== "http:") && url.protocol !== "https:")
+      throw new Error("Use HTTPS or a loopback account origin");
+    if (url.username || url.password || url.pathname !== "/" || url.search || url.hash)
+      throw new Error("Expected an account origin without credentials, path or query");
+  };
   const origin =
     infoOnly && command === "build" ? parseOrigin(env.SKN_PUBLIC_ORIGIN) : "";
   const policy = sitePolicy(infoOnly, origin);
@@ -63,7 +72,7 @@ export default defineConfig(({ mode, command }) => {
             readFileSync("index.html", "utf8"),
           );
           res.setHeader("Content-Type", "text/html; charset=utf-8");
-          res.end(renderPage(html, path, infoOnly, origin));
+          res.end(renderPage(html, path, infoOnly, origin, account));
         } catch (error) {
           next(error);
         }
@@ -112,7 +121,7 @@ export default defineConfig(({ mode, command }) => {
             const emit = (fileName, source) =>
               this.emitFile({ type: "asset", fileName, source });
             for (const path of routes) {
-              const html = renderPage(template, path, infoOnly, origin);
+              const html = renderPage(template, path, infoOnly, origin, account);
               if (path === "/") index.source = html;
               else emit(path.slice(1) + "index.html", html);
             }
@@ -131,9 +140,8 @@ export default defineConfig(({ mode, command }) => {
                 "skin-medium.webp",
                 "portraits-mobile.webp",
                 "portraits.webp",
-                "0.webp",
-                "5.webp",
-                "2.webp",
+                ...["id", "profile", "feedback", "products", "offers", "am", "pm",
+                  "calendar", "checkin", "notes"].flatMap(name => ["dark", "light"].map(theme => "examples/" + theme + "-" + name + ".webp")),
                 "THIRD-PARTY-NOTICES.txt",
               ]) {
                 emit(file, readFileSync("public/" + file));

@@ -66,10 +66,14 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
   useLayoutEffect(() => {
     const main = document.querySelector("main");
     if (!main) return;
-    main.scrollTop = 0;
-    window.scrollTo(0, 0);
+
     // Never derive metadata from an account, question or medical record.
     const publicHome = !!main.matches(".publicPage");
+    const anchor = publicHome && document.getElementById(route);
+    const restored = window.history.state?.sknLanding;
+    if (publicHome && Number.isFinite(restored)) window.scrollTo(0, restored);
+    else if (anchor) anchor.scrollIntoView();
+    else if (!publicHome) window.scrollTo(0, 0);
     document.title = publicHome
       ? pages["/"].title
       : user
@@ -83,9 +87,21 @@ function Session({ session }: { session: ReturnType<typeof useSession> }) {
       if (!publicHome) tag.remove();
       else if (!tag.isConnected) document.head.append(tag);
     }
-    if (route !== "questions") {
+    if (route !== "questions" && !anchor) {
       main.tabIndex = -1;
       main.focus({ preventScroll: true });
+    }
+    if (publicHome) {
+      // A hash transition can temporarily replace a long landing page with a short form.
+      // Save the outgoing entry before the browser clamps the document scroll position.
+      function rememberPosition(event: MouseEvent) {
+        if (!(event.target instanceof Element)) return;
+        const href = event.target.closest("a")?.getAttribute("href");
+        if (href?.startsWith("#"))
+          window.history.replaceState({...window.history.state, sknLanding: window.scrollY}, "");
+      }
+      document.addEventListener("click", rememberPosition, true);
+      return () => document.removeEventListener("click", rememberPosition, true);
     }
   }, [route, user?.id]);
   const product = products[Number(route.split("/")[1])];

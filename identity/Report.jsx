@@ -20,20 +20,20 @@ export function Report({db,id}){
    return ()=>{current=false}
  },[db,id,attempt])
  if(failed)return <div role="alert">Your submission is saved. The report is unavailable right now.<button onClick={()=>retry(n=>n+1)}>Retry report</button></div>
- if(!data)return <p role="status">Loading your preview report…</p>
+ if(!data)return <p role="status">Loading your report…</p>
  const r=data.report
  return <><Review db={db} id={id} report={r}/><section className="previewReport">
-   <small>PRELIMINARY · {new Date(data.created_at).toLocaleDateString('en-IN')}</small>
-   <h3>{r.holds.length?'Review needed':'Your routine preview'}</h3>
-   <p>Fictional test data only. Original automated preview. Any test review is shown separately above.</p>
+   <small>Preliminary · {new Date(data.created_at).toLocaleDateString('en-IN')}</small>
+   <h3>{r.holds.length?'Review needed':'Your suggested routine'}</h3>
+   <p>This automated example is not a clinical assessment.</p>
    <p>{r.summary}</p>
    <Notes items={r.holds}/>
    <Notes items={r.flags}/>
    {!r.holds.length&&<>
-     <p>Prices are sample snapshots. Check current prices and product labels separately.</p>
+     <p>Prices are illustrative. Check the current pack and price with the retailer.</p>
      {['AM','PM'].map(period=><section key={period}>
        <h4>{period==='AM'?'Morning':'Evening'}</h4>
-       {!r[period].length&&<p>No matching steps in this preview.</p>}
+       {!r[period].length&&<p>No matching steps.</p>}
        {r[period].map((p,i)=><div className="previewStep" key={p.id}>
          <small>{i+1} · {p.category}</small>
          <strong>{p.brand} {p.name}</strong>

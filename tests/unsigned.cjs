@@ -69,7 +69,6 @@ async function run(browser, width, theme) {
   const start = async () => {
     await p.goto(origin);
     await first(".cover .primary").click();
-    await button("Start questionnaire");
     await first(".qbar").waitFor();
   };
   const logout = async () => {
@@ -121,7 +120,7 @@ async function run(browser, width, theme) {
   await enter("draft@example.com", true);
   await first(".completion").waitFor();
   await p.reload();
-  await button("Continue questionnaire");
+  await button("Resume questionnaire");
   assert.equal(await first("textarea").inputValue(), secret);
   await button("Save & Exit");
   await first("dialog .primary").click();

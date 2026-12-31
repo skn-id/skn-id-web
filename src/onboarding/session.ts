@@ -157,7 +157,7 @@ export function useSession() {
     const prefix = "skn-" + (user.id || user.email) + "-";
     removeAccountData((k) =>
       demo
-        ? /^skn-(opinions-.*|saved|choices|prefs|routine-.*|alerts|draft|tracker|history|review|settings|reminder)$/.test(
+        ? /^skn-(opinions-.*|saved|choices|prefs|routine-.*|alerts|draft|tracker|history|review|settings|reminder|reminders-offered)$/.test(
             k,
           )
         : k.startsWith(prefix),

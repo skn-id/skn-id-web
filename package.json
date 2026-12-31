@@ -16,6 +16,7 @@
     "test:a11y": "node tests/accessibility.cjs",
     "identity:dev": "vite identity --host localhost --port 3000 --strictPort",
     "identity:build": "vite build identity",
+    "test:phase6": "node tests/phase6.mjs && node tests/public-refinements.mjs",
     "test:account-routing": "node tests/account-routing.cjs"
   },
   "dependencies": {

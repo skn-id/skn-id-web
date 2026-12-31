@@ -35,18 +35,17 @@ const { chromium } = require("playwright");
     }
     await scan("landing");
     if (process.env.SKN_FULL_A11Y === "1") {
-      for (const route of ["how-it-works", "review-process", "faq"]) {
+      for (const route of ["how-it-works", "review-process", "faq", "about", "contact", "brand-partnerships", "dermatologist-partnerships", "privacy", "terms", "medical-disclaimer", "affiliate-disclosure", "payments-and-refunds", "data-requests"]) {
         await p.goto(previewOrigin + "/" + route + "/");
         await p.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
-        if (route === "faq") await p.locator("summary").first().click();
+        if (route === "faq") await p.locator(".questionsBlock summary").first().click();
         await scan(route);
       }
       await p.goto(previewOrigin);
       await p.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
     }
     await p.locator(".cover .primary").click();
-    await scan("guest-intro");
-    await p.getByRole("button", { name: "Start questionnaire" }).click();
+    await p.locator(".qbar").waitFor();
     await scan("guest-question");
     await p.getByRole("button", { name: "Save & Exit" }).click();
     await scan("guest-account");
@@ -102,7 +101,7 @@ const { chromium } = require("playwright");
     console.log("Scanned", width, theme);
   }
   if (process.env.SKN_FULL_A11Y === "1") {
-    for (const width of [320, 375, 390, 768, 1024, 1440]) {
+    for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
       await Promise.all([check(width, "dark"), check(width, "light")]);
     }
   } else await Promise.all([check(390, "dark"), check(1440, "light")]);

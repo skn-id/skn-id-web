@@ -18,7 +18,7 @@ export function Completion() {
         <p>Required answers complete. Review and submit to finish.</p>
       )}
       <button className="primary" onClick={start}>
-        Continue questionnaire
+        Resume questionnaire
       </button>
     </div>
   );

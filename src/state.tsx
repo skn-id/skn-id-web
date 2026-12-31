@@ -1,5 +1,5 @@
 import { applyTheme } from "./site/reader";
-import { indiaHour } from "../domain/india";
+import { useReminders } from "./components/Reminders";
 import {
   createContext,
   useContext,
@@ -40,6 +40,7 @@ export type Panel =
   | "delete"
   | "terms"
   | "settings"
+  | "reminders"
   | "manual"
   | "plan"
   | "choose"
@@ -120,9 +121,9 @@ export function useApp(session: ReturnType<typeof useSession>) {
   const [settings, configure] = useStored(accountKey("settings"), {
     reports: true,
     products: true,
-    routines: true,
+
   });
-  const [reminder, remind] = useStored(accountKey("reminder"), "");
+
   const submittedDraft = draft.submitted ? draft : history[0];
   const pending = !!submittedDraft && review.status !== "Reviewed";
   const unfinished = !draft.submitted;
@@ -224,6 +225,13 @@ export function useApp(session: ReturnType<typeof useSession>) {
   }
 
   useEffect(() => {
+    if (!user && route === "start") {
+      if (draft.step === "intro") update({...draft,step:"age"});
+      window.history.replaceState(null,"","#questions");
+      setRoute("questions");
+    }
+  }, [route, user]);
+  useEffect(() => {
     function move() {
       const next = location.hash.slice(1) || (user ? "home" : "welcome");
       remember(route);
@@ -232,7 +240,6 @@ export function useApp(session: ReturnType<typeof useSession>) {
       setRoute(next);
       show("");
       tracking.chooseDate("");
-      window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", move);
     return () => window.removeEventListener("hashchange", move);
@@ -335,22 +342,25 @@ export function useApp(session: ReturnType<typeof useSession>) {
     if (elapsed >= 3600000 && review.status === "Pending")
       changeReview("Under review");
   }, [tracking.now, pending]);
-  useEffect(() => {
-    const hour = indiaHour(tracking.now);
-    const slot = hour >= 18 ? "PM" : "AM";
-    const key = tracking.today + slot;
-    if (
-      !user ||
-      unfinished ||
-      !settings.routines ||
-      hour < 7 ||
-      reminder === key ||
-      !tracking.steps[slot].some((s) => due(s, tracking.today) && !s.done)
-    )
-      return;
-    remind(key);
-    notify(slot + " routine", "You have steps left for today.", "routine");
-  }, [tracking.now, settings.routines, unfinished]);
+  const needsReminder = (slot:"AM"|"PM") => !unfinished && tracking.steps[slot].some(
+    step=>due(step,tracking.today) && !step.done
+  );
+  const reminders = useReminders(user ? "skn-"+prefix+"routine-alerts" : null,
+    {AM: needsReminder("AM"), PM: needsReminder("PM")}, title=>{
+      notify(title, "You have steps left for today.", "routine");
+      flash({text:title,label:"View routine",action:()=>go("routine")});
+    });
+  const count=tracking.steps.AM.length+tracking.steps.PM.length;
+  const wasEmpty=useRef(!count);
+  const [offered,offerReminders]=useStored(accountKey("reminders-offered"),false);
+  useEffect(()=>{
+    if(count && wasEmpty.current && !offered && user) {
+      offerReminders(true);
+      if(!reminders.schedule.AM.on && !reminders.schedule.PM.on)
+        flash({text:"Routine saved",label:"Set reminders",action:()=>show("reminders")});
+    }
+    wasEmpty.current=!count;
+  },[count,offered,user]);
   function applyPrefs(next: Preferences, quick = false) {
     if (quick) {
       setPrefs(next);
@@ -398,6 +408,7 @@ export function useApp(session: ReturnType<typeof useSession>) {
     review,
     changeReview,
     settings,
+    reminders,
     configure,
     choices,
     chooseProduct,

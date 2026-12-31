@@ -13,7 +13,8 @@ const titles = {
   personal: "Edit personal details",
   delete: "Delete account?",
   appearance: "Appearance",
-  settings: "Notifications",
+  settings: "Notification preferences",
+  reminders: "Routine reminders",
   review: "Preview review options",
   terms: "Terms and Privacy Policy",
   choose: "Add a product",
@@ -238,7 +239,7 @@ export function Panels() {
             ) : (
               <div className="offers">
                 <p>
-                  Sample prices for one pack, before delivery. Check
+                  Illustrative prices for one pack, before delivery. Check
                   availability for your PIN code on the retailer’s site.
                 </p>
                 {rankedListings(p).map((r) => {
@@ -346,7 +347,7 @@ export function Panels() {
                 questionnaire on Home.
               </p>
             </details>
-            <p>Live support is unavailable in preview.</p>
+            <p>Live support is unavailable.</p>
           </>
         )}
         {panel === "privacy" && (

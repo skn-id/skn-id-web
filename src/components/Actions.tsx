@@ -4,6 +4,7 @@ import {
   timing,
   productCautions,
 } from "../data/plan";
+import { ReminderForm } from "./Reminders";
 import { Warnings } from "./Plan";
 import { Photo } from "./Products";
 import { useEffect, useState } from "react";
@@ -77,7 +78,7 @@ export function Filters() {
         />
       </label>
       <p className="hint">
-        Filters use sample prices, attributes and partial ingredient lists.
+        Prices are illustrative. Check the full ingredient list on the pack.
         Check current labels before buying.
       </p>
       {invalid ? (
@@ -487,11 +488,11 @@ export function Journal() {
         />
       </label>
       <p>
-        Use fictional entries only. Check-ins and photos stay on this device.
+        Keep personal details and photos out of these entries.
         Delete your account to clear your history.
       </p>
       <label className="upload">
-        Choose a fictional photo
+        Choose an example photo
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -561,6 +562,7 @@ export function Settings() {
     theme,
     toggleTheme,
     settings,
+    reminders,
     configure,
     changeReview,
     review,
@@ -608,7 +610,7 @@ export function Settings() {
         <p>
           {demo
             ? "This example uses a fixed email."
-            : "Use a fictional @example.com address."}
+            : "Use an @example.com address."}
         </p>
         <label>
           Mobile number (optional)
@@ -664,12 +666,17 @@ export function Settings() {
         ))}
       </>
     );
+  if (panel === "reminders")
+    return <ReminderForm model={reminders} close={()=>{
+      show("");
+      flash({success:true,text:"Reminder preferences saved"});
+    }}/>;
   if (panel === "settings")
     return (
       <>
-        {(["reports", "products", "routines"] as const).map((key, i) => (
+        {(["reports", "products"] as const).map((key, i) => (
           <label className="row stat" key={key}>
-            {["Review updates", "Product updates", "Routine reminders"][i]}
+            {["Review updates", "Product updates"][i]}
             <input
               type="checkbox"
               role="switch"
@@ -679,10 +686,9 @@ export function Settings() {
             />
           </label>
         ))}
-        <p>
-          In-app notifications only. Reminders appear when you open the app or
-          while it’s running. Reminders follow Indian Standard Time (IST).
-        </p>
+        <button className="row stat" onClick={()=>show("reminders")}>Routine reminders
+          <span>{[reminders.schedule.AM.on && "AM",reminders.schedule.PM.on && "PM"].filter(Boolean).join(" + ") || "Off"}</span>
+        </button>
         <button className="link" onClick={() => show("notifications")}>
           View notifications
         </button>
@@ -691,8 +697,7 @@ export function Settings() {
   if (panel === "terms")
     return (
       <p>
-        Use fictional information only. This preview doesn’t provide medical
-        advice or verified endorsements. Others using this device can see your
+        skn id does not provide medical advice or endorsements. Others using this device can see your
         details. External retailer links open third-party sites with their own
         privacy policies.
       </p>
@@ -700,7 +705,7 @@ export function Settings() {
   if (panel === "review")
     return (
       <>
-        <p>Preview a fictional status change. No information is sent.</p>
+        <p>Explore review outcomes. No request will be sent.</p>
         {(["Under review", "Information requested", "Reviewed"] as const)
           .filter((s) => s !== review.status)
           .map((s) => (

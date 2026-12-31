@@ -16,7 +16,7 @@ const base = previewOrigin + "/";
         p.on("pageerror", (e) => errors.push(e.message));
         const first = (s) => p.locator(s).first();
         const check = async (tag) => {
-          await first(".previewNotice").waitFor();
+          if (tag !== "landing") await first(".previewNotice").waitFor();
           await p.waitForTimeout(70);
           assert.equal(await first("html").getAttribute("data-theme"), theme);
           assert.deepEqual(

@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Warnings } from "../components/Plan";
 import { compatibility } from "../data/plan";
 import { Check, ChevronUp, ChevronDown, Ellipsis, Plus } from "lucide-react";
@@ -319,7 +319,7 @@ function Notes() {
   );
 }
 function Calendar() {
-  const { date, today, day, dates, tracker, chooseDate, steps } = useSkin();
+  const { show, reminders, date, today, day, dates, tracker, chooseDate, steps } = useSkin();
   const earliest = [
     keyOf(dates[29]),
     ...Object.keys(tracker.days),
@@ -394,11 +394,15 @@ function Calendar() {
   return (
     <>
       <div className="row">
-        <h1>My routine</h1>
+        <div className="reminderTitle">
+          <h1>My routine</h1>
+          <button className="icon" aria-label="Routine reminders" onClick={()=>show("reminders")}><Bell size={19}/></button>
+        </div>
         <button className="link" onClick={() => setMonth(monthAt(0))}>
           View all days
         </button>
       </div>
+      {reminders.problem && <p role="status">{reminders.problem}</p>}
       <div className="week">
         {Array.from({ length: 7 }, (_, i) => cell(shift(start, i), true))}
       </div>
@@ -453,7 +457,8 @@ function Calendar() {
               <ChevronRight />
             </button>
           </div>
-          <div className="week">
+          {reminders.problem && <p role="status">{reminders.problem}</p>}
+      <div className="week">
             {["M", "T", "W", "T", "F", "S", "S"].map((v, i) => (
               <span key={i}>{v}</span>
             ))}

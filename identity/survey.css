@@ -32,3 +32,11 @@
 .monthGrid button[aria-pressed=true]{background:#223b30;color:white}
 .tracker progress{width:100%;accent-color:#25523f}
 .trackerProduct{font-size:14px;margin:12px 0}
+.surveyBox progress{width:100%;accent-color:#223b30}
+.surveyBox .choice{min-height:44px}
+.surveyBox button:focus-visible{outline:3px solid #223b30}
+.tracker dialog {width:min(94vw,430px);border:0;border-radius:18px;padding:24px}
+.tracker dialog::backdrop {background:#0008}
+.tracker .reminderForm label {display:flex;margin:0}
+.tracker .reminderForm input[type=checkbox] {width:21px;height:21px;margin:0}
+.tracker button svg {vertical-align:middle}

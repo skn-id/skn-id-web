@@ -1,0 +1,10 @@
+.reminderForm {display:grid;gap:16px;margin-top:18px}
+.reminderForm p {margin:0;line-height:1.5;color:var(--sub,#434343);font-size:15px}
+.reminderForm label,.reminderForm>div {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.reminderForm>div label {flex:1;min-width:148px}
+.reminderForm label {min-height:44px;cursor:pointer}
+.reminderForm input[type=time] {width:136px;min-height:44px;margin:0;padding:8px;font:inherit;max-width:100%;border-radius:10px}
+.reminderForm .primary {width:100%;min-height:48px}
+.tracker .reminderTitle {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tracker .reminderTitle .icon {min-width:44px;min-height:44px}
+.reminderTitle h1 {margin:0}

@@ -402,7 +402,7 @@ function Category({ group, chosen }: { group: Product[]; chosen: Product }) {
                   ? "Alternative · Not reviewed"
                   : pending
                     ? "Preliminary"
-                    : "Reviewed · Simulated"}
+                    : "Example selection"}
               </p>
               {compare && group.length > 1 && (
                 <div className="comparison">
@@ -482,7 +482,7 @@ export function Plan({
     if (periods.some((t) => steps[t].some((s) => s.id === id)))
       messages.add(
         products[id].name +
-          " is still in your tracker. Replace or remove it to follow the simulated review.",
+          " is still in your tracker. Replace or remove it to follow the suggested changes.",
       );
   if (!review.holds?.length && !am.some((p) => p.category === "Sunscreen"))
     messages.add(
@@ -505,7 +505,7 @@ export function Plan({
         )}
         <p>
           {review.holds?.join(" ") ||
-            "No products were approved in this simulated review. Read the reviewer’s note before changing your routine."}
+            "No products were approved in this example. Read the reviewer’s note before changing your routine."}
         </p>
         <a className="link" href={catalog ? "#skin" : "#profile"}>
           {catalog ? "View report" : "Review profile"}
