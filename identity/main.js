@@ -106,16 +106,11 @@ else {
    if(location.pathname==='/'&&['/reviewer','/tracker'].includes(sessionStorage.getItem('account-return'))&&check(await auth.getSession()).session){
      history.replaceState(null,'',sessionStorage.getItem('account-return'))
    }
-   const staff=location.pathname==='/reviewer'
-   const tracking=location.pathname==='/tracker'
-   el('tracker').href=tracking?'/':'/tracker'
-   el('tracker').textContent=tracking?'My account':'Daily tracker'
    const nav=el('workspace')
-   nav.href=staff?'/':'/reviewer'
-   nav.textContent=staff?'My account':'Reviewer workspace'
+   nav.hidden=true
+   document.querySelector('.identityHeader a').href='/'
    // Fail closed during authentication/profile refresh; never show stale private content
    // while verifying the current session. Guest answers remain until verified login.
-   nav.hidden=!staff
    el('display').value=''
    if (!check(await auth.getSession()).session){
      el('retryAccount').hidden=true
@@ -129,14 +124,22 @@ else {
    if(!user?.id)throw Error('Unavailable')
    userId=user.id
    sessionStorage.removeItem('account-return')
-   // The role is returned by the existing server-enforced queue RPC.
-   // Failure or a normal customer role must not expose a staff shortcut.
-   if(!staff){
-     try {
-       const role = await db.rpc('skn_review',{op:'queue'})
-       nav.hidden = !!role.error || !['reviewer','admin'].includes(role.data?.role)
-     } catch {nav.hidden=true}
-   }
+   // Resolve the authenticated account's server-side role before mounting any page.
+   // A staff member opening the general account URL, OAuth callback, or tracker
+   // must not fall through into the customer questionnaire.
+   const role=check(await db.rpc('skn_review',{op:'queue'}))?.role
+   if(!['none','reviewer','admin'].includes(role))throw Error('Role unavailable')
+   const isStaff=role==='reviewer'||role==='admin'
+   if(isStaff&&location.pathname!=='/reviewer')history.replaceState(null,'','/reviewer')
+   const staff=location.pathname==='/reviewer'
+   const tracking=location.pathname==='/tracker'
+   document.querySelector('.identityHeader a').href=isStaff?'/reviewer':'/'
+   el('tracker').href=tracking?'/':'/tracker'
+   el('tracker').textContent=tracking?'My account':'Daily tracker'
+   nav.href=staff?'/':'/reviewer'
+   nav.textContent=staff?'My account':'Reviewer workspace'
+   nav.hidden=true
+   if(isStaff)guest.clear() // Never attach a guest customer questionnaire to a staff account.
    if(staff||tracking){
      if(staff){document.body.classList.add('staffWorkspace');el('staffLogout').hidden=false}
      el('retryAccount').hidden=true

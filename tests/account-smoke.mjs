@@ -36,7 +36,7 @@ try{
 
  p.setDefaultTimeout(5000)
  const user={id:'00000000-0000-4000-8000-000000000001',email:'a@example.com'}
- let saved=null,record=null,staff='none',state='unrequested',revision=0, rosterReady=true, failView=false, failUser=false
+ let saved=null,record=null,staff='none',state='unrequested',revision=0, rosterReady=true, failView=false, failUser=false, failRole=false
  const events=[]
  let dermaProfile=null,draft=null,decision=null,templates=[]
  const credentials={full_name:'Dr Fixture Reviewer',qualification:'Fictional medical qualification',specialty:'Dermatology',council:'Fixture council',registration:'FICTIONAL-1',clinic:'Fixture clinic, Bengaluru',contact:'derma@example.com',languages:'English'}
@@ -70,6 +70,7 @@ try{
   if(path==='/rest/v1/rpc/skn_review'){
    const {op,msg,rev,omit}=r.postDataJSON()
    if(op==='queue'){
+    if(failRole)return route.fulfill({status:503,json:{message:'Role unavailable'}})
     const available=staff==='admin'||(staff==='reviewer'&&dermaProfile?.state==='verified')
     const cases=available&&(!msg||msg==='all'||msg===state)?[{id:'dev',revision,state,reviewer:revision>1?'reviewer':null,changed_at:new Date().toISOString(),patient_label:staff==='reviewer'?'Fixture patient':null,has_note:staff==='reviewer'}]:[]
     json={role:staff,...(staff==='none'?{}:{cases,total:cases.length,counts:{assigned:Number(state==='assigned'),waiting:Number(state==='waiting'),completed:Number(state==='completed')},profile:staff==='reviewer'?dermaProfile:null,templates:staff==='reviewer'?templates:[],profileRequests:staff==='admin'&&dermaProfile?[dermaProfile]:[],roster:rosterReady&&dermaProfile?.state==='verified'?[{label:'Test staff',id:'reviewer'}]:[]})}
@@ -192,7 +193,12 @@ try{
  await p.goto('http://127.0.0.1:5188/reviewer')
  await p.getByText(/Staff access is required/).waitFor()
  staff='reviewer'
- await p.reload()
+ await p.goto('http://127.0.0.1:5188/')
+ await p.waitForURL('**/reviewer')
+ await button('Submit credentials').waitFor()
+ assert.equal(await button('Start questionnaire').count(),0)
+ await p.goto('http://127.0.0.1:5188/tracker')
+ await p.waitForURL('**/reviewer')
  await button('Submit credentials').waitFor()
  assert.equal(await button('Open case').count(),0)
  await audit('derma-profile-empty')
@@ -203,7 +209,8 @@ try{
  await audit('derma-profile-pending')
  staff='admin'
  rosterReady=false
- await p.reload()
+ await p.goto('http://127.0.0.1:5188/')
+ await p.waitForURL('**/reviewer')
  await p.getByText('No reviewers are available for assignment.').waitFor()
  await audit('admin-no-reviewers')
  assert.equal(await p.locator('select[name=target]').count(),0)
@@ -221,7 +228,17 @@ try{
  await button('Assign').click()
  await button('Reassign').waitFor()
  staff='reviewer'
- await p.reload()
+ failRole=true
+ await p.goto('http://127.0.0.1:5188/')
+ await p.getByText(/We could not complete that request/).waitFor()
+ assert(await p.locator('#account').isHidden())
+ failRole=false
+ await p.click('#retryAccount')
+ await p.waitForURL('**/reviewer')
+ await p.getByRole('heading',{name:'Dr Fixture Reviewer’s workspace'}).waitFor()
+ assert.equal(await p.locator('.identityHeader a').getAttribute('href'),'/reviewer')
+ await p.goto('http://127.0.0.1:5188/#signin')
+ await p.waitForURL('**/reviewer')
  await p.getByRole('heading',{name:'Dr Fixture Reviewer’s workspace'}).waitFor()
  assert.equal(await p.locator('#staffLogout').isVisible(),false)
  await p.locator('summary[aria-label="Open profile menu"]').click()
