@@ -31,6 +31,7 @@ try {
         } else json={user,access_token:'fixture',refresh_token:'test',expires_in:3600,token_type:'bearer'}
       }
       if(path==='/auth/v1/user')json=user
+      if(path==='/rest/v1/rpc/skn_review')json=r.postDataJSON().op==='queue'?{role:'none'}:{state:'unrequested'}
       if(path==='/rest/v1/profiles')json=[]
       if(path==='/rest/v1/questionnaire_records'){
         if(r.method()==='GET')json=record?[record]:[]

@@ -47,8 +47,9 @@ function VerificationForm({profile,busy,verify}){
  </form>
 }
 export function CaseSummary({counts,choose,filter}){
- const cards=[['assigned','Pending review'],['waiting','Waiting for answers'],['completed','Completed']]
- return <div className="caseSummary" aria-label="Case overview">{cards.map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>choose(filter===key?'all':key)}><span>{label}</span><b>{counts?.[key]??0}</b>{key==='assigned'&&counts?.overdue>0&&<small>{counts.overdue} overdue</small>}</button>)}</div>
+ const cards=[['all','All cases'],['assigned','Pending review'],['waiting','Waiting for answers'],['completed','Closed']]
+ const total=(counts?.assigned??0)+(counts?.waiting??0)+(counts?.completed??0)
+ return <div className="caseSummary" aria-label="Case overview">{cards.map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} onClick={()=>choose(key)}><span>{label}</span><b>{key==='all'?total:counts?.[key]??0}</b>{key==='assigned'&&counts?.overdue>0&&<small>{counts.overdue} overdue</small>}</button>)}</div>
 }
 const common=[
  ['General review','Reported concerns and context'],['Balanced skin','Current routine and goals'],['Combination skin','Different areas of the face and reported concerns'],['Uncertain skin type','Information needed to clarify skin type'],['No active concern','Current routine and maintenance goals'],['Multiple concerns','Priority concerns and trade-offs'],
@@ -167,7 +168,7 @@ export function ClinicianCase({db,id,onClose,suspended=false}){
  {!![...proposal.holds,...proposal.flags,...proposal.precautions].length&&<div className="clinicalFlags">{[...proposal.holds,...proposal.flags,...proposal.precautions].map((t,i)=><p key={i}>{t}</p>)}</div>}
  <h3>Platform assessment</h3><p className="deskMeta">Preliminary skincare assessment, not a clinical diagnosis</p><p>{proposal.summary||'No assessment available'}</p>
  <h3>Original recommended routine</h3>{['AM','PM'].map(period=><section key={period}><b>{period==='AM'?'Morning':'Evening'}</b>{proposal[period]?.map((p,i)=><p key={p.id}>{i+1}. {[p.brand,p.name].filter(Boolean).join(' ')}{p.how?' · '+p.how:''}</p>)}{!proposal[period]?.length&&<p>No steps proposed.</p>}</section>)}
- <details open><summary>Submitted answers</summary><dl>{core.map(question=><div key={question.id}><dt>{question.label}</dt><dd>{lines(q,question.id).join(' · ')||'Not provided'}</dd></div>)}<div><dt>Additional notes</dt><dd>{q.answers.notes||'None added'}</dd></div></dl></details>
+ <details open><summary>Submitted answers ({core.length})</summary><dl>{core.map(question=><div key={question.id}><dt>{question.label}</dt><dd>{lines(q,question.id).join(' · ')||'Not provided'}</dd></div>)}<div><dt>Additional notes</dt><dd>{q.answers.notes||'None added'}</dd></div></dl></details>
  <h3>Case history</h3>{data.events?.map((e,i)=><div className="answer" key={i}><small>{e.action==='approve'?'Review decision':e.action==='refer'?'Referral':e.action==='question'?'Question to patient':e.action==='reply'?'Patient response':e.action==='assign'?'Assigned':'Review requested'} · {new Date(e.at).toLocaleString('en-IN')}</small>{e.note&&<p>{e.note}</p>}</div>)}
  </div><div className="caseAction">
  {data.state==='completed'?<><h3>{data.decision?.outcome==='referred'?'In-person assessment recommended':'Reviewed routine'}</h3>
@@ -176,7 +177,7 @@ export function ClinicianCase({db,id,onClose,suspended=false}){
  </>:!canEdit?<p>Waiting for the patient's response. Review again once they reply.</p>:<>
  <h3>Review the routine</h3>
  {proposal.holds.length?<p role="alert">Approval blocked by a review hold. Request clarification or recommend an in-person assessment.</p>:<fieldset disabled={disabled}>
- {edit.plan.map((step,i)=><section className="decisionStep" key={step.category||i}>
+ {edit.plan.map((step,i)=><details className="decisionStep" key={step.category||i} open={i===0}><summary><span>{step.category||'Product'}<small>{step.id===''?'Removed':(candidates.find(c=>String(c.id)===step.id)?.name||'Choose product')+' · '+step.when}</small></span></summary>
  <label>{step.category||'Product'}<select aria-label={step.category||"Product"} value={step.id} onChange={e=>{
    const next=candidates.find(c=>String(c.id)===e.target.value)
    update(i,{id:e.target.value,how:next?.how||step.how,precaution:''})
@@ -188,7 +189,7 @@ export function ClinicianCase({db,id,onClose,suspended=false}){
  <label>How to use<textarea aria-label={"How to use "+step.category} maxLength={1000} rows={2} value={step.how} onChange={e=>update(i,{how:e.target.value})}/></label>
  <label>Individual precautions<input aria-label={"Precautions for "+step.category} maxLength={1000} value={step.precaution} onChange={e=>update(i,{precaution:e.target.value})}/></label>
  </>})()}
- </section>)}
+ </details>)}
  {!!addable.length&&<label>Add routine category<select value="" onChange={e=>{const next=addable.find(c=>c.category===e.target.value);if(next)change({plan:[...edit.plan,{id:String(next.id),category:next.category,when:next.category==='Sunscreen'?'AM':next.times?.includes('PM')?'PM':'AM',how:next.how||'',precaution:''}]})}}><option value="">Select category</option>{[...new Set(addable.map(c=>c.category))].map(c=><option key={c}>{c}</option>)}</select></label>}
  </fieldset>}
  <TemplatePicker templates={data.templates||[]} busy={busy} insert={body=>{if(!edit.note.trim()||confirm('Replace your current note with this template?'))change({note:body})}} save={value=>command(value.id?'template_update':'template_save',value)} remove={id=>command('template_delete',{id})}/>

@@ -140,8 +140,8 @@ else {
      stopSurvey?.()
      el('title').textContent=tracking?'Your routine':'Staff workspace'
      say('Signed in as '+user.email)
-     stopSurvey=mountSurvey(db,userId,{onRole:role=>{
-       const title=role==='admin'?'Admin workspace':role==='reviewer'?'Dermatologist workspace':'Staff workspace'
+     stopSurvey=mountSurvey(db,userId,{onRole:(role,name)=>{
+       const title=role==='admin'?'Admin workspace':role==='reviewer'?(name?name+'’s workspace':'Dermatologist workspace'):'Staff workspace'
        el('title').textContent=title
        document.title=title+' · skn id'
      }})

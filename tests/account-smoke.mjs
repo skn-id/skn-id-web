@@ -222,6 +222,7 @@ try{
  await button('Reassign').waitFor()
  staff='reviewer'
  await p.reload()
+ await p.getByRole('heading',{name:'Dr Fixture Reviewer’s workspace'}).waitFor()
  await button('My profile').click()
  await p.getByText('Credentials verified',{exact:true}).waitFor()
  await audit('derma-verified-profile')
@@ -236,6 +237,9 @@ try{
  await p.getByText('Revised fixture structure',{exact:true}).waitFor()
  await audit('derma-template-library')
  await button('Review queue').click()
+ await p.getByRole('button',{name:/Closed/}).click()
+ await p.getByText('No cases match this filter.').waitFor()
+ await p.getByRole('button',{name:/Pending review/}).click()
  await button('Open case').waitFor()
  await audit('derma-case-queue')
  await button('Open case').click()

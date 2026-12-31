@@ -51,6 +51,7 @@ declare
  staff text;
  page_no integer;
  filter_state text;
+ search_term text:='';
  verified boolean;
  result jsonb;
  c skn_private.review_cases;
@@ -65,6 +66,11 @@ begin
    page_no:=greatest(coalesce(rev,0),0);
    if page_no>100000 then raise exception 'invalid page'; end if;
    filter_state:=coalesce(msg,'all');
+   if left(filter_state,1)='{' then
+     search_term:=trim(coalesce((msg::jsonb)->>'search',''));
+     filter_state:=coalesce((msg::jsonb)->>'filter','all');
+     if length(search_term)>80 then raise exception 'invalid search'; end if;
+   end if;
    if filter_state not in ('all','assigned','waiting','completed','pending') then raise exception 'invalid filter'; end if;
    return jsonb_build_object('role',staff,
     'profile',case when staff='reviewer' and p.user_id is not null then to_jsonb(p)-'verified_by' end,
@@ -79,14 +85,19 @@ begin
       from skn_private.review_cases where reviewer=uid and owner_id<>uid
     ) end,
     'page',page_no,
-    'total',case when staff='admin' or verified then (select count(*) from skn_private.review_cases rc where rc.state<>'withdrawn' and rc.owner_id<>uid and (staff='admin' or rc.reviewer=uid) and (filter_state='all' or rc.state=filter_state)) else 0 end,
+    'total',case when staff='admin' or verified then (select count(*) from skn_private.review_cases rc where rc.state<>'withdrawn' and rc.owner_id<>uid and (staff='admin' or rc.reviewer=uid) and (filter_state='all' or rc.state=filter_state) and (search_term='' or strpos(lower(rc.id::text),lower(search_term))>0 or
+       (staff='reviewer' and exists(select from public.profiles pr where pr.user_id=rc.owner_id and strpos(lower(pr.display_name),lower(search_term))>0)))) else 0 end,
     'cases',case when staff='admin' or verified then coalesce((
-     select jsonb_agg(to_jsonb(t) order by t.changed_at desc) from (
+     select jsonb_agg(to_jsonb(t) order by case when t.state='assigned' then 0 when t.state='pending' then 1 when t.state='waiting' then 2 else 3 end,
+      case when t.state in ('assigned','pending','waiting') then t.changed_at end asc nulls last,t.changed_at desc,t.id) from (
       select rc.id,rc.state,rc.revision,rc.changed_at,rc.reviewer, rc.state='assigned' and rc.changed_at<now()-interval '24 hours' as overdue,
-       case when staff='reviewer' then (select display_name from public.profiles where user_id=rc.owner_id) end as patient_label
+       case when staff='reviewer' then (select display_name from public.profiles where user_id=rc.owner_id) end as patient_label,
+       case when staff='reviewer' then (select q.answers->'concerns' from public.questionnaire_records q where q.id=rc.id) end as concerns,
+       case when staff='reviewer' then (select d.outcome from skn_private.derma_decisions d where d.case_id=rc.id) end as outcome
       from skn_private.review_cases rc
-      where rc.state<>'withdrawn' and rc.owner_id<>uid and (staff='admin' or rc.reviewer=uid) and (filter_state='all' or rc.state=filter_state)
-      order by case when rc.state='assigned' then 0 when rc.state='waiting' then 1 else 2 end,rc.changed_at desc,rc.id limit 25 offset page_no*25
+      where rc.state<>'withdrawn' and rc.owner_id<>uid and (staff='admin' or rc.reviewer=uid) and (filter_state='all' or rc.state=filter_state) and (search_term='' or strpos(lower(rc.id::text),lower(search_term))>0 or
+       (staff='reviewer' and exists(select from public.profiles pr where pr.user_id=rc.owner_id and strpos(lower(pr.display_name),lower(search_term))>0)))
+      order by case when rc.state='assigned' then 0 when rc.state='pending' then 1 when rc.state='waiting' then 2 else 3 end,case when rc.state in ('assigned','pending','waiting') then rc.changed_at end asc nulls last,rc.changed_at desc,rc.id limit 25 offset page_no*25
      ) t),'[]'::jsonb) else '[]'::jsonb end,
     'roster',case when staff='admin' then coalesce((
      select jsonb_agg(jsonb_build_object('id',s.user_id,'label',dp.details->>'full_name') order by dp.details->>'full_name')

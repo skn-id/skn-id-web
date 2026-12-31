@@ -9,7 +9,7 @@ async function rpc(db,op,args={},endpoint='skn_review'){
  if(error||!data)throw Error('Unavailable')
  return data
 }
-export function useReview(db,sid,filter='all',page=0){
+export function useReview(db,sid,filter='all',page=0,search=''){
  const [data,set]=useState(null),[busy,working]=useState(false),[failed,fail]=useState(false)
  const [tick,refresh]=useState(0)
  const lock=useRef(false)
@@ -18,7 +18,7 @@ export function useReview(db,sid,filter='all',page=0){
    async function load(){
      const n=++seq
      try{
-       const result=await rpc(db,sid?'view':'queue',sid?{sid}:{rev:page,msg:filter})
+       const result=await rpc(db,sid?'view':'queue',sid?{sid}:{rev:page,msg:search?JSON.stringify({filter,search}):filter})
        if(active&&n===seq){set(result);fail(false)}
      }catch{if(active&&n===seq){set(null);fail(true)}}
    }
@@ -26,7 +26,7 @@ export function useReview(db,sid,filter='all',page=0){
    const timer=setInterval(load,30000)
    window.addEventListener('focus',load)
    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',load)}
- },[db,sid,tick,filter,page])
+ },[db,sid,tick,filter,page,search])
  async function send(op,args={},endpoint='skn_review'){
    if(lock.current||busy||!data)return false
    lock.current=true;working(true)
@@ -44,38 +44,44 @@ export function useReview(db,sid,filter='all',page=0){
 export function Staff({db,onRole}){
  const [selected,open]=useState(null)
  const [filter,setFilter]=useState('all'),[page,setPage]=useState(0)
+ const [query,setQuery]=useState(''),[search,setSearch]=useState('')
  const choose=value=>{setFilter(value);setPage(0)}
  const [tab,setTab]=useState('cases')
- const {data,busy,send,controls}=useReview(db,undefined,filter,page)
+ const {data,busy,send,controls}=useReview(db,undefined,filter,page,search)
  const isReviewer=data?.role==='reviewer'
  const verified=data?.profile?.state==='verified'
- const filtered=data?.cases?.filter(c=>filter==='all'||c.state===filter)??[]
+ const order={assigned:0,pending:1,waiting:2,completed:3}
+ const filtered=(data?.cases?.filter(c=>filter==='all'||c.state===filter)??[]).sort((a,b)=>(order[a.state]??4)-(order[b.state]??4)||(a.state==='completed'?Date.parse(b.changed_at)-Date.parse(a.changed_at):Date.parse(a.changed_at)-Date.parse(b.changed_at)))
  const derma=(op,args)=>send(op,args,'skn_derma')
- useEffect(()=>{if(data?.role)onRole?.(data.role)},[data?.role])
+ useEffect(()=>{if(data?.role)onRole?.(data.role,data.profile?.state==='verified'?data.profile.details.full_name:null)},[data?.role,data?.profile?.state,data?.profile?.details?.full_name])
+ useEffect(()=>{const timer=setTimeout(()=>{setSearch(query.trim());setPage(0)},250);return()=>clearTimeout(timer)},[query])
  useEffect(()=>{if(data&&(!verified||!isReviewer))open(null)},[data?.role,verified])
  if(selected&&(!data||(isReviewer&&verified)))return <div className="surveyBox dermaDesk">{!data&&controls}<ClinicianCase key={selected} db={db} id={selected} suspended={!data} onClose={()=>open(null)} /></div>
  return <div className="surveyBox dermaDesk">
- {controls}
+ {!isReviewer&&controls}
  {data?.role==='none'&&<p>Staff access is required. Sign-in alone does not grant access to cases.</p>}
  {isReviewer&&<>
- <div className="deskTitle"><div><h2>{data.profile?.details?.full_name||'Your professional profile'}</h2>{verified&&<p className="deskMeta">Verified dermatologist</p>}</div>
- {verified&&<div className="deskActions">{tab!=='cases'&&<button className="sub" onClick={()=>setTab('cases')}>Review queue</button>}{tab!=='profile'&&<button className="sub" onClick={()=>setTab('profile')}>My profile</button>}{tab!=='templates'&&<button className="sub" onClick={()=>setTab('templates')}>My templates</button>}</div>}</div>
+ <div className="deskTitle"><div><h2>{tab==='profile'||!verified?'Professional profile':tab==='templates'?'Template library':'Review queue'}</h2>{verified&&tab==='cases'&&<p className="deskMeta">Manage your assigned cases and completed reviews</p>}</div>
+ {verified&&<div className="deskActions">{controls}{tab!=='cases'&&<button className="sub" onClick={()=>setTab('cases')}>Review queue</button>}{tab!=='profile'&&<button className="sub" onClick={()=>setTab('profile')}>My profile</button>}{tab!=='templates'&&<button className="sub" onClick={()=>setTab('templates')}>My templates</button>}</div>}{!verified&&controls}</div>
  {(!verified||tab==='profile')?<ProfessionalProfile key={data.profile?.revision??0} profile={data.profile} save={details=>derma('profile_save',{details,revision:data.profile?.revision??0})} busy={busy}/>:tab==='templates'?<TemplateLibrary templates={data.templates||[]} busy={busy} save={value=>derma(value.id?'template_update':'template_save',value)} remove={id=>derma('template_delete',{id})}/>:<>
  <CaseSummary counts={data.counts} choose={choose} filter={filter}/>
- <div className="deskTitle"><h3>Your cases</h3><span className="deskMeta">{data.total??data.cases.length} {(data.total??data.cases.length)===1?'case':'cases'}</span></div>
+ <div className="queueFilter"><label>Search cases<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Patient name or case ID" maxLength={80}/></label><span className="deskMeta">{data.total??data.cases.length} {(data.total??data.cases.length)===1?'case':'cases'}</span></div>
  </>}
  </>}
  {data?.role==='admin'&&<><CredentialRequests profiles={data.profileRequests||[]} busy={busy} verify={(profile,state,note)=>derma('profile_verify',{user_id:profile.user_id,revision:profile.revision,state,note})}/><h2>Assignments</h2></>}
  {(data?.role==='admin'||(isReviewer&&verified&&tab==='cases'))&&<>
- <label>View cases<select value={filter} onChange={e=>choose(e.target.value)}>
+ {data.role==='admin'&&<label>View cases<select value={filter} onChange={e=>choose(e.target.value)}>
  <option value="all">All cases</option>
  {['pending','assigned','waiting','completed'].map(k=><option key={k} value={k}>{status[k]}</option>)}
- </select></label>
- {!filtered.length&&<p role="status">{filter!=='all'?'No cases match this filter.':'No cases available.'}</p>}
+ </select></label>}
+ {!filtered.length&&<p role="status">{search?'No cases match your search.':filter!=='all'?'No cases match this filter.':'No cases available.'}</p>}
  {data.role==='admin'&&!data.roster?.length&&<p role="status">No reviewers are available for assignment.</p>}
- {filtered.map(c=><section key={c.id} className="dermaCaseRow">
- <div><b>{c.patient_label||status[c.state]}</b>{c.patient_label&&<p>{status[c.state]}</p>}{c.overdue&&<span className="overdueLabel">Overdue</span>}
- <p>Case {c.id.slice(0,8)} · {new Date(c.changed_at).toLocaleString('en-IN')}</p></div>
+ {isReviewer&&filtered.length>0&&<div className="caseListHeader" aria-hidden="true"><span>Patient</span><span>Concern</span><span>Status</span><span>Last updated</span><span/></div>}
+ {filtered.map(c=><section key={c.id} className={'dermaCaseRow'+(isReviewer?' reviewerRow':'')}>
+ {isReviewer?<><div className="casePatient"><b>{c.patient_label||'Case '+c.id.slice(0,8)}</b><p>Case {c.id.slice(0,8)}</p></div>
+ <div className="caseConcern">{c.concerns?.join(' · ')||'Not specified'}</div>
+ <div className="caseState"><span>{c.outcome==='referred'?'Referred for in-person assessment':c.state==='completed'?'Reviewed and closed':status[c.state]}</span>{c.overdue&&<small className="overdueLabel">Overdue</small>}</div>
+ <div className="caseDate"><time dateTime={c.changed_at}>{new Date(c.changed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</time><p>{new Date(c.changed_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</p></div></>:<div><b>{status[c.state]}</b><p>Case {c.id.slice(0,8)} · {new Date(c.changed_at).toLocaleString('en-IN')}</p></div>}
  {data.role==='admin'?['pending','assigned','waiting'].includes(c.state)&&!!data.roster?.length&&<form key={c.revision} onSubmit={e=>{
    e.preventDefault()
    send('assign',{sid:c.id,rev:c.revision,target_id:new FormData(e.target).get('target')})
@@ -85,9 +91,9 @@ export function Staff({db,onRole}){
  {data.roster.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
  </select></label>
  <button disabled={busy}>{c.reviewer?'Reassign':'Assign'}</button>
- </form>:<button className="sub" onClick={()=>{open(c.id);window.scrollTo(0,0)}}>Open case</button>}
+ </form>:<button className="sub" onClick={()=>{open(c.id);window.scrollTo(0,0)}}>{c.state==='completed'||c.state==='waiting'?'View case':'Open case'}</button>}
  </section>)}
- {(data.total??0)>25&&<div className="queuePages"><button className="sub" disabled={page===0||busy} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page+1} of {Math.ceil(data.total/25)}</span><button className="sub" disabled={(page+1)*25>=data.total||busy} onClick={()=>setPage(p=>p+1)}>Next</button></div>}
+ {(page>0||(data.total??0)>25)&&<div className="queuePages"><button className="sub" disabled={page===0||busy} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page+1} of {Math.ceil(data.total/25)}</span><button className="sub" disabled={(page+1)*25>=data.total||busy} onClick={()=>setPage(p=>p+1)}>Next</button></div>}
  </>}
  </div>
 }

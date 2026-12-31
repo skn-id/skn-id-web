@@ -217,3 +217,49 @@ body .starterLibrary{padding:12px 0;border-top:1px solid var(--authLine)}
 body .starterLibrary summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 body .starterLibrary p{white-space:pre-wrap;color:var(--authSub)}
 @media(max-width:480px){body .savedTemplate{flex-wrap:wrap}body .templateActions{width:100%}}
+
+/* Four useful queue views are also the filters; no redundant reviewer dropdown. */
+body .caseSummary{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 28px}
+body .queueFilter{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px}
+body .queueFilter label{width:min(100%,420px);margin:0}
+body .queueFilter input{display:block;width:100%;margin:6px 0 0;min-height:44px}
+body .queueFilter .deskMeta{flex:none;margin:0 0 9px}
+body .clinicianReview details.decisionStep{padding:0 0 14px;margin:10px 0;border-top:0;border-bottom:1px solid var(--authLine)}
+body .decisionStep summary{display:flex;align-items:center;gap:12px;min-height:58px;font-weight:550;cursor:pointer}
+body .decisionStep summary::after{content:'+';margin-left:auto;font-size:20px;color:var(--authSub)}
+body .decisionStep[open] summary::after{content:'−'}
+body .decisionStep summary small{margin:2px 0 0;font-size:12px;font-weight:400}
+@media(max-width:600px){
+ body .caseSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .caseSummary button:nth-child(2){border-right:0}
+ body .caseSummary button:nth-child(-n+2){border-bottom:1px solid var(--authLine)}
+ body .queueFilter{align-items:flex-end;gap:8px}
+}
+
+body .caseSummary button small{margin:0;line-height:1.3;font-size:12px}
+body .caseSummary button{min-height:112px;padding-block:16px}
+body .caseListHeader,body .dermaCaseRow.reviewerRow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(0,.7fr) 112px;align-items:center;gap:16px}
+body .caseListHeader{color:var(--authSub);font-size:12px;font-weight:550;border-bottom:1px solid var(--authLine);padding:12px 0}
+body .caseConcern,body .caseState,body .caseDate{font-size:14px;overflow-wrap:anywhere}
+body .caseState .overdueLabel{display:block;font-size:12px;margin:4px 0 0;color:var(--authInk);font-weight:650}
+@media(max-width:900px){
+ body .caseListHeader,body .dermaCaseRow.reviewerRow{grid-template-columns:minmax(0,1fr) minmax(0,.72fr) minmax(0,.95fr) 112px}
+ body .caseListHeader span:nth-child(4){display:none}
+ body .dermaCaseRow.reviewerRow .caseDate{grid-row:2;grid-column:1/3}
+ body .dermaCaseRow.reviewerRow button{grid-row:1/3;grid-column:4}
+}
+@media(max-width:600px){
+ body .caseListHeader{display:none}
+ body .dermaCaseRow.reviewerRow{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:16px 0;align-items:start}
+ body .reviewerRow .casePatient{grid-column:1}
+ body .reviewerRow .caseState{grid-column:1;grid-row:2}
+ body .reviewerRow .caseConcern{grid-column:1;grid-row:3;color:var(--authSub);font-size:13px}
+ body .dermaCaseRow.reviewerRow .caseDate{grid-column:1;grid-row:4;font-size:12px;color:var(--authSub)}
+ body .caseDate p{display:inline;margin-left:6px;font-size:12px}
+ body .dermaCaseRow.reviewerRow button{grid-column:2;grid-row:1/5;align-self:center;padding:8px 11px;font-size:13px}
+ body .caseSummary button{min-height:99px;padding-block:12px}
+}
+
+body .deskActions .reviewControls{margin:0;min-width:0}
+body .caseListHeader,body .dermaCaseRow.reviewerRow{box-sizing:border-box}
+@media(min-width:601px){body .dermaCaseRow.reviewerRow button{width:112px}}
