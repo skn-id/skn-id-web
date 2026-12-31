@@ -12,30 +12,64 @@
 }
 .metalID {
   background:
-    radial-gradient(ellipse 110% 78% at 94% 107%,
-      #767e8990 0%, #4c545d82 27%, #353b4440 48%, transparent 76%),
-    radial-gradient(ellipse 100% 80% at 110% -15%,
-      #858d9866 0%, #444b5550 38%, transparent 76%),
-    linear-gradient(140deg, #191b20 0%, #272a30 45%, #383d45 76%, #24272d 100%);
+    linear-gradient(115deg, #16171bf2 4%, #202228bb 40%, transparent 82%),
+    linear-gradient(
+      124deg,
+      #18191c 32%,
+      #555960 47%,
+      #191a1f 59%,
+      #707479 69%,
+      #303239 74%,
+      #151618 94%
+    );
 }
 .metalID:before {
   opacity: 1;
   mix-blend-mode: normal;
   background:
-    radial-gradient(ellipse 105% 62% at 49% 0%, #fff0 0%, #ffffff0b 42%, transparent 86%),
-    radial-gradient(ellipse 88% 59% at 84% 100%, #e0e8ff16, transparent 82%);
+    linear-gradient(
+      125deg,
+      transparent 52%,
+      #dce7ff0c 60%,
+      #fff3 66%,
+      transparent 69%
+    ),
+    linear-gradient(17deg, transparent 55%, #ebefff0a 56%, transparent 69%);
+}
+/* Only dark mode gets a gentler white specular highlight. The original
+   chrome gradients and the approved light-mode finish stay unchanged. */
+[data-theme="dark"] .metalID:before {
+  background:
+    linear-gradient(
+      125deg,
+      transparent 51%,
+      #dce7ff0c 60%,
+      #ffffff20 66%,
+      #ffffff0e 70%,
+      transparent 75%
+    ),
+    linear-gradient(17deg, transparent 55%, #ebefff0a 56%, transparent 69%);
 }
 [data-theme="light"] .metalID {
   color: #151619;
   background:
-    radial-gradient(ellipse 100% 86% at 100% 103%,
-      #9da5b38c 0%, #c1c7d180 31%, transparent 77%),
-    radial-gradient(ellipse 110% 78% at 92% -13%, #ffffffda 0%, #fff4 40%, transparent 78%),
-    linear-gradient(136deg, #edf0f3 0%, #dce0e5 36%, #f6f7f8 70%, #c1c7d1 100%);
+    linear-gradient(110deg, #f2f3f6f0 8%, #eceef1a6 53%, transparent 83%),
+    linear-gradient(
+      123deg,
+      #aaaeb7 13%,
+      #fff 36%,
+      #c0c4cc 46%,
+      #f7f7f5 56%,
+      #b7bbc3 64%,
+      white 71%,
+      #d2d4dc 81%,
+      #faf8f6
+    );
 }
 [data-theme="light"] .metalID .etch {
-  color: #51565e;
-  opacity: 0.16;
+  color: #474b52;
+  opacity: 0.2;
+  filter: drop-shadow(1px 1px 0 white);
 }
 [data-theme="light"] .metalID :is(h1, p, .identityPerson small, .idState) {
   color: #16171a;
@@ -384,8 +418,12 @@
 }
 @media (max-width: 740px) {
   [data-theme="dark"] .metalID:has(.pending):before {
-    background: radial-gradient(ellipse 130% 94% at 75% 96%,
-      #10111452, transparent 83%);
+    background: linear-gradient(
+      110deg,
+      #10111412 24%,
+      #10111452 65%,
+      transparent 96%
+    );
   }
 }
 .guidanceIndia {

@@ -51,8 +51,17 @@ nav a:focus-visible {
   border-radius: 22px;
 }
 @media (max-width: 959px) {
+  /* Signed-in mobile screens have one vertical scroll surface: main.
+     Keep the document from acquiring a second scrollbar behind the dock. */
+  html:has(#root > aside),
+  body:has(#root > aside) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   #root:has(aside) {
     height: 100dvh;
+    overflow: hidden;
     display: grid;
     grid-template-rows: minmax(0, 1fr) var(--dock);
   }
@@ -66,6 +75,9 @@ nav a:focus-visible {
     grid-row: 1;
     width: 100%;
     margin: 0 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
     scroll-padding-block: 16px;

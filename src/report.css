@@ -44,9 +44,9 @@
   right: 0;
   transform: translateY(-50%) rotate(24deg);
   color: #f7f7fa;
-  opacity: 0.16;
+  opacity: 0.19;
   stroke-width: 1;
-  /* Fade before every edge of the rotated SVG, avoiding a diagonal cut-off. */
+  /* Feather the fingerprint's rotated viewport without altering the chrome. */
   mask-image: radial-gradient(ellipse 50% 50% at 50% 50%,
     #000 28%, #000b 49%, #0004 77%, transparent 100%);
 }
@@ -65,12 +65,16 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 20% 3% at 91% 0%, var(--foil-highlight), transparent 100%),
-    radial-gradient(ellipse 29% 13% at 94% -2%, var(--foil-edge), transparent 96%),
-    radial-gradient(ellipse 13% 54% at 106% -10%, var(--foil-side), transparent 96%),
-    radial-gradient(ellipse 45% 35% at 100% 0%, var(--foil-sheen), transparent 87%);
-  mask-image: radial-gradient(ellipse 93% 72% at 100% 0%,
-    #000 24%, #000a 47%, transparent 92%);
+    radial-gradient(ellipse 17% 2% at 91% 0%, var(--foil-highlight), transparent),
+    radial-gradient(ellipse 27% 10% at 94% -2%, var(--foil-edge), transparent 95%),
+    radial-gradient(ellipse 10% 57% at 103% -8%, var(--foil-side), transparent),
+    linear-gradient(123deg, transparent 70%, var(--foil-sheen) 85%, transparent 94%);
+  mask-image: linear-gradient(
+    155deg,
+    transparent 8%,
+    #000 42%,
+    transparent 81%
+  );
 }
 .idIntro p {
   margin: 0;
@@ -247,7 +251,7 @@
     width: 240px;
     right: -72px;
     top: 30%;
-    opacity: 0.16;
+    opacity: 0.2;
   }
   .idIntro p {
     font-size: 15px;

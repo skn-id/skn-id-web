@@ -35,6 +35,18 @@ const { chromium } = require("playwright"),
       }
       for (const theme of ["dark", "light"]) {
         await p.locator(".metalID").waitFor();
+        if (width < 960) {
+          const scroll = await p.evaluate(() => {
+            const main = document.querySelector("main");
+            return [
+              getComputedStyle(document.documentElement).overflowY,
+              getComputedStyle(document.body).overflowY,
+              getComputedStyle(main).overflowY,
+              main.scrollHeight > main.clientHeight,
+            ];
+          });
+          assert.deepEqual(scroll, ["hidden", "hidden", "auto", true]);
+        }
         assert.equal(await p.locator(".metalID h1").textContent(), "Ananya’s SKN ID");
         if ((await p.locator("html").getAttribute("data-theme")) !== theme)
           await p.locator(".tools button").first().click();
