@@ -71,7 +71,7 @@ try{
    const {op,msg,rev,omit}=r.postDataJSON()
    if(op==='queue'){
     const available=staff==='admin'||(staff==='reviewer'&&dermaProfile?.state==='verified')
-    const cases=available&&(!msg||msg==='all'||msg===state)?[{id:'dev',revision,state,reviewer:revision>1?'reviewer':null,changed_at:new Date().toISOString(),patient_label:staff==='reviewer'?'Fixture patient':null}]:[]
+    const cases=available&&(!msg||msg==='all'||msg===state)?[{id:'dev',revision,state,reviewer:revision>1?'reviewer':null,changed_at:new Date().toISOString(),patient_label:staff==='reviewer'?'Fixture patient':null,has_note:staff==='reviewer'}]:[]
     json={role:staff,...(staff==='none'?{}:{cases,total:cases.length,counts:{assigned:Number(state==='assigned'),waiting:Number(state==='waiting'),completed:Number(state==='completed')},profile:staff==='reviewer'?dermaProfile:null,templates:staff==='reviewer'?templates:[],profileRequests:staff==='admin'&&dermaProfile?[dermaProfile]:[],roster:rosterReady&&dermaProfile?.state==='verified'?[{label:'Test staff',id:'reviewer'}]:[]})}
    }
    else if(op==='view'){ if(failView)return route.fulfill({status:503,json:{message:'Unavailable'}});json={state,revision,events,decision,details:staff==='reviewer'&&dermaProfile?.state==='verified'?{answers:record.answers,confirmed:[],report}:null,...(staff==='reviewer'?{draft,templates,patient_label:'Fixture patient'}:{})} }
@@ -223,10 +223,14 @@ try{
  staff='reviewer'
  await p.reload()
  await p.getByRole('heading',{name:'Dr Fixture Reviewer’s workspace'}).waitFor()
+ assert.equal(await p.locator('#staffLogout').isVisible(),false)
+ await p.locator('summary[aria-label="Open profile menu"]').click()
+ await button('Sign out').waitFor()
  await button('My profile').click()
  await p.getByText('Credentials verified',{exact:true}).waitFor()
  await audit('derma-verified-profile')
- await button('My templates').click()
+ await p.locator('summary[aria-label="Open profile menu"]').click()
+ await button('Response templates').click()
  await p.getByLabel('Template name').fill('Fixture structure')
  await p.getByLabel('Reusable response').fill('Reusable fictional wording')
  await button('Save template').click()
@@ -236,15 +240,18 @@ try{
  await button('Update template').click()
  await p.getByText('Revised fixture structure',{exact:true}).waitFor()
  await audit('derma-template-library')
- await button('Review queue').click()
+ await button('Back to cases').click()
  await p.getByRole('button',{name:/Closed/}).click()
  await p.getByText('No cases match this filter.').waitFor()
  await p.getByRole('button',{name:/Pending review/}).click()
  await button('Open case').waitFor()
+ await p.getByText('Additional note',{exact:true}).waitFor()
  await audit('derma-case-queue')
  await button('Open case').click()
  const decisionNote=p.getByLabel('Question or decision note',{exact:true})
  await decisionNote.waitFor()
+ await p.getByText('Additional note from patient',{exact:true}).waitFor()
+ await p.getByText('Review activity',{exact:true}).waitFor()
  await audit('reviewer-case')
  await p.getByLabel('Choose a template').selectOption('starter-Acne')
  assert.match(await decisionNote.inputValue(),/^Hi Fixture, thank you for sharing your concerns about acne/)
@@ -263,7 +270,7 @@ try{
  await decisionNote.waitFor()
  assert.equal(await decisionNote.inputValue(),'Clarify this test')
  failView=true
- await p.locator('.reviewPanel').getByRole('button',{name:'Refresh',exact:true}).click()
+ await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
  await p.locator('.reviewPanel').getByText(/Case unavailable or changed/).waitFor()
  await audit('reviewer-error')
  failView=false
@@ -271,7 +278,7 @@ try{
  await decisionNote.waitFor()
  assert.equal(await decisionNote.inputValue(),'Clarify this test')
  revision++
- await p.locator('.reviewPanel').getByRole('button',{name:'Refresh',exact:true}).click()
+ await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
  await p.getByText(/Case details changed/).waitFor()
  assert(await button('Send question').isDisabled())
  await button('Use latest case details').click()

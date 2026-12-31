@@ -414,3 +414,73 @@ body .dermaDesk .summaryOverdue{color:var(--clinical-red-ink)}
  body .clinicalCard .overviewList dd{font-size:13px}
  body .clinicalNotice{flex-wrap:wrap}
 }
+
+/* Clinician masthead / account menu: avoid repeating navigation and identity. */
+body.staffWorkspace:has(.clinicianIdentity,.clinicianReview) #title,
+body.staffWorkspace:has(.clinicianIdentity,.clinicianReview) #message{display:none}
+body.staffWorkspace:has(.clinicianProfileMenu) #staffLogout{display:none}
+body #staffProfileMount:empty{display:none}
+body.staffWorkspace .identityHeader{padding:0 0 18px;border-bottom:1px solid var(--authLine)}
+body.staffWorkspace .dermaDesk{margin:24px 0 18px}
+body .clinicianAvatar{display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;width:36px;height:36px;border-radius:50%;background:var(--authSoft);border:1px solid var(--authLine);font-size:13px;font-weight:600;color:var(--authInk)}
+body .clinicianAvatar img{width:100%;height:100%;object-fit:cover}
+body .clinicianProfileMenu{position:relative;margin:0;z-index:20}
+body .clinicianProfileMenu summary{display:flex;align-items:center;gap:8px;min-height:46px;border:1px solid var(--authLine);border-radius:9px;padding:4px 9px 4px 4px;font-size:14px;font-weight:550;cursor:pointer;list-style:none}
+body .clinicianProfileMenu summary::-webkit-details-marker{display:none}
+body .clinicianProfileMenu summary>svg{color:var(--authSub)}
+body .clinicianProfileMenu[open] summary{border-color:var(--authInk)}
+body .profilePopover{position:absolute;right:0;top:calc(100% + 9px);width:min(254px,calc(100vw - 40px));padding:7px;background:var(--authCard);border:1px solid var(--authLine);border-radius:11px;box-shadow:0 12px 30px #0003;z-index:50}
+body .profilePopoverIdentity{padding:12px 11px 10px;border-bottom:1px solid var(--authLine);margin-bottom:5px}
+body .profilePopoverIdentity b{display:block;font-size:14px;overflow-wrap:anywhere}
+body .profilePopoverIdentity small{font-size:12px;margin:2px 0 0;color:var(--authSub)}
+body .profilePopover button{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:43px;width:100%;text-align:left;border:0;padding:9px 11px;margin:1px 0;border-radius:6px;font-size:14px;font-weight:500}
+body .profilePopover button:hover{background:var(--authSoft)}
+body .profilePopover .signOutOption{border-top:1px solid var(--authLine);border-radius:0;padding-top:12px;margin-top:5px;color:var(--clinical-red-ink)}
+body .clinicianIdentity{display:flex;align-items:center;gap:19px;margin:5px 0 30px}
+body .identityPortrait{width:82px;height:82px;border-radius:16px;font:500 26px/1 Archivo,sans-serif;background:var(--authCard)}
+body .clinicianIdentityCopy{min-width:0;flex:1}
+body .clinicianIdentity h1{font:550 clamp(27px,3vw,39px)/1.12 Archivo,sans-serif;letter-spacing:-.04em;margin:0 0 7px;overflow-wrap:anywhere}
+body .clinicianCredentials{font-size:14px;color:var(--authSub);margin:0 0 7px;line-height:1.4}
+body .clinicianRegistration{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;color:var(--authSub);font-size:12px;line-height:1.5}
+body .clinicianRegistration svg,body .clinicianRegistration>span:first-of-type{color:var(--clinical-green-ink)}
+body .credentialDivider{height:12px;width:1px;background:var(--authLine);margin:0 3px}
+body .deskTitle h2{font-size:25px;letter-spacing:-.025em}
+body .deskTitle{margin:0 0 8px}
+body .deskReturn{display:inline-flex;width:auto;gap:8px;margin:0 0 15px;padding:9px 14px;align-items:center}
+body .caseHeader h1{font:550 clamp(29px,3vw,39px)/1.1 Archivo,sans-serif;letter-spacing:-.035em;margin:12px 0 0}
+body .caseHeader{margin-top:0}
+body .caseSummary{margin:12px 0 21px}
+body .queueFilter{margin:0 0 4px}
+body .caseSummary button.summaryCard{min-height:105px;padding:15px}
+body .caseSummary button.summaryCard b{font-size:31px}
+body .caseListHeader{background:var(--authCard);border:1px solid var(--authLine);border-radius:8px 8px 0 0;padding:13px 14px;font-size:12px}
+body .dermaCaseRow.reviewerRow{padding:13px 14px;border-left:1px solid var(--authLine);border-right:1px solid var(--authLine)}
+body .dermaCaseRow.reviewerRow:last-of-type{border-radius:0 0 8px 8px}
+body .reviewerRow button{font-size:13px}
+body .clinicalCard{padding:16px}
+@media(max-width:600px){
+ body.staffWorkspace .identityHeader{padding-bottom:12px}
+ body.staffWorkspace .dermaDesk{margin-top:18px}
+ body .identityHeaderActions{gap:8px}
+ body .profileMenuLabel{display:none}
+ body .clinicianProfileMenu summary{padding:4px 7px 4px 4px;gap:5px}
+ body .clinicianIdentity{gap:12px;align-items:flex-start;margin:5px 0 23px}
+ body .identityPortrait{width:62px;height:62px;border-radius:12px;font-size:22px}
+ body .clinicianIdentity h1{font-size:24px;line-height:1.12;margin-bottom:6px}
+ body .clinicianCredentials{font-size:12px}
+ body .clinicianRegistration{font-size:11px;gap:4px}
+ body .credentialDivider{display:none}
+ body .clinicianRegistration>span:last-child{flex-basis:100%;overflow-wrap:anywhere}
+ body .deskTitle h2{font-size:21px}
+ body .caseSummary button.summaryCard{min-height:100px;padding:11px}
+ body .caseListHeader{display:none}
+ body .dermaCaseRow.reviewerRow{border-left:0;border-right:0;padding:12px 0}
+ body .caseHeader h1{font-size:28px}
+ body .caseHeader{margin-bottom:14px}
+}
+body .caseConcern .patientNoteFlag{display:flex;align-items:center;gap:6px;color:var(--clinical-blue-ink);font-size:12px;font-weight:550;margin-top:6px}
+body .patientNoteFlag svg{flex:none}
+body .patientNoteCard{border-color:var(--authLine);border-left:3px solid var(--clinical-blue-ink);background:var(--clinical-blue-bg);color:var(--clinical-blue-ink)}
+body .patientNoteCard .sectionHeading svg{color:var(--clinical-blue-ink)}
+body .patientNoteCard .sectionHeading h3{color:var(--clinical-blue-ink)}
+body .patientNoteCard p{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}

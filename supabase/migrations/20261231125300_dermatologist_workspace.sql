@@ -93,6 +93,7 @@ begin
       select rc.id,rc.state,rc.revision,rc.changed_at,rc.reviewer, rc.state='assigned' and rc.changed_at<now()-interval '24 hours' as overdue,
        case when staff='reviewer' then (select display_name from public.profiles where user_id=rc.owner_id) end as patient_label,
        case when staff='reviewer' then (select q.answers->'concerns' from public.questionnaire_records q where q.id=rc.id) end as concerns,
+       case when staff='reviewer' then exists(select from public.questionnaire_records q where q.id=rc.id and length(trim(coalesce(q.answers->>'notes','')))>0) end as has_note,
        case when staff='reviewer' then (select d.outcome from skn_private.derma_decisions d where d.case_id=rc.id) end as outcome
       from skn_private.review_cases rc
       where rc.state<>'withdrawn' and rc.owner_id<>uid and (staff='admin' or rc.reviewer=uid) and (filter_state='all' or rc.state=filter_state) and (search_term='' or strpos(lower(rc.id::text),lower(search_term))>0 or

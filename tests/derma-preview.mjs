@@ -45,7 +45,7 @@ for(const [i,[name,concern,state,hours]] of people.entries()){
  const uid='20000000-0000-4000-8000-'+String(i+1).padStart(12,'0')
  await db.query('insert into auth.users values ($1)',[uid])
  await db.query('insert into public.profiles(user_id,display_name) values($1,$2)',[uid,name])
- const answers={...example.answers,concerns:[concern],allergies:state==='referred'?['Fragrance','Retinol']:['None'],health:['None'],notes:'Fictional training case. No personal health information.'}
+ const answers={...example.answers,concerns:[concern],allergies:state==='referred'?['Fragrance','Retinol']:['None'],health:['None'],notes:i===0?'Fictional note: I would like the dermatologist to check whether the proposed routine fits my busy mornings.':i===5?'Fictional note: I would like to understand how the routine could work alongside my existing products.':''}
  const confirmed=state==='referred'?['Fragrance','Retinol']:[]
  const [{id}]=await queryAs(uid,"insert into questionnaire_records(step,answers,confirmed,consent_version) values(11,$1,$2,'fictional-adult-v1') returning id",[JSON.stringify(answers),confirmed])
  await queryAs(uid,'update questionnaire_records set revision=2,submitted=true where id=$1',[id])
@@ -81,6 +81,10 @@ const localFixture={
  configureServer(server){
   server.middlewares.use(async(req,res,next)=>{
    const path=new URL(req.url,url)
+   if(path.pathname==='/__fixture-portrait'){
+    res.setHeader('Content-Type','image/webp');res.setHeader('Cache-Control','no-store')
+    res.end(readFileSync('public/meera.webp'));return
+   }
    if(path.pathname==='/__preview'){
     const role=path.searchParams.get('role')||'reviewer'
     if(!actors[role])return send(res,400,{message:'Unknown fictional role'})
@@ -101,7 +105,9 @@ const localFixture={
    try{
     if(path.pathname==='/rest/v1/rpc/skn_review'){
      const a=await json(req)
-     return send(res,200,await queue(()=>review(actor.id,a.op,a.sid??null,a.rev??null,a.msg??null,a.target_id??null,a.omit??[])))
+     const result=await queue(()=>review(actor.id,a.op,a.sid??null,a.rev??null,a.msg??null,a.target_id??null,a.omit??[]))
+     if(a.op==='queue'&&role==='reviewer'&&result.profile)result.profile.portrait='/__fixture-portrait'
+     return send(res,200,result)
     }
     if(path.pathname==='/rest/v1/rpc/skn_derma'){
      const a=await json(req)

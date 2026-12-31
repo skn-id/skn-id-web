@@ -1,7 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {core,lines} from '../domain/questions.ts'
 import {useReview} from './Review.jsx'
-import {AlertCircle,ArrowLeft,CheckCircle2,ChevronDown,ClipboardList,Clock3,FileText,History,Layers,MessageCircle,Save,ShieldAlert,ShieldCheck,Stethoscope,UserRound} from 'lucide-react'
+import {AlertCircle,ArrowLeft,CheckCircle2,ChevronDown,ClipboardList,Clock3,FileText,History,Layers,MessageCircle,MessageSquareText,Save,ShieldAlert,ShieldCheck,Stethoscope,UserRound} from 'lucide-react'
 import {FieldSelect,StatusBadge,Disclosure} from './clinical-ui.jsx'
 import {starters,templateGroups,personalizeTemplate} from './derma-templates.js'
 
@@ -58,7 +58,7 @@ export function TemplateLibrary({templates,save,remove,busy}){
  const [title,setTitle]=useState(''),[body,setBody]=useState(''),[editing,setEditing]=useState(null)
  function reset(){setEditing(null);setTitle('');setBody('')}
  return <section className="templateLibrary">
- <h3>My saved responses</h3><p>Save reusable patient-facing wording. Never include a patient’s personal details.</p>
+ <h3>Custom responses (optional)</h3><p>Add your own reusable patient-facing wording. Never include a patient’s personal details.</p>
  {!templates.length&&<p className="deskMeta">No custom templates yet. Write your first response below.</p>}
  {templates.map(t=><div className="savedTemplate" key={t.id}><div><b>{t.title}</b>{t.body.includes('{{')&&<p className="deskMeta">Needs completion before reuse</p>}<p className="deskMeta">{t.body.slice(0,110)}{t.body.length>110?'…':''}</p></div>
  <div className="templateActions"><button className="sub" type="button" disabled={busy} onClick={()=>{setEditing(t);setTitle(t.title);setBody(t.body)}}>Edit</button><button className="sub" type="button" disabled={busy} onClick={()=>{if(confirm('Delete this template?'))remove(t.id)}}>Delete</button></div></div>)}
@@ -70,7 +70,7 @@ export function TemplateLibrary({templates,save,remove,busy}){
  </section>
 }
 function TemplatePicker({templates,insert,save,remove,busy,intent,concerns,patientName,questionnaire}){
- const [chosen,setChosen]=useState(''),[managing,setManaging]=useState(false)
+ const [chosen,setChosen]=useState('')
  const available=starters.filter(t=>t.kind===intent)
  const matching=available.filter(t=>concerns.includes(t.title))
  const suggested=[...matching,...available.filter(t=>t.title==='General review'||t.title==='More information needed'||t.title==='In-person assessment')].slice(0,3)
@@ -88,8 +88,7 @@ function TemplatePicker({templates,insert,save,remove,busy,intent,concerns,patie
  <label>All responses<FieldSelect aria-label="Choose a template" value={chosen} onChange={e=>useTemplate(all.find(x=>String(x.id)===e.target.value))} disabled={busy}>
  <option value="">Choose a template</option><optgroup label={templateGroups[intent]}>{available.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</optgroup>
  {!!readyCustom.length&&<optgroup label="My saved responses">{readyCustom.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</optgroup>}</FieldSelect></label>
- <button className="sub manageTemplates" type="button" onClick={()=>setManaging(!managing)}>{managing?'Close template library':'Manage my templates'}</button>
- {managing&&<TemplateLibrary templates={templates} busy={busy} save={save} remove={remove}/>}
+
  </section>
 }
 
@@ -102,9 +101,10 @@ function planFrom(r){
  return [...map.values()]
 }
 const blank={note:'',plan:[],version:null,draftRevision:0,intent:'approve'}
-export function ClinicianCase({db,id,onClose,onNext,suspended=false}){
- const {data,busy,send,controls}=useReview(db,id)
+export function ClinicianCase({db,id,onClose,onNext,onDirtyChange,suspended=false}){
+ const {data,busy,send,controls}=useReview(db,id,'all',0,'',true)
  const [edit,setEdit]=useState(blank),[dirty,setDirty]=useState(false),[notice,setNotice]=useState('')
+ useEffect(()=>{onDirtyChange?.(dirty)},[dirty,onDirtyChange])
  const initialized=useRef(false)
  const noteBox=useRef(null)
  useLayoutEffect(()=>{
@@ -174,7 +174,7 @@ export function ClinicianCase({db,id,onClose,onNext,suspended=false}){
  return <section className="reviewPanel clinicianReview">
  <div className="caseHeader">
  <div><button className="sub deskBack" onClick={close}><ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true"/> Review queue</button>
- <h2>{!suspended&&data?.patient_label||'Case '+id.slice(0,8)}</h2>{!suspended&&data?.patient_label&&<p className="deskMeta">Case {id.slice(0,8)} · Account name</p>}</div>
+ <h1>{!suspended&&data?.patient_label||'Case '+id.slice(0,8)}</h1>{!suspended&&data?.patient_label&&<p className="deskMeta">Case {id.slice(0,8)} · Account name</p>}</div>
  <div className="caseHeaderActions">{!suspended&&data&&<StatusBadge state={data.state} outcome={data.decision?.outcome}/>} {!suspended&&controls}</div>
  </div>
  {notice&&<div role="status" className="clinicalNotice"><CheckCircle2 size={18} aria-hidden="true"/><span>{notice}</span>{data&&['completed','waiting'].includes(data.state)&&onNext&&<button className="sub" onClick={onNext}>Review next case</button>}</div>}{suspended&&<p role="alert">Workspace connection interrupted. Case details are hidden until access is restored. Your unsaved draft remains in this tab.</p>}
@@ -182,6 +182,7 @@ export function ClinicianCase({db,id,onClose,onNext,suspended=false}){
  {(stale||draftConflict)&&canEdit&&<div role="alert" className="clinicalAlert"><AlertCircle size={20} aria-hidden="true"/><div><p>{stale?'Case details changed while you were editing. Review the latest information before submitting.':'A saved draft changed in another session.'}</p>
  {draftConflict?<button className="sub" onClick={()=>{setEdit({...blank,note:draft?.content?.note||'',plan:draft?.content?.plan||planFrom(proposal),version:draft?.case_revision??data.revision,draftRevision:draft?.draft_revision??0,intent:draft?.content?.intent||'approve'});setDirty(false)}}>Load saved draft</button>:<button className="sub" onClick={()=>setEdit(e=>({...e,version:data.revision}))}>Use latest case details</button>}</div></div>}
  <div className="clinicalCase caseWorkspace"><div className="caseContext">
+ {typeof q.answers.notes==='string'&&q.answers.notes.trim()&&<section className="clinicalCard patientNoteCard"><div className="sectionHeading"><MessageSquareText size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Additional note from patient</h3></div><p>{q.answers.notes}</p></section>}
  <section className="clinicalCard contextCard"><div className="sectionHeading"><UserRound size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Case overview</h3></div>
  <dl className="overviewList">{['age','skin','concerns','budget'].map(k=><div key={k}><dt>{core.find(q=>q.id===k).label}</dt><dd>{lines(q,k).join(' · ')||'Not provided'}</dd></div>)}</dl>
  <div className="assessmentBlock"><h4>Platform assessment</h4><p className="deskMeta">Preliminary assessment, not a clinical diagnosis</p><p>{proposal.summary||'No assessment available'}</p></div></section>
@@ -190,9 +191,9 @@ export function ClinicianCase({db,id,onClose,onNext,suspended=false}){
  {!!proposal.holds.length&&<div className="clinicalAlert hold"><ShieldAlert size={20} aria-hidden="true"/><div><b>Review hold</b>{proposal.holds.map((t,i)=><p key={i}>{t}</p>)}</div></div>}
  {!![...proposal.flags,...proposal.precautions].length&&<div className="clinicalAlert caution"><AlertCircle size={20} aria-hidden="true"/><div><b>Review considerations</b>{[...proposal.flags,...proposal.precautions].map((t,i)=><p key={i}>{t}</p>)}</div></div>}
  </section>
- <Disclosure title="Submitted answers" subtitle={core.length+' questions and notes'} icon={ClipboardList}><dl className="overviewList">{core.map(question=><div key={question.id}><dt>{question.label}</dt><dd>{lines(q,question.id).join(' · ')||'Not provided'}</dd></div>)}<div><dt>Additional notes</dt><dd>{q.answers.notes||'None added'}</dd></div></dl></Disclosure>
+ <Disclosure title="Submitted answers" subtitle={core.length+' questions'} icon={ClipboardList}><dl className="overviewList">{core.map(question=><div key={question.id}><dt>{question.label}</dt><dd>{lines(q,question.id).join(' · ')||'Not provided'}</dd></div>)}</dl></Disclosure>
  <Disclosure title="Original recommended routine" subtitle={(proposal.AM.length+proposal.PM.length)+' scheduled steps'} icon={Layers}>{['AM','PM'].map(period=><section key={period}><h4>{period==='AM'?'Morning':'Evening'}</h4>{proposal[period]?.map((p,i)=><p key={p.id}><b>{i+1}. {[p.brand,p.name].filter(Boolean).join(' ')}</b>{p.how&&<span className="routineDetail">{p.how}</span>}</p>)}{!proposal[period]?.length&&<p>No steps proposed.</p>}</section>)}</Disclosure>
- <Disclosure title="Case history" subtitle={(data.events?.length??0)+' updates'} icon={History}>{data.events?.map((e,i)=><div className="answer" key={i}><small>{e.action==='approve'?'Review decision':e.action==='refer'?'Referral':e.action==='question'?'Question to patient':e.action==='reply'?'Patient response':e.action==='assign'?'Assigned':'Review requested'} · {new Date(e.at).toLocaleString('en-IN')}</small>{e.note&&<p>{e.note}</p>}</div>)}</Disclosure>
+ <Disclosure title="Review activity" subtitle={(data.events?.length??0)+' entries · assignments, messages and decisions'} icon={History}>{data.events?.map((e,i)=><div className="answer" key={i}><small>{e.action==='approve'?'Review decision':e.action==='refer'?'Referral':e.action==='question'?'Question to patient':e.action==='reply'?'Patient response':e.action==='assign'?'Assigned':'Review requested'} · {new Date(e.at).toLocaleString('en-IN')}</small>{e.note&&<p>{e.note}</p>}</div>)}</Disclosure>
  </div><div className="caseAction">
  {data.state==='completed'?<section className="clinicalCard"><div className="sectionHeading"><CheckCircle2 size={21} strokeWidth={1.8} aria-hidden="true"/><h3>{data.decision?.outcome==='referred'?'In-person assessment recommended':'Reviewed routine'}</h3></div>
  {data.decision?.signer&&<p>Signed by {data.decision.signer.full_name} · {data.decision.signer.registration}</p>}

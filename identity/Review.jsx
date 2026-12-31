@@ -1,7 +1,8 @@
 import React,{useEffect,useState,useRef} from 'react'
+import {createPortal} from 'react-dom'
 import {core,lines} from '../domain/questions.ts'
-import {ArrowLeft,ArrowRight,RefreshCw,Search,UserRound,FileText} from 'lucide-react'
-import {FieldSelect,StatusBadge} from './clinical-ui.jsx'
+import {ArrowLeft,ArrowRight,RefreshCw,Search,MessageSquareText} from 'lucide-react'
+import {FieldSelect,StatusBadge,ClinicianIdentity,ClinicianProfileMenu} from './clinical-ui.jsx'
 import {ProfessionalProfile,CredentialRequests,ClinicianCase,CaseSummary,TemplateLibrary} from './Dermatologist.jsx'
 
 const status={unrequested:'No review requested',pending:'Awaiting assignment',assigned:'Ready for review',waiting:'Waiting for answers',completed:'Review completed',withdrawn:'Request withdrawn'}
@@ -11,7 +12,7 @@ async function rpc(db,op,args={},endpoint='skn_review'){
  if(error||!data)throw Error('Unavailable')
  return data
 }
-export function useReview(db,sid,filter='all',page=0,search=''){
+export function useReview(db,sid,filter='all',page=0,search='',hideIdle=false){
  const [data,set]=useState(null),[busy,working]=useState(false),[failed,fail]=useState(false)
  const [tick,refresh]=useState(0)
  const lock=useRef(false)
@@ -38,18 +39,18 @@ export function useReview(db,sid,filter='all',page=0,search=''){
    }catch{set(null);fail(true);return false}
    finally{lock.current=false;working(false)}
  }
- const controls=<div className="reviewControls">{!data&&!failed&&<p role="status">Loading review information…</p>}{failed&&<p role="alert">Case unavailable or changed. Refresh before trying again.</p>}
- <button className="sub" disabled={busy} onClick={()=>{fail(false);refresh(x=>x+1)}}><RefreshCw size={16} strokeWidth={1.8} aria-hidden="true"/> Refresh</button></div>
+ const controls=hideIdle&&data&&!failed?null:<div className="reviewControls">{!data&&!failed&&<p role="status">Loading review information…</p>}{failed&&<p role="alert">Case unavailable or changed. Refresh before trying again.</p>}
+ {(!hideIdle||failed)&&<button className="sub" disabled={busy} onClick={()=>{fail(false);refresh(x=>x+1)}}><RefreshCw size={16} strokeWidth={1.8} aria-hidden="true"/> Refresh</button>}</div>
  return {data,busy,send,controls}
 }
 
 export function Staff({db,onRole}){
- const [selected,open]=useState(null)
+ const [selected,open]=useState(null),[caseDirty,setCaseDirty]=useState(false)
  const [filter,setFilter]=useState('all'),[page,setPage]=useState(0)
  const [query,setQuery]=useState(''),[search,setSearch]=useState('')
  const choose=value=>{setFilter(value);setPage(0)}
  const [tab,setTab]=useState('cases')
- const {data,busy,send,controls}=useReview(db,undefined,filter,page,search)
+ const {data,busy,send,controls}=useReview(db,undefined,filter,page,search,true)
  const isReviewer=data?.role==='reviewer'
  const verified=data?.profile?.state==='verified'
  const order={assigned:0,pending:1,waiting:2,completed:3}
@@ -59,13 +60,21 @@ export function Staff({db,onRole}){
  useEffect(()=>{const timer=setTimeout(()=>{setSearch(query.trim());setPage(0)},250);return()=>clearTimeout(timer)},[query])
  useEffect(()=>{if(data&&(!verified||!isReviewer))open(null)},[data?.role,verified])
  const nextCase=filtered.find(c=>c.state==='assigned'&&c.id!==selected)
- if(selected&&(!data||(isReviewer&&verified)))return <div className="surveyBox dermaDesk">{!data&&controls}<ClinicianCase key={selected} db={db} id={selected} suspended={!data} onClose={()=>open(null)} onNext={nextCase?()=>{open(nextCase.id);window.scrollTo(0,0)}:undefined} /></div>
+ function safeNavigate(action){
+  if(selected&&caseDirty&&!confirm('Leave this case without saving your changes?'))return
+  setCaseDirty(false);action()
+ }
+ function changeTab(next){safeNavigate(()=>{open(null);setTab(next);window.scrollTo(0,0)})}
+ const profileMount=document.getElementById('staffProfileMount')
+ const profileMenu=isReviewer&&profileMount?createPortal(<ClinicianProfileMenu profile={data.profile} verified={verified} onProfile={()=>changeTab('profile')} onTemplates={()=>changeTab('templates')} onSignOut={()=>safeNavigate(()=>{open(null);setTab('cases');requestAnimationFrame(()=>document.getElementById('staffLogout').click())})}/>,profileMount):null
+ if(selected&&(!data||(isReviewer&&verified)))return <div className="surveyBox dermaDesk">{profileMenu}{!data&&controls}<ClinicianCase key={selected} db={db} id={selected} suspended={!data} onDirtyChange={setCaseDirty} onClose={()=>{setCaseDirty(false);open(null)}} onNext={nextCase?()=>{open(nextCase.id);window.scrollTo(0,0)}:undefined} /></div>
  return <div className="surveyBox dermaDesk">
- {!isReviewer&&controls}
+ {profileMenu}{!isReviewer&&controls}
  {data?.role==='none'&&<p>Staff access is required. Sign-in alone does not grant access to cases.</p>}
  {isReviewer&&<>
- <div className="deskTitle"><div><h2>{tab==='profile'||!verified?'Professional profile':tab==='templates'?'Template library':'Review queue'}</h2>{verified&&tab==='cases'&&<p className="deskMeta">Manage your assigned cases and completed reviews</p>}</div>
- {verified&&<div className="deskActions">{controls}{tab!=='cases'&&<button className="sub" onClick={()=>setTab('cases')}>Review queue</button>}{tab!=='profile'&&<button className="sub" onClick={()=>setTab('profile')}><UserRound size={17} strokeWidth={1.8} aria-hidden="true"/> My profile</button>}{tab!=='templates'&&<button className="sub" onClick={()=>setTab('templates')}><FileText size={17} strokeWidth={1.8} aria-hidden="true"/> My templates</button>}</div>}{!verified&&controls}</div>
+ <ClinicianIdentity profile={data.profile}/>
+ {verified&&tab!=='cases'&&<button className="sub deskReturn" onClick={()=>changeTab('cases')}><ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true"/> Back to cases</button>}
+ <div className="deskTitle"><div><h2>{tab==='profile'||!verified?'Professional profile':tab==='templates'?'Response templates':'Review queue'}</h2></div>{controls}</div>
  {(!verified||tab==='profile')?<ProfessionalProfile key={data.profile?.revision??0} profile={data.profile} save={details=>derma('profile_save',{details,revision:data.profile?.revision??0})} busy={busy}/>:tab==='templates'?<TemplateLibrary templates={data.templates||[]} busy={busy} save={value=>derma(value.id?'template_update':'template_save',value)} remove={id=>derma('template_delete',{id})}/>:<>
  <CaseSummary counts={data.counts} choose={choose} filter={filter}/>
  <div className="queueFilter"><label>Search cases<span className="clinicalSearch"><Search size={18} strokeWidth={1.8} aria-hidden="true"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Patient name or case ID" maxLength={80}/></span></label><span className="deskMeta">{data.total??data.cases.length} {(data.total??data.cases.length)===1?'case':'cases'}</span></div>
@@ -82,7 +91,7 @@ export function Staff({db,onRole}){
  {isReviewer&&filtered.length>0&&<div className="caseListHeader" aria-hidden="true"><span>Patient</span><span>Concern</span><span>Status</span><span>Last updated</span><span/></div>}
  {filtered.map(c=><section key={c.id} className={'dermaCaseRow'+(isReviewer?' reviewerRow':'')}>
  {isReviewer?<><div className="casePatient"><b>{c.patient_label||'Case '+c.id.slice(0,8)}</b><p>Case {c.id.slice(0,8)}</p></div>
- <div className="caseConcern">{c.concerns?.join(' · ')||'Not specified'}</div>
+ <div className="caseConcern"><span>{c.concerns?.join(' · ')||'Not specified'}</span>{c.has_note&&<span className="patientNoteFlag"><MessageSquareText size={15} strokeWidth={1.8} aria-hidden="true"/> Additional note</span>}</div>
  <div className="caseState"><StatusBadge state={c.state} outcome={c.outcome} overdue={c.overdue}/></div>
  <div className="caseDate"><time dateTime={c.changed_at}>{new Date(c.changed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</time><p>{new Date(c.changed_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</p></div></>:<div><b>{status[c.state]}</b><p>Case {c.id.slice(0,8)} · {new Date(c.changed_at).toLocaleString('en-IN')}</p></div>}
  {data.role==='admin'?['pending','assigned','waiting'].includes(c.state)&&!!data.roster?.length&&<form key={c.revision} onSubmit={e=>{
@@ -94,7 +103,7 @@ export function Staff({db,onRole}){
  {data.roster.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
  </FieldSelect></label>
  <button disabled={busy}>{c.reviewer?'Reassign':'Assign'}</button>
- </form>:<button className="sub" onClick={()=>{open(c.id);window.scrollTo(0,0)}}>{c.state==='completed'||c.state==='waiting'?'View case':'Open case'}</button>}
+ </form>:<button className="sub" onClick={()=>{setCaseDirty(false);open(c.id);window.scrollTo(0,0)}}>{c.state==='completed'||c.state==='waiting'?'View case':'Open case'}</button>}
  </section>)}
  {(page>0||(data.total??0)>25)&&<div className="queuePages"><button className="sub" disabled={page===0||busy} onClick={()=>setPage(p=>p-1)}><ArrowLeft size={16} aria-hidden="true"/> Previous</button><span>Page {page+1} of {Math.ceil(data.total/25)}</span><button className="sub" disabled={(page+1)*25>=data.total||busy} onClick={()=>setPage(p=>p+1)}>Next <ArrowRight size={16} aria-hidden="true"/></button></div>}
  </>}
