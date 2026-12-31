@@ -47,5 +47,5 @@ export function Report({db,id}){
      <Notes items={r.precautions}/>
    </>}
  </section>
- return <><Review db={db} id={id} report={r} onStatus={setReviewState}/>{reviewState==='completed'?<details className="originalRoutine"><summary>Original recommendations</summary>{preliminary}</details>:preliminary}{!r.holds.length&&(r.AM.length>0||r.PM.length>0)&&<ApplyRoutine db={db} id={id}/>}</>
+ return <><Review db={db} id={id} report={r} onStatus={setReviewState}/>{reviewState===undefined||reviewState==='referred'?null:reviewState==='completed'?<details className="originalRoutine"><summary>Original recommendations</summary>{preliminary}</details>:preliminary}{reviewState!==undefined&&reviewState!=='referred'&&!r.holds.length&&(r.AM.length>0||r.PM.length>0)&&<ApplyRoutine db={db} id={id}/>}</>
 }

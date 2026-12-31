@@ -1,14 +1,15 @@
 import React,{useEffect,useState,useRef} from 'react'
 import {core,lines} from '../domain/questions.ts'
+import {ProfessionalProfile,CredentialRequests,ClinicianCase,CaseSummary,TemplateLibrary} from './Dermatologist.jsx'
 
 const status={unrequested:'No review requested',pending:'Awaiting assignment',assigned:'Ready for review',waiting:'Waiting for answers',completed:'Review completed',withdrawn:'Request withdrawn'}
-const actions={request:'Review requested',assign:'Reviewer assigned',question:'Reviewer question',reply:'User response',approve:'Review decision',withdraw:'Sharing withdrawn'}
-async function rpc(db,op,args={}){
- const {data,error}=await db.rpc('skn_review',{op,...args})
+const actions={request:'Review requested',assign:'Reviewer assigned',question:'Reviewer question',reply:'User response',approve:'Review decision',refer:'In-person assessment recommended',withdraw:'Sharing withdrawn'}
+async function rpc(db,op,args={},endpoint='skn_review'){
+ const {data,error}=await db.rpc(endpoint,endpoint==='skn_derma'?{op,args}:{op,...args})
  if(error||!data)throw Error('Unavailable')
  return data
 }
-function useReview(db,sid){
+export function useReview(db,sid,filter='all',page=0){
  const [data,set]=useState(null),[busy,working]=useState(false),[failed,fail]=useState(false)
  const [tick,refresh]=useState(0)
  const lock=useRef(false)
@@ -17,7 +18,7 @@ function useReview(db,sid){
    async function load(){
      const n=++seq
      try{
-       const result=await rpc(db,sid?'view':'queue',sid?{sid}:{})
+       const result=await rpc(db,sid?'view':'queue',sid?{sid}:{rev:page,msg:filter})
        if(active&&n===seq){set(result);fail(false)}
      }catch{if(active&&n===seq){set(null);fail(true)}}
    }
@@ -25,13 +26,13 @@ function useReview(db,sid){
    const timer=setInterval(load,30000)
    window.addEventListener('focus',load)
    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',load)}
- },[db,sid,tick])
- async function send(op,args={}){
+ },[db,sid,tick,filter,page])
+ async function send(op,args={},endpoint='skn_review'){
    if(lock.current||busy||!data)return false
    lock.current=true;working(true)
    try{
-     await rpc(db,op,{...(sid?{sid,rev:data.revision}:{}),...args})
-     set(null);fail(false);refresh(x=>x+1);return true
+     const result=await rpc(db,op,{...(sid?(endpoint==='skn_derma'?{sid,revision:data.revision}:{sid,rev:data.revision}):{}),...args},endpoint)
+     set(null);fail(false);refresh(x=>x+1);return result
    }catch{set(null);fail(true);return false}
    finally{lock.current=false;working(false)}
  }
@@ -42,24 +43,39 @@ function useReview(db,sid){
 
 export function Staff({db,onRole}){
  const [selected,open]=useState(null)
- const [filter,choose]=useState('all')
- const {data,busy,send,controls}=useReview(db)
+ const [filter,setFilter]=useState('all'),[page,setPage]=useState(0)
+ const choose=value=>{setFilter(value);setPage(0)}
+ const [tab,setTab]=useState('cases')
+ const {data,busy,send,controls}=useReview(db,undefined,filter,page)
+ const isReviewer=data?.role==='reviewer'
+ const verified=data?.profile?.state==='verified'
  const filtered=data?.cases?.filter(c=>filter==='all'||c.state===filter)??[]
+ const derma=(op,args)=>send(op,args,'skn_derma')
  useEffect(()=>{if(data?.role)onRole?.(data.role)},[data?.role])
- return <div className="surveyBox">
+ useEffect(()=>{if(data&&(!verified||!isReviewer))open(null)},[data?.role,verified])
+ if(selected&&(!data||(isReviewer&&verified)))return <div className="surveyBox dermaDesk">{!data&&controls}<ClinicianCase key={selected} db={db} id={selected} suspended={!data} onClose={()=>open(null)} /></div>
+ return <div className="surveyBox dermaDesk">
  {controls}
  {data?.role==='none'&&<p>Staff access is required. Sign-in alone does not grant access to cases.</p>}
- {data?.cases&&<>
- <h2>{data.role==='admin'?'Assignments':'Your cases'}</h2>
+ {isReviewer&&<>
+ <div className="deskTitle"><div><h2>{data.profile?.details?.full_name||'Your professional profile'}</h2>{verified&&<p className="deskMeta">Verified dermatologist</p>}</div>
+ {verified&&<div className="deskActions">{tab!=='cases'&&<button className="sub" onClick={()=>setTab('cases')}>Review queue</button>}{tab!=='profile'&&<button className="sub" onClick={()=>setTab('profile')}>My profile</button>}{tab!=='templates'&&<button className="sub" onClick={()=>setTab('templates')}>My templates</button>}</div>}</div>
+ {(!verified||tab==='profile')?<ProfessionalProfile key={data.profile?.revision??0} profile={data.profile} save={details=>derma('profile_save',{details,revision:data.profile?.revision??0})} busy={busy}/>:tab==='templates'?<TemplateLibrary templates={data.templates||[]} busy={busy} save={value=>derma(value.id?'template_update':'template_save',value)} remove={id=>derma('template_delete',{id})}/>:<>
+ <CaseSummary counts={data.counts} choose={choose} filter={filter}/>
+ <div className="deskTitle"><h3>Your cases</h3><span className="deskMeta">{data.total??data.cases.length} {(data.total??data.cases.length)===1?'case':'cases'}</span></div>
+ </>}
+ </>}
+ {data?.role==='admin'&&<><CredentialRequests profiles={data.profileRequests||[]} busy={busy} verify={(profile,state,note)=>derma('profile_verify',{user_id:profile.user_id,revision:profile.revision,state,note})}/><h2>Assignments</h2></>}
+ {(data?.role==='admin'||(isReviewer&&verified&&tab==='cases'))&&<>
  <label>View cases<select value={filter} onChange={e=>choose(e.target.value)}>
- <option value="all">All recent cases</option>
+ <option value="all">All cases</option>
  {['pending','assigned','waiting','completed'].map(k=><option key={k} value={k}>{status[k]}</option>)}
  </select></label>
- {!filtered.length&&<p role="status">{data.cases.length?'No cases match this filter.':'No cases available.'}</p>}
+ {!filtered.length&&<p role="status">{filter!=='all'?'No cases match this filter.':'No cases available.'}</p>}
  {data.role==='admin'&&!data.roster?.length&&<p role="status">No reviewers are available for assignment.</p>}
- {filtered.map(c=><section key={c.id} className="previewStep">
- <b>{status[c.state]}</b>
- <p>Case {c.id.slice(0,8)} · {new Date(c.changed_at).toLocaleString('en-IN')}</p>
+ {filtered.map(c=><section key={c.id} className="dermaCaseRow">
+ <div><b>{c.patient_label||status[c.state]}</b>{c.patient_label&&<p>{status[c.state]}</p>}{c.overdue&&<span className="overdueLabel">Overdue</span>}
+ <p>Case {c.id.slice(0,8)} · {new Date(c.changed_at).toLocaleString('en-IN')}</p></div>
  {data.role==='admin'?['pending','assigned','waiting'].includes(c.state)&&!!data.roster?.length&&<form key={c.revision} onSubmit={e=>{
    e.preventDefault()
    send('assign',{sid:c.id,rev:c.revision,target_id:new FormData(e.target).get('target')})
@@ -69,8 +85,9 @@ export function Staff({db,onRole}){
  {data.roster.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
  </select></label>
  <button disabled={busy}>{c.reviewer?'Reassign':'Assign'}</button>
- </form>:selected===c.id?<><button className="sub" onClick={()=>open(null)}>Close case</button><Review db={db} id={c.id} staff/></>:<button onClick={()=>open(c.id)}>Open case</button>}
+ </form>:<button className="sub" onClick={()=>{open(c.id);window.scrollTo(0,0)}}>Open case</button>}
  </section>)}
+ {(data.total??0)>25&&<div className="queuePages"><button className="sub" disabled={page===0||busy} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page+1} of {Math.ceil(data.total/25)}</span><button className="sub" disabled={(page+1)*25>=data.total||busy} onClick={()=>setPage(p=>p+1)}>Next</button></div>}
  </>}
  </div>
 }
@@ -79,7 +96,7 @@ export function Review({db,id,staff=false,report,onStatus}){
  const {data,busy,send,controls}=useReview(db,id)
  const [note,write]=useState(''),[removed,remove]=useState([]),[editedRevision,setRevision]=useState(null)
  const stale=!!data&&editedRevision!==null&&editedRevision!==data.revision&&!!(note.trim()||removed.length)
- useEffect(()=>{if(data?.state)onStatus?.(data.state)},[data?.state])
+ useEffect(()=>{onStatus?.(data?.decision?.outcome==='referred'?'referred':data?.state)},[data?.state,data?.decision?.outcome])
  useEffect(()=>{
    if(!note.trim()&&!removed.length)return
    const block=e=>{e.preventDefault();e.returnValue=true}
@@ -99,15 +116,16 @@ export function Review({db,id,staff=false,report,onStatus}){
 function Case({data,busy,send,staff,report,note,write,removed,remove,stale}){
  const [agree,consent]=useState(false)
  const {state,events=[],details}=data
- const r=details?.report||report
+ const r=data.decision?.report||details?.report||report
  const approved=events.find(e=>e.action==='approve')
- const selected=approved?.removed||removed
+ const selected=data.decision?.report?[]:approved?.removed||removed
  if(staff&&(!details||!r))return <p role="alert">Case details are unavailable.</p>
  const items=r?[...new Map([...r.AM,...r.PM].map(x=>[String(x.id),x])).values()]:[]
  const canDecide=staff&&state==='assigned'
  const canReply=!staff&&state==='waiting'
  return <fieldset disabled={busy} className={staff?'clinicalCase':'patientCase'}>
- <b className="caseStatus">{status[state]}</b>
+ <b className="caseStatus">{data.decision?.outcome==='referred'?'In-person assessment recommended':status[state]}</b>
+ {data.decision?.signer&&<div className="signedReview"><strong>{data.decision.signer.full_name}</strong><p>{data.decision.signer.qualification} · {data.decision.signer.specialty}</p><p>{data.decision.signer.council} · Registration {data.decision.signer.registration}</p><p>{data.decision.signer.clinic} · {data.decision.signer.contact}</p><small>Signed {new Date(data.decision.at).toLocaleString('en-IN')}</small></div>}
  <div className="caseContext">
  {!staff&&state==='unrequested'&&<>
  <label><input type="checkbox" checked={agree} onChange={e=>consent(e.target.checked)}/> I agree to share my questionnaire, report and follow-up messages with the assigned reviewer.</label>
@@ -118,10 +136,10 @@ function Case({data,busy,send,staff,report,note,write,removed,remove,stale}){
  {[...r.holds,...r.flags,...r.precautions].map((t,i)=><p key={i}>{t}</p>)}</details>}
  {events.map((e,i)=><div key={i} className="answer"><small>{actions[e.action]} · {new Date(e.at).toLocaleString('en-IN')}</small>{e.note&&<p>{e.note}</p>}</div>)}
  </div><div className="caseAction">
- {(staff||approved)&&r&&<>
+ {(staff||approved)&&r&&data.decision?.outcome!=='referred'&&<>
  <h3>{approved?'Reviewed routine':'Proposed routine'}</h3>
  {['AM','PM'].map(period=><div key={period}><b>{period}</b>
- {r[period].filter(p=>!selected.includes(String(p.id))).map(p=><p key={p.id}>{[p.brand,p.name].filter(Boolean).join(' ')}{p.how?' · '+p.how:''}</p>)}
+ {r[period].filter(p=>!selected.includes(String(p.id))).map(p=><p key={p.id}>{[p.brand,p.name].filter(Boolean).join(' ')}{p.how?' · '+p.how:''}{p.precaution?' · '+p.precaution:''}</p>)}
  {!r[period].some(p=>!selected.includes(String(p.id)))&&<p>No steps scheduled.</p>}</div>)}
  {approved&&items.filter(p=>selected.includes(String(p.id))).map(p=><p key={p.id}>Removed · {p.name}</p>)}
  </>}

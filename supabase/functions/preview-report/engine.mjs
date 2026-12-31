@@ -26,8 +26,14 @@ export function generate(row,items){
    return {...step,brand:product.brand,name:product.name,size:product.size,
      price:product.price_inr,why:option.why,cautions:option.precautions}
  })
+ const alternatives=r.holds.length?[]:r.alternatives.map(option=>{
+   const product=items[option.id]
+   if(!product)throw Error('Missing product')
+   return {...option,brand:product.brand,name:product.name,size:product.size,
+     price:product.price_inr,ingredients:product.ingredients,cautions:option.precautions}
+ })
  const text=r.summary.replace(/^,\s*/,'')
  return {stage:r.stage,engine:r.engine,summary:text.charAt(0).toUpperCase()+text.slice(1),
-   flags:r.flags,holds:r.holds,precautions:r.holds.length?[]:r.precautions,
+   flags:r.flags,holds:r.holds,alternatives,precautions:r.holds.length?[]:r.precautions,
    AM:routine.filter(x=>x.when.includes('AM')),PM:routine.filter(x=>x.when.includes('PM'))}
 }

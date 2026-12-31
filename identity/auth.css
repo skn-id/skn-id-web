@@ -127,3 +127,93 @@ body .emptyPeriod,body .trackerTimezone{color:var(--authSub)}
  body:not(:has(#account:not([hidden]),#guest:not([hidden]))) #title{margin-top:auto}
  body:not(:has(#account:not([hidden]),#guest:not([hidden]))) .developmentNotice{margin-top:auto;padding-top:13px}
 }
+
+/* Dermatologist desk: a calm clinical workspace rather than a stack of marketing cards. */
+body .dermaDesk{border-top:0;padding-top:0}
+body .deskTitle{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:28px 0 12px}
+body .deskTitle h2,body .deskTitle h3{margin:0}
+body .deskTitle button,body .deskBack{width:auto;padding:10px 16px;flex:none}
+body .deskMeta{color:var(--authSub);font-size:13px;line-height:1.5;margin:6px 0}
+body .caseSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--authLine);border-radius:12px;overflow:hidden;margin:24px 0 32px}
+body .caseSummary button{display:flex;align-items:flex-start;flex-direction:column;gap:10px;text-align:left;margin:0;background:var(--authBg);color:var(--authInk);border:0;border-right:1px solid var(--authLine);border-radius:0;padding:18px;font-weight:450}
+body .caseSummary button:last-child{border-right:0}
+body .caseSummary button[aria-pressed=true]{background:var(--authCard);box-shadow:inset 0 -3px var(--authInk)}
+body .caseSummary button b{font:550 38px/1 Archivo,sans-serif}
+body .caseSummary button span{font-size:14px}
+body .dermaCaseRow{border-bottom:1px solid var(--authLine);padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:18px}
+body .dermaCaseRow p{font-size:13px;color:var(--authSub);margin:5px 0 0}
+body .dermaCaseRow button{width:auto;flex:none;padding:10px 16px;margin:0}
+body .dermaCaseRow form{width:min(100%,300px)}
+body .overdueLabel{margin-left:12px;font-size:12px;color:var(--authSub);font-weight:600}
+body .professionalProfile{max-width:720px;margin:24px 0}
+body .profileGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+body .profileGrid label{font-size:14px;font-weight:550}
+body .profileGrid input,.dermaDesk .templateSection input,.dermaDesk .decisionStep input{display:block;width:100%;margin:6px 0 0;min-height:48px}
+body .dermaDesk dl{margin:10px 0 24px}
+body .dermaDesk dl div{padding:12px 0;border-bottom:1px solid var(--authLine)}
+body .dermaDesk dt{font-size:13px;color:var(--authSub);margin-bottom:4px}
+body .dermaDesk dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+body .credentialRequests details{border-bottom:1px solid var(--authLine);padding:12px 0}
+body .credentialRequests summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:550}
+body .clinicianReview{margin:0;border-top:0}
+body .clinicianReview h2{margin:18px 0 8px}
+body .clinicianReview h3{font-size:22px;margin:24px 0 10px}
+body .clinicianReview .clinicalCase{align-items:start;margin-top:16px}
+body .clinicalFlags{background:var(--authCard);border-left:3px solid var(--authInk);padding:10px 14px;margin:18px 0}
+body .clinicalFlags p{margin:6px 0}
+body .decisionStep{border-bottom:1px solid var(--authLine);padding:12px 0 18px}
+body .decisionStep label{font-size:14px;font-weight:500}
+body .decisionStep textarea,body .templateSection textarea{resize:vertical}
+body .templateSection{margin-top:22px;padding-top:15px;border-top:1px solid var(--authLine)}
+body .templateSection h4{font-size:18px;margin:0 0 8px}
+body .templateSelect{display:grid;grid-template-columns:1fr;gap:4px}
+body .savedTemplate{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--authLine);padding:7px 0}
+body .savedTemplate button{width:auto;padding:10px 14px;margin:0}
+body .decisionButtons{display:grid;gap:6px}
+body .decisionButtons button{margin:0}
+body .signedReview{padding:12px 0;border-bottom:1px solid var(--authLine)}
+@media(max-width:600px){
+ body .deskTitle{align-items:flex-start;flex-wrap:wrap}
+ body .caseSummary button{padding:12px 10px;gap:8px}
+ body .caseSummary button span{font-size:12px}
+ body .caseSummary button b{font-size:30px}
+ body .profileGrid{grid-template-columns:1fr}
+ body .dermaCaseRow{flex-wrap:wrap}
+ body .dermaCaseRow form{width:100%}
+}
+body .queuePages{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0}
+body .queuePages button{width:auto;margin:0;padding:8px 14px}
+body .identityHeaderActions{display:flex;align-items:center;gap:14px}
+body .identityHeaderActions #staffLogout{width:auto;margin:0;padding:9px 14px}
+body.staffWorkspace:has(#account:not([hidden])) main{max-width:1360px;padding-block:28px}
+body.staffWorkspace:has(#account:not([hidden])) article{max-width:1120px}
+body.staffWorkspace #account>.accountLinks,body.staffWorkspace #logout{display:none}
+body.staffWorkspace #title{margin-top:24px}
+body.staffWorkspace .reviewControls{margin:4px 0 12px}
+body.staffWorkspace .deskTitle{margin:14px 0 12px}
+body.staffWorkspace .dermaDesk{margin:8px 0 20px}
+body.staffWorkspace .clinicianReview .clinicalCase{grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:32px}
+body.staffWorkspace .clinicianReview .caseAction{padding-left:32px}
+body.staffWorkspace .templateSelect{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+body.staffWorkspace .templateSelect button{width:auto;padding:10px 16px;margin:0 0 10px}
+body.staffWorkspace .manageTemplates{border:0;text-decoration:underline;width:auto;padding:8px 0;margin:0}
+body.staffWorkspace .decisionButtons{grid-template-columns:1fr 1fr;gap:8px}
+body.staffWorkspace .decisionButtons button:nth-child(n+3){grid-column:1/-1}
+@media(max-width:740px) {
+ body.staffWorkspace:has(#account:not([hidden])) main{padding:18px 20px 32px}
+ body.staffWorkspace .clinicianReview .clinicalCase{grid-template-columns:1fr;gap:14px}
+ body.staffWorkspace .clinicianReview .caseAction{padding-left:0}
+ body.staffWorkspace .templateSelect{grid-template-columns:1fr}
+ body.staffWorkspace .templateSelect button{width:100%}
+ body.staffWorkspace .decisionButtons{grid-template-columns:1fr}
+}
+
+body .deskActions{display:flex;flex-wrap:wrap;gap:8px}
+body .templateLibrary{max-width:720px}
+body .templateLibrary input{display:block;width:100%;margin:6px 0 0;min-height:48px}
+body .templateActions{display:flex;gap:7px;flex:none}
+body .savedTemplate{gap:12px}
+body .starterLibrary{padding:12px 0;border-top:1px solid var(--authLine)}
+body .starterLibrary summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+body .starterLibrary p{white-space:pre-wrap;color:var(--authSub)}
+@media(max-width:480px){body .savedTemplate{flex-wrap:wrap}body .templateActions{width:100%}}

@@ -16,7 +16,7 @@ export function ApplyRoutine({db,id}){
      if(!day){
        const current=await tracker(db)
        if(current.done.length){say('Today already has completed steps. Keep this plan or uncheck them before replacing it.');return}
-       set(current);say('Use this routine for today and future days? This replaces the current plan and resets its schedule. Products removed in a completed review are excluded.')
+       set(current);say('Use this routine for today and future days? This replaces the current plan and resets its schedule. If your review is complete, the signed routine will be applied.')
      }else{
        await tracker(db,'apply',day.today,day.revision,{id})
        set(null);say('Routine saved. Open Daily tracker to see your plan or set reminders.')
@@ -39,7 +39,7 @@ function ReminderButton({owner,t,failed,rest}){
  const dialog=useRef(null)
  const [open,toggle]=useState(false)
  const [message,say]=useState('')
- const due=period=>!failed&&t.day===t.today&&t.today===indiaDay(Date.now())&&
+ const due=period=>!failed&&!t.clinical_referral&&t.day===t.today&&t.today===indiaDay(Date.now())&&
    t.steps.some(s=>s.period===period&&!rest(s)&&!t.done.includes(s.key))
  const model=useReminders('skn-'+owner+'-routine-alerts',{AM:due('AM'),PM:due('PM')},say)
  return <><button className="sub" aria-label="Routine reminders" onClick={()=>{toggle(true);dialog.current.showModal()}}><Bell size={18}/> Routine reminders</button>
@@ -108,6 +108,7 @@ export function Tracker({db,owner}){
  }
  return <section className="surveyBox tracker">
  <p className="trackerTimezone">India time</p>
+ {t.clinical_referral&&<p role="alert">Your dermatologist recommended an in-person assessment for the report behind this routine. New routine checks and reminders are paused. You can still record how your skin feels and view earlier activity.</p>}
  <ReminderButton owner={owner} t={t} failed={failed} rest={rest}/>
  <p role="status">{message}</p>
  {failed&&<button onClick={()=>navigate(t.day)}>Reload saved version</button>}
@@ -133,10 +134,10 @@ export function Tracker({db,owner}){
  {t.steps.filter(s=>s.period===period).map(s=>{
    const done=t.done.includes(s.key)
    return <div key={s.key} className="previewStep">
-   <label><input type="checkbox" disabled={!today||!!rest(s)} checked={done} onChange={()=>sync(done?'uncheck':'check',{key:s.key})}/>{s.name}</label>
+   <label><input type="checkbox" disabled={!today||!!rest(s)||(t.clinical_referral&&!done)} checked={done} onChange={()=>sync(done?'uncheck':'check',{key:s.key})}/>{s.name}</label>
    <small>{s.category} · {rest(s)?'Rest day':s.anchor?'Alternate days':'Daily'}</small>
    <p>{s.how}</p>
-   {today&&<button className="sub" onClick={()=>sync(s.anchor?'daily':'alternate',{key:s.key})}>{s.anchor?'Switch to daily':'Every other day from today'}</button>}
+   {today&&!t.clinical_referral&&<button className="sub" onClick={()=>sync(s.anchor?'daily':'alternate',{key:s.key})}>{s.anchor?'Switch to daily':'Every other day from today'}</button>}
    </div>
  })}
  </div>)}

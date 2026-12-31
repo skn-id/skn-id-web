@@ -90,6 +90,8 @@ else {
  async function refresh(){
    // Close private content before any asynchronous session or routing check.
    el('account').hidden=true
+   document.body.classList.remove('staffWorkspace')
+   el('staffLogout').hidden=true
    stopSurvey?.();stopSurvey=undefined
    el('retryAccount').hidden=false
    el('workspace').hidden=true
@@ -132,6 +134,7 @@ else {
      } catch {nav.hidden=true}
    }
    if(staff||tracking){
+     if(staff){document.body.classList.add('staffWorkspace');el('staffLogout').hidden=false}
      el('retryAccount').hidden=true
      el('account').hidden=false
      stopSurvey?.()
@@ -191,7 +194,9 @@ else {
    el('profilePanel').open=false
    say('Profile saved.')
  })
- bind('logout',async()=>{check(await auth.signOut({scope:'local'}));location.replace('/')})
+ async function logout(){check(await auth.signOut({scope:'local'}));location.replace('/')}
+ bind('logout',logout)
+ bind('staffLogout',logout)
  auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){guest.clear();stopSurvey?.();stopSurvey=undefined;el('display').value='';el('account').hidden=true;el('login').hidden=false;say('Signed out.')}})
  run(async()=>{
    const callback = new URL(location.href)

@@ -38,9 +38,12 @@ try{
  const user={id:'00000000-0000-4000-8000-000000000001',email:'a@example.com'}
  let saved=null,record=null,staff='none',state='unrequested',revision=0, rosterReady=true, failView=false, failUser=false
  const events=[]
+ let dermaProfile=null,draft=null,decision=null,templates=[]
+ const credentials={full_name:'Dr Fixture Reviewer',qualification:'Fictional medical qualification',specialty:'Dermatology',council:'Fixture council',registration:'FICTIONAL-1',clinic:'Fixture clinic, Bengaluru',contact:'derma@example.com',languages:'English'}
+ const profileLabels=['Full professional name','Medical qualifications','Specialty','Medical council','Registration number','Clinic or hospital and location','Professional contact details','Languages spoken']
  const today='2026-12-02'
  const tracker={today,day:today,revision:0,steps:[],done:[],saved:[],feeling:'',notes:'',days:[{date:'2026-12-01',completed:0,due:0},{date:today,completed:0,due:0}]}
- const report={stage:'preliminary',holds:[],flags:[],precautions:[],AM:[{id:1,name:'Fixture cleanser',price:580.5}],PM:[]}
+ const report={stage:'preliminary',holds:[],flags:[],precautions:[],summary:'Fictional preliminary assessment',AM:[{id:1,name:'Fixture cleanser',category:'Cleanser',when:'AM',how:'Original fictional directions',price:580.5}],PM:[],alternatives:[{id:1,name:'Fixture cleanser',category:'Cleanser',how:'Original fictional directions',price:580.5},{id:2,name:'Alternate fixture cleanser',category:'Cleanser',how:'Alternate fictional directions',price:300}]}
  await p.context().route('https://fixture.invalid/**',async route=>{
   const r=route.request(),path=new URL(r.url()).pathname
   let json={}
@@ -66,8 +69,12 @@ try{
   }
   if(path==='/rest/v1/rpc/skn_review'){
    const {op,msg,rev,omit}=r.postDataJSON()
-   if(op==='queue')json={role:staff,...(staff==='none'?{}:{cases:[{id:'dev',revision,state,reviewer:revision>1?'reviewer':null,changed_at:new Date().toISOString()}],roster:rosterReady?[{label:'Test staff',id:'reviewer'}]:[]})}
-   else if(op==='view'){ if(failView)return route.fulfill({status:503,json:{message:'Unavailable'}});json={state,revision,events,details:staff==='reviewer'?{answers:record.answers,confirmed:[],report}:null} }
+   if(op==='queue'){
+    const available=staff==='admin'||(staff==='reviewer'&&dermaProfile?.state==='verified')
+    const cases=available&&(!msg||msg==='all'||msg===state)?[{id:'dev',revision,state,reviewer:revision>1?'reviewer':null,changed_at:new Date().toISOString(),patient_label:staff==='reviewer'?'Fixture patient':null}]:[]
+    json={role:staff,...(staff==='none'?{}:{cases,total:cases.length,counts:{assigned:Number(state==='assigned'),waiting:Number(state==='waiting'),completed:Number(state==='completed')},profile:staff==='reviewer'?dermaProfile:null,templates:staff==='reviewer'?templates:[],profileRequests:staff==='admin'&&dermaProfile?[dermaProfile]:[],roster:rosterReady&&dermaProfile?.state==='verified'?[{label:'Test staff',id:'reviewer'}]:[]})}
+   }
+   else if(op==='view'){ if(failView)return route.fulfill({status:503,json:{message:'Unavailable'}});json={state,revision,events,decision,details:staff==='reviewer'&&dermaProfile?.state==='verified'?{answers:record.answers,confirmed:[],report}:null,...(staff==='reviewer'?{draft,templates,patient_label:'Fixture patient'}:{})} }
    else{
     if(op!=='request')assert.equal(rev,revision)
     state={request:'pending',assign:'assigned',question:'waiting',reply:'assigned',approve:'completed'}[op]
@@ -75,6 +82,16 @@ try{
     events.push({action:op,note:msg,removed:omit,at:new Date().toISOString()})
     json={state,revision}
    }
+  }
+  if(path==='/rest/v1/rpc/skn_derma'){
+   const {op,args}=r.postDataJSON()
+   if(op==='profile_save'){assert.equal(staff,'reviewer');assert.deepEqual(args.details,credentials);dermaProfile={user_id:'reviewer',details:args.details,revision:1,state:'pending'};json={state:'pending',revision:1}}
+   if(op==='profile_verify'){assert.equal(staff,'admin');assert.equal(args.state,'verified');assert.ok(args.note);dermaProfile={...dermaProfile,state:'verified',revision:2};json={state:'verified',revision:2}}
+   if(op==='template_save'){templates.push({id:1,title:args.title,body:args.body,updated_at:new Date().toISOString()});json={saved:true}}
+   if(op==='template_update'){templates=templates.map(x=>x.id===args.id?{...x,title:args.title,body:args.body,updated_at:new Date().toISOString()}:x);json={saved:true}}
+   if(op==='template_delete'){templates=templates.filter(x=>x.id!==args.id);json={deleted:true}}
+   if(op==='draft_save'){assert.equal(args.revision,revision);assert.equal(args.draft_revision,draft?.draft_revision??0);draft={case_revision:revision,draft_revision:(draft?.draft_revision??0)+1,content:args.content};json={draft_revision:draft.draft_revision,saved:true}}
+   if(op==='approve'){assert.equal(args.revision,revision);assert.ok(!args.note.includes('{{'));assert.equal(args.plan[0].id,'2');assert.equal(args.plan[0].when,'PM');assert.equal(args.plan[0].how,'Changed fictional instructions');state='completed';revision++;decision={outcome:'approved',report:{AM:[],PM:[{...report.alternatives[1],how:args.plan[0].how}]},signer:credentials,at:new Date().toISOString()};events.push({action:op,note:args.note,at:decision.at});draft=null;json={state,revision}}
   }
   if(path==='/rest/v1/preview_products')json=[{id:1,name:'Fixture cleanser',brand:'Fixture',size:'50 ml'}]
   if(path==='/rest/v1/rpc/skn_tracker'){
@@ -174,6 +191,16 @@ try{
  assert(await p.locator('#workspace').isHidden())
  await p.goto('http://127.0.0.1:5188/reviewer')
  await p.getByText(/Staff access is required/).waitFor()
+ staff='reviewer'
+ await p.reload()
+ await button('Submit credentials').waitFor()
+ assert.equal(await button('Open case').count(),0)
+ await audit('derma-profile-empty')
+ for(const [i,field] of Object.keys(credentials).entries())await p.getByLabel(profileLabels[i],{exact:true}).fill(credentials[field])
+ await button('Submit credentials').click()
+ await p.getByText('Awaiting credential verification',{exact:true}).waitFor()
+ assert.equal(await button('Open case').count(),0)
+ await audit('derma-profile-pending')
  staff='admin'
  rosterReady=false
  await p.reload()
@@ -185,23 +212,55 @@ try{
  await audit('admin-filter-empty')
  rosterReady=true
  await p.reload()
+ await p.getByText(/Dr Fixture Reviewer · Awaiting verification/).click()
+ await p.getByRole('checkbox',{name:/I checked these credentials/}).check()
+ await p.getByLabel('Verification note').fill('Fictional verification record')
+ await button('Verify credentials').click()
+ await p.getByText(/Dr Fixture Reviewer · Verified/).waitFor()
  await p.locator('select[name=target]').selectOption('reviewer')
  await button('Assign').click()
  await button('Reassign').waitFor()
  staff='reviewer'
  await p.reload()
+ await button('My profile').click()
+ await p.getByText('Credentials verified',{exact:true}).waitFor()
+ await audit('derma-verified-profile')
+ await button('My templates').click()
+ await p.getByLabel('Template name').fill('Fixture structure')
+ await p.getByLabel('Reusable response').fill('Reusable fictional wording')
+ await button('Save template').click()
+ await p.getByText('Fixture structure',{exact:true}).waitFor()
+ await button('Edit').click()
+ await p.getByLabel('Template name').fill('Revised fixture structure')
+ await button('Update template').click()
+ await p.getByText('Revised fixture structure',{exact:true}).waitFor()
+ await audit('derma-template-library')
+ await button('Review queue').click()
+ await button('Open case').waitFor()
+ await audit('derma-case-queue')
  await button('Open case').click()
- await p.locator('textarea').waitFor()
+ const decisionNote=p.getByLabel('Question or decision note',{exact:true})
+ await decisionNote.waitFor()
  await audit('reviewer-case')
- await p.locator('textarea').fill('Clarify this test')
+ await p.getByLabel('Choose a template').selectOption('starter-Acne')
+ await button('Insert template').click()
+ assert.equal(await button('Approve routine').isDisabled(),true)
+ assert.equal(await button('Request more information').isDisabled(),true)
+ await decisionNote.fill('Clarify this test')
+ await button('Save draft').click()
+ await p.getByText('Draft saved.',{exact:true}).waitFor()
+ await button('← Review queue').click()
+ await button('Open case').click()
+ await decisionNote.waitFor()
+ assert.equal(await decisionNote.inputValue(),'Clarify this test')
  failView=true
  await p.locator('.reviewPanel').getByRole('button',{name:'Refresh',exact:true}).click()
  await p.locator('.reviewPanel').getByText(/Case unavailable or changed/).waitFor()
  await audit('reviewer-error')
  failView=false
  await p.locator('.reviewPanel').getByRole('button',{name:'Refresh',exact:true}).click()
- await p.locator('textarea').waitFor()
- assert.equal(await p.locator('textarea').inputValue(),'Clarify this test')
+ await decisionNote.waitFor()
+ assert.equal(await decisionNote.inputValue(),'Clarify this test')
  revision++
  await p.locator('.reviewPanel').getByRole('button',{name:'Refresh',exact:true}).click()
  await p.getByText(/Case details changed/).waitFor()
@@ -210,7 +269,7 @@ try{
  await button('Request more information').click()
  await p.getByText('Clarify this test').waitFor()
  staff='none'
- await p.click('#workspace')
+ await p.goto('http://127.0.0.1:5188/')
  await p.getByRole('button',{name:/View submission/}).click()
  await p.locator('textarea').fill('Test reply')
  await button('Send response').click()
@@ -218,14 +277,23 @@ try{
  staff='reviewer'
  await p.goto('http://127.0.0.1:5188/reviewer')
  await button('Open case').click()
- await p.locator('textarea').fill('Test decision')
+ await p.getByLabel('Question or decision note',{exact:true}).waitFor()
+ // The earlier draft predates the patient response; explicitly acknowledge current case details.
+ if(await button('Use latest case details').count())await button('Use latest case details').click()
+ await p.getByLabel('Cleanser',{exact:true}).selectOption('2')
+ await p.getByLabel('Schedule for Cleanser',{exact:true}).selectOption('PM')
+ await p.getByLabel('How to use Cleanser',{exact:true}).fill('Changed fictional instructions')
+ await p.getByLabel('Question or decision note',{exact:true}).fill('Test decision')
+ p.once('dialog',dialog=>dialog.accept())
  await button('Approve routine').click()
  await p.getByText('Reviewed routine').waitFor()
  staff='none'
- await p.click('#workspace')
+ await p.goto('http://127.0.0.1:5188/')
  await p.getByRole('button',{name:/View submission/}).click()
  await p.getByText('Test decision').waitFor()
  await p.getByText('Original recommendations',{exact:true}).waitFor()
+ await p.getByText(/Alternate fixture cleanser/).waitFor()
+ await p.getByText(/Registration FICTIONAL-1/).waitFor()
  assert.equal(await p.locator('.originalRoutine').evaluate(el=>el.open),false)
  await audit('reviewed-report')
  console.log('Passed staff gate, assignment, Q&A, review and owner history')
