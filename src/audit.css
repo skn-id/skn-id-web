@@ -160,6 +160,28 @@ nav a:focus-visible {
 .save[aria-pressed="true"] svg {
   animation: pulse 0.22s ease-out;
 }
+@media (hover: hover) {
+  .save[aria-pressed="true"]:hover svg {
+    color: var(--accent-hover);
+  }
+}
+.save[aria-pressed="true"]:active svg {
+  color: var(--accent-pressed);
+}
+.save[aria-pressed="true"]:focus-visible {
+  outline-color: var(--accent-focus);
+  outline-offset: -6px;
+}
+/* Keep the solid icon and its contrast surface opaque during a press. */
+.save[aria-pressed="true"]:active:not(:disabled),
+.notice:has(i):active:not(:disabled),
+.tools .icon:has(i):active:not(:disabled) {
+  opacity: 1;
+}
+.notice:active i,
+.tools .icon:active i {
+  background: var(--accent-text);
+}
 @keyframes pulse {
   50% {
     transform: scale(1.18);

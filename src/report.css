@@ -67,10 +67,10 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 17% 2% at 91% 0%, #ffb49594, transparent),
-    radial-gradient(ellipse 27% 10% at 94% -2%, #f92500af, transparent 95%),
-    radial-gradient(ellipse 10% 57% at 103% -8%, #f9250099, transparent),
-    linear-gradient(123deg, transparent 70%, #f9250021 85%, transparent 94%);
+    radial-gradient(ellipse 17% 2% at 91% 0%, var(--foil-highlight), transparent),
+    radial-gradient(ellipse 27% 10% at 94% -2%, var(--foil-edge), transparent 95%),
+    radial-gradient(ellipse 10% 57% at 103% -8%, var(--foil-side), transparent),
+    linear-gradient(123deg, transparent 70%, var(--foil-sheen) 85%, transparent 94%);
   mask-image: linear-gradient(
     155deg,
     transparent 8%,
@@ -371,7 +371,7 @@
 }
 .save[aria-pressed="true"] svg {
   color: var(--accent);
-  fill: var(--accent);
+  fill: currentColor;
 }
 .quickMenu .primary,
 .quickMenu .outline {

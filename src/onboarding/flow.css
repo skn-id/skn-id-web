@@ -23,7 +23,7 @@
   letter-spacing: -0.04em;
 }
 .onboard .hero em {
-  color: var(--accent);
+  color: var(--accent-on-dark);
 }
 .welcome {
   max-width: 560px;
