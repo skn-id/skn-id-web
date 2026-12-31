@@ -263,3 +263,154 @@ body .caseState .overdueLabel{display:block;font-size:12px;margin:4px 0 0;color:
 body .deskActions .reviewControls{margin:0;min-width:0}
 body .caseListHeader,body .dermaCaseRow.reviewerRow{box-sizing:border-box}
 @media(min-width:601px){body .dermaCaseRow.reviewerRow button{width:112px}}
+
+/* Clinical desk: compact, readable clinical cards and semantic states. */
+:root{
+ --clinical-amber-bg:#302618;--clinical-amber-ink:#ffdb9d;
+ --clinical-blue-bg:#192b40;--clinical-blue-ink:#c1dcff;
+ --clinical-green-bg:#183021;--clinical-green-ink:#c1f1ce;
+ --clinical-red-bg:#3b211e;--clinical-red-ink:#ffc6b8;
+}
+:root[data-theme="light"]{
+ --clinical-amber-bg:#fff3d9;--clinical-amber-ink:#795000;
+ --clinical-blue-bg:#eaf3ff;--clinical-blue-ink:#20568a;
+ --clinical-green-bg:#e6f5e9;--clinical-green-ink:#24673a;
+ --clinical-red-bg:#fff0eb;--clinical-red-ink:#9a311d;
+}
+body #identityTheme{display:flex;align-items:center;justify-content:center}
+body.staffWorkspace:has(#account:not([hidden])) main{max-width:1440px}
+body.staffWorkspace:has(#account:not([hidden])) article{max-width:1160px}
+body .dermaDesk :is(button.sub,.decisionButtons button,.caseSummary button){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+body .dermaDesk button svg{flex:none}
+body .deskActions{align-items:center}
+body .clinicalSearch{position:relative;display:block}
+body .clinicalSearch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--authSub)}
+body .clinicalSearch input{padding-left:40px}
+body .clinicalSelect{position:relative;display:block;width:100%}
+body .clinicalSelect select{appearance:none;padding:12px 38px 12px 14px;margin:6px 0 0;min-height:44px}
+body .clinicalSelect svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--authSub)}
+body .clinicalBadge{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:550;line-height:1.3;color:var(--authInk);background:var(--authSoft)}
+body .clinicalBadge svg{flex:none}
+body .clinicalBadge.ready,body .summaryCard.ready .summaryLabel svg{color:var(--clinical-amber-ink);background:var(--clinical-amber-bg)}
+body .clinicalBadge.waiting,body .summaryCard.waiting .summaryLabel svg{color:var(--clinical-blue-ink);background:var(--clinical-blue-bg)}
+body .clinicalBadge.closed,body .summaryCard.closed .summaryLabel svg{color:var(--clinical-green-ink);background:var(--clinical-green-bg)}
+body .clinicalBadge.overdue,body .clinicalBadge.referred{color:var(--clinical-red-ink);background:var(--clinical-red-bg)}
+body .caseSummary{gap:12px;border:0;border-radius:0;overflow:visible;margin:22px 0 30px}
+body .caseSummary button.summaryCard{min-height:116px;display:flex;align-items:flex-start;justify-content:flex-start;gap:8px;padding:16px;border:1px solid var(--authLine);border-radius:12px;background:var(--authCard)}
+body .caseSummary button.summaryCard[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--authInk);border-color:var(--authInk);background:var(--authSoft)}
+body .caseSummary button.summaryCard b{font-size:34px}
+body .summaryLabel{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+body .summaryLabel svg{border-radius:6px;box-sizing:content-box;padding:6px;color:var(--authSub);background:var(--authSoft);flex:none}
+body .summaryOverdue{display:inline-flex;align-items:center;gap:5px;color:var(--clinical-red-ink);font-weight:550}
+body .caseState{line-height:1.3}
+body .caseHeader{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:4px 0 22px}
+body .caseHeader h2{margin:12px 0 0}
+body .caseHeaderActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+body .caseHeaderActions .reviewControls{margin:0}
+body .caseHeaderActions .clinicalBadge{min-height:36px}
+body .caseHeaderActions .reviewControls button{min-width:0}
+body .clinicalNotice{display:flex;gap:8px;align-items:center;color:var(--clinical-green-ink);background:var(--clinical-green-bg);padding:12px 14px;border-radius:8px;font-size:14px}
+body.staffWorkspace .clinicianReview .caseWorkspace{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;margin:0}
+body.staffWorkspace .clinicianReview .caseWorkspace .caseAction{border:0;padding:0}
+body .caseWorkspace :is(.caseContext,.caseAction){display:grid;align-content:start;gap:14px}
+body .clinicalCard,.clinicalDisclosure{min-width:0;min-height:0;background:var(--authCard);border:1px solid var(--authLine);border-radius:12px;padding:18px}
+body .clinicalCard p{font-size:14px;line-height:1.5}
+body .clinicalCard h4{font-size:15px;letter-spacing:-.01em;margin:16px 0 6px}
+body .sectionHeading,.compactHeading{display:flex;align-items:center;gap:9px;min-width:0}
+body .sectionHeading svg{color:var(--authSub);flex:none}
+body .sectionHeading h3{font-size:20px!important;font-weight:550;margin:0!important;letter-spacing:-.025em}
+body .sectionHeading .deskMeta,.compactHeading .deskMeta{margin-left:auto;white-space:nowrap}
+body .overviewList{margin:14px 0 0!important}
+body .overviewList div{padding:9px 0!important;border-bottom:1px solid var(--authLine)}
+body .overviewList div:last-child{border-bottom:0}
+body .overviewList dt{font-size:12px;margin-bottom:2px}
+body .overviewList dd{font-size:14px;font-weight:500}
+body .assessmentBlock{padding:12px 0 0;margin:8px 0 0;border-top:1px solid var(--authLine)}
+body .assessmentBlock h4{margin:0}
+body .assessmentBlock p:last-child{margin-bottom:0}
+body .clinicalAlert{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin:12px 0 0;background:var(--clinical-amber-bg);color:var(--clinical-amber-ink);border-radius:8px;font-size:14px}
+body .clinicalAlert.hold{background:var(--clinical-red-bg);color:var(--clinical-red-ink)}
+body .clinicalAlert svg{flex:none;margin-top:2px}
+body .clinicalAlert div{min-width:0}
+body .clinicalAlert p{margin:4px 0;font-size:13px;line-height:1.5}
+body .clinicalAlert b{display:block;font-size:13px}
+body .clinicalDisclosure{padding:0;margin:0!important}
+body .clinicalDisclosure summary{display:flex;align-items:center;min-height:64px;gap:11px;padding:14px 16px;cursor:pointer;list-style:none;font-size:14px}
+body :is(.clinicalDisclosure,.decisionStep) summary::-webkit-details-marker{display:none}
+body .clinicalDisclosure summary>svg:first-child{color:var(--authSub);flex:none}
+body .clinicalDisclosure summary span{min-width:0;flex:1}
+body .clinicalDisclosure summary strong{font:550 15px/1.3 Inter,sans-serif;letter-spacing:normal}
+body .clinicalDisclosure summary small{font-size:12px;color:var(--authSub);margin:3px 0 0!important}
+body .disclosureChevron{margin-left:auto;color:var(--authSub);flex:none;transition:transform .16s}
+body details[open]>summary .disclosureChevron{transform:rotate(180deg)}
+body .disclosureBody{border-top:1px solid var(--authLine);padding:10px 16px 14px}
+body .disclosureBody p{font-size:14px;line-height:1.5}
+body .routineDetail{display:block;margin:4px 0 0;color:var(--authSub);font-size:13px}
+body .clinicalCard :is(select,textarea,input:not([type="checkbox"])){background:var(--authBg)}
+body .clinicianReview details.decisionStep{background:var(--authBg);border:1px solid var(--authLine);border-radius:8px;padding:0;margin:9px 0}
+body .decisionStep summary{min-height:62px;padding:12px 14px}
+body .decisionStep summary::after{display:none}
+body .decisionStep summary strong{font-size:14px;letter-spacing:0}
+body .decisionStep summary span{min-width:0;flex:1}
+body .decisionStep summary small{margin:3px 0 0;font-size:13px;color:var(--authSub)}
+body .stepFields{border-top:1px solid var(--authLine);padding:8px 13px 12px}
+body .stepFields label{margin:10px 0}
+body .stepFields textarea{min-height:72px}
+body .decisionCard .outcomeChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0 0}
+body .decisionCard button.outcomeOption{display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center;height:74px;margin:0;padding:9px 8px;background:var(--authBg);font-size:13px;line-height:1.3}
+body .decisionCard button.outcomeOption[aria-pressed=true]{font-weight:650;border-color:var(--authInk);box-shadow:inset 0 0 0 1px var(--authInk)}
+body .outcomeOption.approve[aria-pressed=true]{background:var(--clinical-green-bg);color:var(--clinical-green-ink)}
+body .outcomeOption.question[aria-pressed=true]{background:var(--clinical-blue-bg);color:var(--clinical-blue-ink)}
+body .outcomeOption.refer[aria-pressed=true]{background:var(--clinical-amber-bg);color:var(--clinical-amber-ink)}
+body .decisionCard .templateSection{margin-top:16px;padding-top:12px}
+body .compactHeading h4{margin:0}
+body .quickTemplates{display:grid;grid-template-columns:1fr;gap:6px;margin:12px 0}
+body .quickTemplates button.quickTemplate{justify-content:flex-start;text-align:left;width:100%;min-height:44px;background:var(--authBg);padding:10px 12px;margin:0;font-size:14px}
+body .quickTemplate span{flex:1;min-width:0}
+body .quickTemplate.selected{border-color:var(--authInk);background:var(--clinical-green-bg);color:var(--clinical-green-ink)}
+body .decisionCard .decisionButtons{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:9px;margin-top:12px}
+body .decisionCard .decisionButtons button{min-height:48px;white-space:normal;font-size:14px}
+body .sentResponse{background:var(--authSoft);border-radius:8px;padding:12px 14px;margin:14px 0}
+body .sentResponse p{margin:6px 0 0}
+body .templateLibrary .starterLibrary{margin-top:20px}
+body .templateLibrary .starterLibrary .clinicalDisclosure{margin:9px 0!important}
+body .templateLibrary .savedTemplate{background:var(--authCard);padding:14px;border:1px solid var(--authLine);border-radius:9px;margin:8px 0}
+body .professionalProfile{padding:20px;background:var(--authCard);border:1px solid var(--authLine);border-radius:12px}
+@media(max-width:900px){
+ body.staffWorkspace .clinicianReview .caseWorkspace{grid-template-columns:minmax(0,1fr);gap:14px}
+ body .caseHeader{align-items:flex-start;flex-wrap:wrap}
+ body .caseHeaderActions{justify-content:flex-start}
+}
+@media(max-width:600px){
+ body .caseSummary{gap:8px}
+ body .caseSummary button.summaryCard{min-height:112px;padding:11px;gap:8px}
+ body .summaryLabel svg{width:16px;height:16px;padding:4px}
+ body .summaryLabel{font-size:12px}
+ body .caseSummary button.summaryCard b{font-size:29px}
+ body .clinicalCard{padding:15px}
+ body .caseHeader{margin-bottom:15px}
+ body .caseHeader h2{font-size:27px}
+ body .sectionHeading h3{font-size:18px!important}
+ body .overviewList div{padding:8px 0!important}
+ body .decisionCard .outcomeChoices{gap:5px}
+ body .decisionCard button.outcomeOption{font-size:12px;height:68px;padding:8px 4px}
+ body .decisionCard .decisionButtons{grid-template-columns:1fr}
+ body .caseState .clinicalBadge{font-size:11px}
+ body .professionalProfile{padding:16px}
+ body .deskTitle{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){body .disclosureChevron{transition:none}}
+/* Use compact fact grids so the reviewer spends less time scrolling. */
+body .clinicalCard .overviewList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+body .clinicalCard .overviewList div{border-bottom:0;padding:4px 0!important}
+body .clinicalCard .overviewList div:last-child{border-bottom:0}
+body .clinicalCard .overviewList dd{margin-top:3px}
+body .clinicalNotice span{flex:1}
+body .clinicalNotice button{width:auto;margin:0;padding:8px 12px;background:var(--authBg);color:var(--authInk)}
+body .decisionCard textarea[aria-label="Question or decision note"]{min-height:110px;resize:vertical}
+body .dermaDesk .summaryOverdue{color:var(--clinical-red-ink)}
+@media(max-width:600px){
+ body .clinicalCard .overviewList{gap:8px 12px}
+ body .clinicalCard .overviewList dd{font-size:13px}
+ body .clinicalNotice{flex-wrap:wrap}
+}

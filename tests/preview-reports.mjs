@@ -79,6 +79,7 @@ await as(b)
 assert.ok((await call('view')).details.answers)
 assert.equal((await call('queue')).counts.assigned,1)
 assert.equal((await call('queue')).total,1)
+await assert.rejects(derma('template_save',{title:'Unfinished fixture',body:'{{needs completion}}'}),/complete template required/)
 await derma('template_save',{title:'Fixture note',body:'Personalised fixture structure'})
 const noteDraft={note:'Private draft',plan:[]}
 await derma('draft_save',{sid:id,revision:2,draft_revision:0,content:noteDraft})

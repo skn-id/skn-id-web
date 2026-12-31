@@ -210,7 +210,7 @@ begin
  if not found then raise exception 'reviewer credentials not verified'; end if;
  if op in ('template_save','template_update') then
    if jsonb_typeof(args->'title') is distinct from 'string' or jsonb_typeof(args->'body') is distinct from 'string'
-      or length(trim(args->>'title')) not between 1 and 80 or length(trim(args->>'body')) not between 1 and 2000 then raise exception 'invalid template'; end if;
+      or length(trim(args->>'title')) not between 1 and 80 or length(trim(args->>'body')) not between 1 and 2000 or position('{{' in args->>'body')>0 then raise exception 'complete template required'; end if;
    if op='template_save' then
      if (select count(*) from skn_private.derma_templates where reviewer=uid)>=100 then raise exception 'template limit'; end if;
      insert into skn_private.derma_templates(reviewer,title,body) values(uid,trim(args->>'title'),trim(args->>'body'));

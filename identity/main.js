@@ -1,3 +1,6 @@
+import {createElement} from 'react'
+import {createRoot} from 'react-dom/client'
+import {Sun,Moon} from 'lucide-react'
 import {guestFlow} from "./guest.js"
 import {createClient} from '@supabase/supabase-js'
 import {mountSurvey} from './Questionnaire.jsx'
@@ -6,9 +9,10 @@ const el = id => document.getElementById(id)
 const say = text => el('message').textContent = text
 // Match the website's brand theme while keeping the connected account logic unchanged.
 const root = document.documentElement
+const themeIcon=createRoot(el('identityTheme'))
 function setTheme(mode) {
   root.dataset.theme = mode
-  el('identityTheme').textContent = mode==='dark'?'☀':'☾'
+  themeIcon.render(createElement(mode==='dark'?Sun:Moon,{size:22,strokeWidth:1.8,'aria-hidden':true}))
   el('identityTheme').setAttribute('aria-label','Switch to '+(mode==='dark'?'light':'dark')+' theme')
   try { localStorage.setItem('skn-theme',mode) } catch {}
 }

@@ -40,7 +40,7 @@ const review=(uid,op,sid=null,rev=null,msg=null,target=null,omit=[])=>
 const derma=(uid,op,args={})=>queryAs(uid,'select public.skn_derma($1,$2) as result',[op,JSON.stringify(args)]).then(r=>r[0].result)
 await derma(reviewer,'profile_save',{details:credentials,revision:0})
 await derma(admin,'profile_verify',{user_id:reviewer,revision:1,state:'verified',note:'Fictional preview verification only'})
-await derma(reviewer,'template_save',{title:'Personalised review structure',body:'I have reviewed the information you provided. My assessment: {{individual assessment}}. Changes to your routine: {{changes and reasoning}}. Follow-up: {{individual instructions}}.'})
+await derma(reviewer,'template_save',{title:'Personalised review structure',body:'Thank you for sharing your questionnaire. I have reviewed your answers and the proposed routine. Please refer to the directions in your reviewed SKN ID for the plan I have selected.'})
 for(const [i,[name,concern,state,hours]] of people.entries()){
  const uid='20000000-0000-4000-8000-'+String(i+1).padStart(12,'0')
  await db.query('insert into auth.users values ($1)',[uid])
