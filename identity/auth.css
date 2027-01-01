@@ -508,9 +508,9 @@ body .previewContent .changeSummary{margin:20px 0;border-top:1px solid var(--aut
 body .previewActions{padding-inline:20px}
 @media(max-width:600px){
  body .caseSummary button.summaryCard{min-height:76px;padding:10px;gap:4px}
- body .caseSummary button.summaryCard b{font-size:24px}
- body .caseSummary .summaryLabel svg{display:none}
- body .caseSummary .summaryLabel{min-height:20px}
+ body .caseSummary button.summaryCard b{font-size:24px;max-width:calc(100% - 30px);overflow-wrap:anywhere}
+ body .caseSummary .summaryLabel{position:relative;min-height:20px;font-size:12px}
+ body .caseSummary .summaryLabel svg{position:absolute;right:0;top:calc(100% + 4px)}
  body .caseSummary{margin-bottom:14px}
  body .caseWorkspace .clinicalCard,body .previewContent{padding:16px}
  body .reviewBar{display:block;font-size:13px;padding-top:8px}
