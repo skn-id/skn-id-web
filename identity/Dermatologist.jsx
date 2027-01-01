@@ -1,3 +1,5 @@
+import {PatientPreview} from './PatientPreview.jsx'
+import {compareStep} from './review-display.js'
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {core,lines} from '../domain/questions.ts'
 import {useReview} from './Review.jsx'
@@ -105,6 +107,8 @@ export function ClinicianCase({db,id,onClose,onNext,onDirtyChange,suspended=fals
  const {data,busy,send,controls}=useReview(db,id,'all',0,'',true)
  const [edit,setEdit]=useState(blank),[dirty,setDirty]=useState(false),[notice,setNotice]=useState('')
  useEffect(()=>{onDirtyChange?.(dirty)},[dirty,onDirtyChange])
+ const [preview,setPreview]=useState(false)
+ const [saving,setSaving]=useState(false)
  const initialized=useRef(false)
  const noteBox=useRef(null)
  useLayoutEffect(()=>{
@@ -140,7 +144,9 @@ export function ClinicianCase({db,id,onClose,onNext,onDirtyChange,suspended=fals
  }
  async function save(){
   if(stale||draftConflict)return
+  setSaving(true)
   const res=await command('draft_save',{draft_revision:edit.draftRevision,content:{note:edit.note,plan:edit.plan,intent:edit.intent}})
+  setSaving(false)
   if(res){setEdit(e=>({...e,draftRevision:res.draft_revision}));setDirty(false);setNotice('Draft saved.')}
  }
  async function finish(action){
@@ -149,7 +155,6 @@ export function ClinicianCase({db,id,onClose,onNext,onDirtyChange,suspended=fals
    if(await send('question',{msg:edit.note})){setDirty(false);setNotice('Question sent.');setEdit(e=>({...e,note:''}));window.scrollTo(0,0)}
    return
   }
-  if(!confirm(action==='refer'?'Send your in-person assessment recommendation?':'Send your signed review and final routine to the patient?'))return
   if(await command(action,{note:edit.note,draft_revision:edit.draftRevision,plan:edit.plan.filter(s=>s.id!=='')})){setDirty(false);setNotice('Review sent.');window.scrollTo(0,0)}
  }
  const candidates=proposal?.alternatives??[...new Map([...(proposal?.AM||[]),...(proposal?.PM||[])].map(x=>[String(x.id),x])).values()]
@@ -160,6 +165,12 @@ export function ClinicianCase({db,id,onClose,onNext,onDirtyChange,suspended=fals
  const noteMissing=!edit.note.trim()||edit.note.includes('{{')
  const q={answers:data?.details?.answers||{},confirmedAllergies:data?.details?.confirmed||[]}
  const intent=proposal?.holds?.length&&edit.intent==='approve'?'question':edit.intent
+ const original=planFrom(proposal)
+ const products=[...(proposal?.AM||[]),...(proposal?.PM||[]),...candidates]
+ const changes=edit.plan.map(step=>compareStep(original.find(o=>o.category===step.category),step,products))
+ const reply=data?.events?.filter(e=>e.action==='reply'&&e.note).at(-1)
+ const canPreview=!!proposal&&canEdit&&!suspended&&!disabled&&!noteMissing&&(intent!=='approve'||(!invalid&&!proposal.holds.length))
+ useEffect(()=>{if(!canPreview)setPreview(false)},[canPreview])
  const concerns=Array.isArray(q.answers.concerns)?q.answers.concerns:[]
  function setIntent(value){
   if(value===intent)return
@@ -183,16 +194,18 @@ export function ClinicianCase({db,id,onClose,onNext,onDirtyChange,suspended=fals
  {draftConflict?<button className="sub" onClick={()=>{setEdit({...blank,note:draft?.content?.note||'',plan:draft?.content?.plan||planFrom(proposal),version:draft?.case_revision??data.revision,draftRevision:draft?.draft_revision??0,intent:draft?.content?.intent||'approve'});setDirty(false)}}>Load saved draft</button>:<button className="sub" onClick={()=>setEdit(e=>({...e,version:data.revision}))}>Use latest case details</button>}</div></div>}
  <div className="clinicalCase caseWorkspace"><div className="caseContext">
  {typeof q.answers.notes==='string'&&q.answers.notes.trim()&&<section className="clinicalCard patientNoteCard"><div className="sectionHeading"><MessageSquareText size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Additional note from patient</h3></div><p>{q.answers.notes}</p></section>}
- <section className="clinicalCard contextCard"><div className="sectionHeading"><UserRound size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Case overview</h3></div>
- <dl className="overviewList">{['age','skin','concerns','budget'].map(k=><div key={k}><dt>{core.find(q=>q.id===k).label}</dt><dd>{lines(q,k).join(' · ')||'Not provided'}</dd></div>)}</dl>
- <div className="assessmentBlock"><h4>Platform assessment</h4><p className="deskMeta">Preliminary assessment, not a clinical diagnosis</p><p>{proposal.summary||'No assessment available'}</p></div></section>
+ {reply&&<section className="clinicalCard patientNoteCard"><div className="sectionHeading"><h3>Latest patient reply</h3></div><p>{reply.note}</p></section>}
  <section className="clinicalCard safetyCard"><div className="sectionHeading"><ShieldCheck size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Medical context</h3></div>
  <dl className="overviewList">{['allergies','health','sensitive'].map(k=><div key={k}><dt>{core.find(q=>q.id===k).label}</dt><dd>{lines(q,k).join(' · ')||'Not provided'}</dd></div>)}</dl>
  {!!proposal.holds.length&&<div className="clinicalAlert hold"><ShieldAlert size={20} aria-hidden="true"/><div><b>Review hold</b>{proposal.holds.map((t,i)=><p key={i}>{t}</p>)}</div></div>}
  {!![...proposal.flags,...proposal.precautions].length&&<div className="clinicalAlert caution"><AlertCircle size={20} aria-hidden="true"/><div><b>Review considerations</b>{[...proposal.flags,...proposal.precautions].map((t,i)=><p key={i}>{t}</p>)}</div></div>}
  </section>
+ <section className="clinicalCard contextCard"><div className="sectionHeading"><UserRound size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Case overview</h3></div>
+ <dl className="overviewList">{['age','skin','concerns','budget'].map(k=><div key={k}><dt>{core.find(q=>q.id===k).label}</dt><dd>{lines(q,k).join(' · ')||'Not provided'}</dd></div>)}</dl>
+ </section>
+ <Disclosure title="Platform assessment" subtitle="Preliminary, not a clinical diagnosis" icon={FileText}><p>{proposal.summary||'No assessment available'}</p></Disclosure>
  <Disclosure title="Submitted answers" subtitle={core.length+' questions'} icon={ClipboardList}><dl className="overviewList">{core.map(question=><div key={question.id}><dt>{question.label}</dt><dd>{lines(q,question.id).join(' · ')||'Not provided'}</dd></div>)}</dl></Disclosure>
- <Disclosure title="Original recommended routine" subtitle={(proposal.AM.length+proposal.PM.length)+' scheduled steps'} icon={Layers}>{['AM','PM'].map(period=><section key={period}><h4>{period==='AM'?'Morning':'Evening'}</h4>{proposal[period]?.map((p,i)=><p key={p.id}><b>{i+1}. {[p.brand,p.name].filter(Boolean).join(' ')}</b>{p.how&&<span className="routineDetail">{p.how}</span>}</p>)}{!proposal[period]?.length&&<p>No steps proposed.</p>}</section>)}</Disclosure>
+ <Disclosure title="Original recommended routine" subtitle={(proposal.AM.length+proposal.PM.length)+((proposal.AM.length+proposal.PM.length)===1?' scheduled step':' scheduled steps')} icon={Layers}>{['AM','PM'].map(period=><section key={period}><h4>{period==='AM'?'Morning':'Evening'}</h4>{proposal[period]?.map((p,i)=><p key={p.id}><b>{i+1}. {[p.brand,p.name].filter(Boolean).join(' ')}</b>{p.how&&<span className="routineDetail">{p.how}</span>}</p>)}{!proposal[period]?.length&&<p>No steps proposed.</p>}</section>)}</Disclosure>
  <Disclosure title="Review activity" subtitle={(data.events?.length??0)+' entries · assignments, messages and decisions'} icon={History}>{data.events?.map((e,i)=><div className="answer" key={i}><small>{e.action==='approve'?'Review decision':e.action==='refer'?'Referral':e.action==='question'?'Question to patient':e.action==='reply'?'Patient response':e.action==='assign'?'Assigned':'Review requested'} · {new Date(e.at).toLocaleString('en-IN')}</small>{e.note&&<p>{e.note}</p>}</div>)}</Disclosure>
  </div><div className="caseAction">
  {data.state==='completed'?<section className="clinicalCard"><div className="sectionHeading"><CheckCircle2 size={21} strokeWidth={1.8} aria-hidden="true"/><h3>{data.decision?.outcome==='referred'?'In-person assessment recommended':'Reviewed routine'}</h3></div>
@@ -200,13 +213,13 @@ export function ClinicianCase({db,id,onClose,onNext,onDirtyChange,suspended=fals
  {data.events?.filter(e=>['approve','refer'].includes(e.action)).map((e,i)=><div className="sentResponse" key={i}><b>Response sent</b><p>{e.note}</p></div>)}
  {data.decision?.report&&['AM','PM'].map(period=><div key={period}><h4>{period==='AM'?'Morning':'Evening'}</h4>{data.decision.report[period].map(p=><p key={p.id}><b>{p.brand} {p.name}</b><span className="routineDetail">{p.how}{p.precaution?' · '+p.precaution:''}</span></p>)}</div>)}
  </section>:!canEdit?<section className="clinicalCard"><div className="sectionHeading"><MessageCircle size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Waiting for answers</h3></div><p>Review the case again once the patient replies.</p>{data.events?.filter(e=>e.action==='question').slice(-1).map((e,i)=><div className="sentResponse" key={i}><b>Question sent</b><p>{e.note}</p></div>)}</section>:<>
- <section className="clinicalCard routineEditor"><div className="sectionHeading"><Layers size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Review the routine</h3><span className="deskMeta">{safePlan.length} products</span></div>
+ <section className="clinicalCard routineEditor"><div className="sectionHeading"><Layers size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Review the routine</h3><span className="deskMeta">{safePlan.length} {safePlan.length===1?'product':'products'}</span></div>
  {proposal.holds.length?<div className="clinicalAlert hold"><ShieldAlert size={20} aria-hidden="true"/><p>Approval is blocked by a review hold. Ask for clarification or recommend an in-person assessment.</p></div>:<fieldset disabled={disabled}>
  <p className="deskMeta">Open a product to inspect or edit its directions.</p>
- {edit.plan.map((step,i)=><details className="decisionStep" key={step.category||i}><summary><span><strong>{step.category||'Product'}</strong><small>{step.id===''?'Removed':(candidates.find(c=>String(c.id)===step.id)?.name||'Choose product')+' · '+step.when}</small></span><ChevronDown className="disclosureChevron" size={18} strokeWidth={1.8} aria-hidden="true"/></summary>
+ {edit.plan.map((step,i)=><details className="decisionStep" key={step.category||i}><summary><span><strong>{step.category||'Product'}</strong><small>{step.id===''?'Removed':(candidates.find(c=>String(c.id)===step.id)?.name||'Choose product')+' · '+step.when}</small>{changes[i]&&<small className="changeLine">{changes[i]}</small>}</span><ChevronDown className="disclosureChevron" size={18} strokeWidth={1.8} aria-hidden="true"/></summary>
  <div className="stepFields"><label>Product<FieldSelect aria-label={step.category||"Product"} value={step.id} onChange={e=>{
    const next=candidates.find(c=>String(c.id)===e.target.value)
-   update(i,{id:e.target.value,how:next?.how||step.how,precaution:''})
+   update(i,{id:e.target.value,how:next?.how||'',precaution:next?.precaution||''})
  }}><option value="">Remove step</option>{candidates.filter(c=>c.category===step.category).map(p=><option key={p.id} value={p.id}>{[p.brand,p.name].filter(Boolean).join(' ')}</option>)}</FieldSelect></label>
  {step.id!==''&&(()=>{const product=candidates.find(p=>String(p.id)===step.id);return <>
  {product?.ingredients&&<p className="deskMeta">Ingredients: {product.ingredients}</p>}
@@ -217,17 +230,24 @@ export function ClinicianCase({db,id,onClose,onNext,onDirtyChange,suspended=fals
  </>})()}</div>
  </details>)}
  {!!addable.length&&<label>Add a routine category<FieldSelect value="" onChange={e=>{const next=addable.find(c=>c.category===e.target.value);if(next)change({plan:[...edit.plan,{id:String(next.id),category:next.category,when:next.category==='Sunscreen'?'AM':next.times?.includes('PM')?'PM':'AM',how:next.how||'',precaution:''}]})}}><option value="">Choose category</option>{[...new Set(addable.map(c=>c.category))].map(c=><option key={c}>{c}</option>)}</FieldSelect></label>}
+ {invalid&&<p role="status">Include at least one product and complete the directions and precautions before approval.</p>}
  </fieldset>}</section>
  <section className="clinicalCard decisionCard"><div className="sectionHeading"><FileText size={21} strokeWidth={1.8} aria-hidden="true"/><h3>Review & response</h3></div>
  <div className="outcomeChoices" aria-label="Review outcome">{outcomeOptions.map(([value,label,Icon])=><button type="button" className={'sub outcomeOption '+value} aria-pressed={intent===value} disabled={disabled||(value==='approve'&&!!proposal.holds.length)} onClick={()=>setIntent(value)} key={value}><Icon size={18} strokeWidth={1.8} aria-hidden="true"/>{label}</button>)}</div>
  <TemplatePicker templates={data.templates||[]} busy={disabled} intent={intent} concerns={concerns} patientName={data.patient_label||''} questionnaire={q} insert={insertResponse} save={value=>command(value.id?'template_update':'template_save',value)} remove={id=>command('template_delete',{id})}/>
- <label>Response to patient<textarea ref={noteBox} aria-label="Question or decision note" rows={4} maxLength={2000} value={edit.note} placeholder="Choose a ready-written response above, or write your own." onChange={e=>change({note:e.target.value})}/></label>
+ <label>Response to patient<textarea disabled={disabled} ref={noteBox} aria-label="Question or decision note" rows={4} maxLength={2000} value={edit.note} placeholder="Choose a ready-written response above, or write your own." onChange={e=>change({note:e.target.value})}/></label>
  {edit.note.includes('{{')&&<p role="status">Complete any placeholders in your own saved template before sending.</p>}
- <div className="decisionButtons"><button className="sub" disabled={disabled} onClick={save}><Save size={17} strokeWidth={1.8} aria-hidden="true"/> Save draft</button>
- <button disabled={disabled||noteMissing||(intent==='approve'&&(invalid||!!proposal.holds.length))} onClick={()=>finish(intent)}>{intent==='approve'?'Approve & send review':intent==='question'?'Send question':'Send referral'}</button></div>
- <p className="deskMeta">Confirm the selected response fits this case before sending. Your final decision records your identity and timestamp.</p></section>
+ </section>
  </>}
  </div></div>
+ {canEdit&&<footer className="reviewBar">
+  <span role="status">{stale||draftConflict?'Check latest details':saving?'Saving draft…':dirty?'Unsaved changes':edit.draftRevision?'Draft saved':'No changes yet'}</span>
+  <div className="decisionButtons">
+   <button className="sub" disabled={disabled} onClick={save}><Save size={17} strokeWidth={1.8} aria-hidden="true"/> Save draft</button>
+   <button disabled={disabled||(!noteMissing&&!canPreview)} onClick={()=>noteMissing?noteBox.current?.focus():setPreview(true)}>{noteMissing?'Write response':'Preview '+(intent==='approve'?'review':intent==='question'?'question':'referral')}</button>
+  </div>
+ </footer>}
+ {preview&&canPreview&&<PatientPreview intent={intent} patient={data.patient_label||'case '+id.slice(0,8)} note={edit.note} plan={edit.plan} products={products} changes={changes} back={()=>setPreview(false)} send={()=>{setPreview(false);finish(intent)}}/>}
  </>}
  </section>
 }

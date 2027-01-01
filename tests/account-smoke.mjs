@@ -18,20 +18,30 @@ try{
  async function audit(name) {
    if(!auditDir)return
    const initial=p.viewportSize()
+   const modal=name==='patient-preview'
+   const toggleTheme=()=>modal?p.locator('#identityTheme').evaluate(el=>el.click()):p.locator('#identityTheme').click()
    await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
    for(const width of [390,1440])for(const theme of ['dark','light']){
      await p.setViewportSize({width,height:900})
-     if(await p.locator('html').getAttribute('data-theme')!==theme)await p.locator('#identityTheme').click()
+     if(await p.locator('html').getAttribute('data-theme')!==theme)await toggleTheme()
      await p.evaluate(()=>document.fonts.ready)
      const result=await p.evaluate(async()=>({
        overflow:document.documentElement.scrollWidth>innerWidth,
        issues:(await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])
      }))
      console.log('VISUAL',name,width,theme,JSON.stringify(result))
-     await p.screenshot({path:join(auditDir,[name,width,theme].join('-')+'.jpg'),fullPage:true,quality:90})
+     if(modal){
+       const actions=p.getByRole('dialog').getByRole('button')
+       assert.equal(await actions.count(),2)
+       for(const action of await actions.all()){
+         const box=await action.boundingBox()
+         assert.ok(box&&box.y>=0&&box.y+box.height<=900&&box.x>=0&&box.x+box.width<=width&&box.height>=44)
+       }
+     }
+     await p.screenshot({path:join(auditDir,[name,width,theme].join('-')+'.jpg'),fullPage:!modal,quality:90})
    }
    await p.setViewportSize(initial)
-   if(await p.locator('html').getAttribute('data-theme')!=='dark')await p.locator('#identityTheme').click()
+   if(await p.locator('html').getAttribute('data-theme')!=='dark')await toggleTheme()
  }
 
  p.setDefaultTimeout(5000)
@@ -273,12 +283,12 @@ try{
  await p.getByLabel('Choose a template').selectOption('starter-Acne')
  assert.match(await decisionNote.inputValue(),/^Hi Fixture, thank you for sharing your concerns about acne/)
  assert.ok(!(await decisionNote.inputValue()).includes('{{'))
- assert.equal(await button('Approve & send review').isDisabled(),false)
+ assert.equal(await button('Preview review').isDisabled(),false)
  p.once('dialog',dialog=>dialog.accept())
  await button('Ask a question').click()
  await p.getByLabel('Choose a template').selectOption('starter-More information needed')
  assert.ok(!(await decisionNote.inputValue()).includes('{{'))
- assert.equal(await button('Send question').isDisabled(),false)
+ assert.equal(await button('Preview question').isDisabled(),false)
  await decisionNote.fill('Clarify this test')
  await button('Save draft').click()
  await p.getByText('Draft saved.',{exact:true}).waitFor()
@@ -297,8 +307,12 @@ try{
  revision++
  await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
  await p.getByText(/Case details changed/).waitFor()
- assert(await button('Send question').isDisabled())
+ assert(await button('Preview question').isDisabled())
  await button('Use latest case details').click()
+ await button('Preview question').click()
+ const preview=p.getByRole('dialog')
+ await preview.getByText('Clarify this test').waitFor()
+ assert.equal(await preview.locator('ol').count(),0)
  await button('Send question').click()
  await p.getByText('Clarify this test').waitFor()
  staff='none'
@@ -320,7 +334,17 @@ try{
  await p.getByLabel('Schedule for Cleanser',{exact:true}).selectOption('PM')
  await p.getByLabel('How to use Cleanser',{exact:true}).fill('Changed fictional instructions')
  await p.getByLabel('Question or decision note',{exact:true}).fill('Test decision')
- p.once('dialog',dialog=>dialog.accept())
+ await p.getByLabel('Precautions for Cleanser',{exact:true}).fill('Check this precaution')
+ await button('Preview review').click()
+ await preview.getByText('Test decision').waitFor()
+ await preview.getByText('Changed fictional instructions').waitFor()
+ await preview.getByText('Precaution: Check this precaution').waitFor()
+ await preview.getByText(/Replaces/).waitFor()
+ await audit('patient-preview')
+ await p.keyboard.press('Escape')
+ await preview.waitFor({state:'hidden'})
+ assert.equal(await decisionNote.inputValue(),'Test decision')
+ await button('Preview review').click()
  await button('Approve & send review').click()
  await p.getByText('Reviewed routine').waitFor()
  staff='none'

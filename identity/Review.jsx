@@ -1,3 +1,4 @@
+import {elapsed} from './review-display.js'
 import React,{useEffect,useState,useRef} from 'react'
 import {createPortal} from 'react-dom'
 import {core,lines} from '../domain/questions.ts'
@@ -77,6 +78,7 @@ export function Staff({db,onRole}){
  <div className="deskTitle"><div><h2>{tab==='profile'||!verified?'Professional profile':tab==='templates'?'Response templates':'Review queue'}</h2></div>{controls}</div>
  {(!verified||tab==='profile')?<ProfessionalProfile key={data.profile?.revision??0} profile={data.profile} save={details=>derma('profile_save',{details,revision:data.profile?.revision??0})} busy={busy}/>:tab==='templates'?<TemplateLibrary templates={data.templates||[]} busy={busy} save={value=>derma(value.id?'template_update':'template_save',value)} remove={id=>derma('template_delete',{id})}/>:<>
  <CaseSummary counts={data.counts} choose={choose} filter={filter}/>
+ {filter==='all'&&data.counts?.assigned>0&&<p className="deskMeta">Pending reviews are ordered from oldest to newest.</p>}
  <div className="queueFilter"><label>Search cases<span className="clinicalSearch"><Search size={18} strokeWidth={1.8} aria-hidden="true"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Patient name or case ID" maxLength={80}/></span></label><span className="deskMeta">{data.total??data.cases.length} {(data.total??data.cases.length)===1?'case':'cases'}</span></div>
  </>}
  </>}
@@ -93,7 +95,7 @@ export function Staff({db,onRole}){
  {isReviewer?<><div className="casePatient"><b>{c.patient_label||'Case '+c.id.slice(0,8)}</b><p>Case {c.id.slice(0,8)}</p></div>
  <div className="caseConcern"><span>{c.concerns?.join(' · ')||'Not specified'}</span>{c.has_note&&<span className="patientNoteFlag"><MessageSquareText size={15} strokeWidth={1.8} aria-hidden="true"/> Additional note</span>}</div>
  <div className="caseState"><StatusBadge state={c.state} outcome={c.outcome} overdue={c.overdue}/></div>
- <div className="caseDate"><time dateTime={c.changed_at}>{new Date(c.changed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</time><p>{new Date(c.changed_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</p></div></>:<div><b>{status[c.state]}</b><p>Case {c.id.slice(0,8)} · {new Date(c.changed_at).toLocaleString('en-IN')}</p></div>}
+ <div className="caseDate"><time dateTime={c.changed_at}>{elapsed(c.changed_at)}</time><p>{new Date(c.changed_at).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}</p></div></>:<div><b>{status[c.state]}</b><p>Case {c.id.slice(0,8)} · {new Date(c.changed_at).toLocaleString('en-IN')}</p></div>}
  {data.role==='admin'?['pending','assigned','waiting'].includes(c.state)&&!!data.roster?.length&&<form key={c.revision} onSubmit={e=>{
    e.preventDefault()
    send('assign',{sid:c.id,rev:c.revision,target_id:new FormData(e.target).get('target')})
