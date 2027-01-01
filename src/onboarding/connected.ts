@@ -112,6 +112,12 @@ export function useConnectedSession() {
     setError("");
     try {
       remember(transfer(),method === "google" ? "" : email);
+    } catch {
+      pending.current = false;
+      forgetPending();
+      return "Your browser couldn’t save sign-in progress. Allow site storage and try again in this tab.";
+    }
+    try {
       if (method === "google") {
         const {error} = await db!.auth.signInWithOAuth({provider:"google",options:{redirectTo:endpoint}});
         if (error) throw error;

@@ -4,7 +4,7 @@ export const company = {
     label: "About skn id",
     intro: "A personal guide to choosing skincare and keeping a routine in India.",
     sections: [
-      ["How we help", "Start with what you notice about your skin. Compare a few choices for each step within your budget, see what your dermatologist recommends changing and keep track of your mornings and evenings."],
+      ["How we help", "Start with what you notice about your skin. Compare a few choices for each step within your budget, explore an example review and keep track of your mornings and evenings."],
       ["Our approach", "Build a routine that reflects your skin type, preferences and budget, with advice on skincare choices."],
     ],
   },
@@ -30,10 +30,10 @@ export const policies = {
     label: "Privacy policy",
     intro: "This policy explains how skn id handles information when you plan a routine, compare products or manage an account in India.",
     sections: [
-      ["Starting without an account", "Your unsaved answers stay in the current tab. Leaving, refreshing or being inactive for 30 minutes can clear them. Your browser remembers your theme separately."],
+      ["Starting without an account", "Unsigned answers stay in the current tab. Leaving, refreshing or 30 minutes of inactivity may clear them. If you consent, temporary tab storage can retain your answers for up to 30 minutes during sign-in. Your theme is saved separately."],
       ["Signing in", "We use your email address to send a sign-in link or code through Supabase. This happens even if you do not complete registration. An account may also include your display name and a record of your consent."],
-      ["Your skin profile", "If you choose to save your answers, we use them to resume your questionnaire and prepare recommendations. They may include skin concerns, allergies, current treatments and product preferences. Only share information relevant to your own skin and routine."],
-      ["Saved information", "Connected accounts store saved questionnaires, reports, bookmarks and routine records online. Notes and check-ins help you follow your progress. Browser-only sessions save information on this device, where others using the same browser may see it."],
+      ["Your skin profile", "If you choose to save your answers, we use them to resume your questionnaire and prepare recommendations. They may include skin concerns, allergies, current treatments and product preferences. Use invented answers while clinical services are unavailable."],
+      ["Saved information", "On the main website, signing in does not sync your questionnaire, reports or routine across devices. These records are saved in this browser and may be visible to others using it. The separate account portal stores submitted answers and saved records online."],
       ["Notifications and links", "If you enable routine reminders, your selected times are stored in this browser. A reminder may appear on a shared screen. You can turn reminders off in your notification preferences. When you follow a store link, that retailer’s privacy policy applies."],
       ["Your choices", "Contact us to ask about access, corrections, withdrawal of consent or deletion. Clearing your browser removes local information but does not delete information saved to an online account."],
     ],
@@ -44,7 +44,7 @@ export const policies = {
     sections: [
       ["Your account", "Use an email address you control and keep sign-in codes private. Do not enter information about another person or try to access their records. Contact us if you believe someone has used your account without permission."],
       ["Using recommendations", "Product suggestions reflect the answers and preferences you supply. They cannot establish that a product is suitable for you. Read the pack instructions and check the formulation before buying."],
-      ["Dermatologist reviews", "Review requests and any optional paid services are confirmed through your account. Read the applicable terms before making a request."],
+      ["Dermatologist reviews", "Clinical reviews and paid opinions are not currently available. Example reports do not create a booking or a charge."],
       ["Retail purchases", "Purchases take place directly with the retailer. Check the variant, price, delivery charges and return conditions before ordering. The retailer handles payment, fulfilment and returns."],
     ],
   },
@@ -66,9 +66,9 @@ export const policies = {
   },
   "/payments-and-refunds/": {
     label: "Refund and cancellation policy",
-    intro: "Read the cancellation and refund terms for any optional paid service before confirming a request.",
+    intro: "skn id is not accepting payments or bookings for dermatologist opinions.",
     sections: [
-      ["Dermatologist opinions", "Your dermatologist review is free. Additional opinions are optional, with the fee and cancellation and refund terms shown before you confirm. Corrections and clarifications are free."],
+      ["Dermatologist opinions", "The first review, corrections and clarifications are planned to be free. Terms for optional paid opinions, including cancellation and refund conditions, will be shown before booking opens."],
       ["Retail orders", "To cancel a product order, request a return or check a refund, contact the retailer named on your invoice. Its cancellation and return terms apply."],
       ["Unexpected charges", "If you see a charge you believe came from skn id, contact us with the date and amount. Do not send card details, bank credentials, UPI PINs or one-time passwords."],
     ],

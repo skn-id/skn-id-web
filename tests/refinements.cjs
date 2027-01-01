@@ -115,6 +115,7 @@ const { chromium } = require("playwright"),
       await p.locator("#faq summary").first().click();
       const freeReview = await p.locator("#faq details").first().innerText();
       assert.match(freeReview, /free dermatologist review/i);
+      assert.match(freeReview, /not accepting requests/i);
       assert(!freeReview.includes("₹" + offer.priceINR));
       const reportSection = await p.locator(".publicSplit").first().innerText();
       assert.match(reportSection, /free dermatologist review/i);

@@ -8,7 +8,7 @@ import { company, policies, email, information, type InfoPath } from "./info";
 function Answers({ marketing = false }: { marketing?: boolean }) {
   const questions = [
     ...faq.map(([title, copy]) => marketing && title === "Is the dermatologist review free?"
-      ? [title, "Yes. Get a free dermatologist review of your personalised routine."]
+      ? [title, "Your first routine includes a free dermatologist review once bookings open. We’re not accepting requests today."]
       : [title, copy]),
     [
       "Why do prices differ across shops?",
@@ -64,7 +64,7 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
     ? [
         [
           "Before the review",
-          "Your dermatologist checks your answers and preliminary routine and may ask a follow-up question. We aim to respond in about 24 hours, subject to availability.",
+          "We’re not accepting review requests. The example shows how a dermatologist would check your answers and preliminary routine. Our target turnaround is about 24 hours, subject to availability.",
         ],
         [
           "What changed?",
@@ -72,9 +72,9 @@ function Guide({ path }: { path: Exclude<PublicPath, "/"> }) {
         ],
         [
           "A correction or a second opinion?",
-          "Use Report an issue for a free correction or clarification. For another perspective, add an optional question and confirm what may be shared. Your initial review is free. An optional additional opinion costs " +
+          "We plan to include the first review, corrections and clarifications at no charge. The proposed fee for each additional opinion is " +
             fee +
-            ".",
+            ". We are not accepting payments.",
         ],
         [
           "When opinions differ",
@@ -154,7 +154,7 @@ function Examples({title, choices}: {title: string; choices: [Screen,string][]})
 const steps = [
   ["Tell us about your skin", "Start with ten questions. Create an account when you’re ready to save your answers or see your report."],
   ["See your first recommendations", "Explore a preliminary morning and evening routine, with a reason for each step."],
-  ["Get dermatologist guidance", "Get a free dermatologist review, with guidance on what to keep, change or simplify."],
+  ["Explore a review", "See how a dermatologist could help you decide what to keep, change or simplify."],
   ["Make it a habit", "Choose products that match your preferences, follow your routine and check in with your skin."],
 ];
 
@@ -212,7 +212,7 @@ export function PublicPage({
         </div>
         <div className="coverCopy">
           <h1>Your skin,<br />understood</h1>
-          <p>Skincare tailored to Indian skin, with a <strong>free dermatologist review</strong> and a routine that fits your life.</p>
+          <p>Explore personalised skincare for India and see how a <strong>free dermatologist review</strong> works.</p>
           <div className="coverLinks">
             <a href={start} className="primary">{!active ? "Explore the process" : signedIn ? "Open my SKN ID" : "Get my SKN ID"}</a>
             <a href={active ? "#how" : "/review-process/"} className="siteTextLink">{active ? "How it works" : "About reviews"}</a>
@@ -223,7 +223,7 @@ export function PublicPage({
         <div>
 
           <h2>A dermatologist in your corner</h2>
-          <p>Get a <strong>free dermatologist review</strong> of your personalised routine. Know which products to keep, what to change and what your skin needs, without second-guessing every purchase.</p>
+          <p>See how a <strong>free dermatologist review</strong> could help you decide which products to keep and what to change. We’re not accepting review requests.</p>
           <a href="/review-process/" className="siteTextLink">Discover how reviews work</a>
         </div>
         <div className="reportVisual">

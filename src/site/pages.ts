@@ -13,7 +13,7 @@ export const pages = {
     label: "Home",
     title: "skn id | Personalised skincare routines in India",
     description:
-      "Personalised skincare for Indian skin, tailored to your skin type, routine, preferences and budget in ₹. Includes a free dermatologist review.",
+      "Plan a skincare routine in India around your skin type, preferences and budget in ₹. Explore product alternatives and an example dermatologist review.",
   },
   "/how-it-works/": {
     label: "How it works",
@@ -41,7 +41,7 @@ export const fee = "₹" + offer.priceINR.toLocaleString("en-IN");
 export const faq = [
   [
     "Is the dermatologist review free?",
-    "Your dermatologist review is free. Optional additional opinions cost " +
+    "We’re not accepting review requests. The first review is planned to be free, with a proposed fee of " +
       fee +
       " per additional opinion. Corrections and clarifications are free.",
   ],
@@ -63,7 +63,7 @@ export const faq = [
   ],
   [
     "What happens to my information?",
-    "Unsigned answers stay in this tab. Leaving, refreshing or 30 minutes of inactivity can clear them. If you sign in and agree to save, your answers are linked to your account.",
+    "Unsigned answers stay in this tab. Leaving or refreshing can clear them. With consent, this tab can hold them for up to 30 minutes during sign-in. Confirm your account to save them in this browser.",
   ],
   [
     "Can I choose ingredient preferences?",
@@ -75,6 +75,6 @@ export const faq = [
   ],
   [
     "When will my review be ready?",
-    "We aim to review your routine within approximately 24 hours after submission, subject to availability.",
+    "Reviews are not open yet. Our target is about 24 hours from submission, subject to availability.",
   ],
 ];
